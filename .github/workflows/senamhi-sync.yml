@@ -2,7 +2,9 @@ name: Sync SENAMHI to Supabase (30 min)
 
 on:
   schedule:
-    # Cada 30 minutos = 48 corridas/día × 5-8 llamadas agrupadas (~240-384 / 1,000 cuota diaria)
+    # Cada 30 minutos = 48 corridas/día:
+    # - Avisos 24h, Nowcasting 1h/2h y Quebradas vía IDESEP WFS + servicios.senamhi.gob.pe (0 cuota API)
+    # - Estaciones activas vía API Interoperabilidad (~5-8 req/corrida <= 380 / 1,000 cuota diaria)
     - cron: "*/30 * * * *"
   workflow_dispatch:
 
@@ -25,8 +27,12 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          cache: "pip"
 
-      - name: Run SENAMHI grouped sync & rate-limit cleanup
+      - name: Install lightweight geospatial dependencies (shapely + pyproj)
+        run: pip install --no-cache-dir shapely pyproj
+
+      - name: Run SENAMHI sync & rate-limit cleanup
         env:
           SENAMHI_API_KEY: ${{ secrets.SENAMHI_API_KEY }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}

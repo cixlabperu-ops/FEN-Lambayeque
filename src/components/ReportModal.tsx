@@ -165,10 +165,41 @@ export default function ReportModal({
   const [isMorphing, setIsMorphing] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [keyboardViewport, setKeyboardViewport] = useState<{
+    top: number;
+    height: number;
+  } | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const turnstileRef = useRef<TurnstileInvisibleHandle | null>(null);
   const photosRef = useRef<ProcessedPhotoItem[]>([]);
+
+  // Mantiene el modal 100% visible y sin descuadrarse cuando aparece el teclado virtual en iOS/Android
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const vv = window.visualViewport;
+    if (!vv) return;
+
+    const syncViewport = () => {
+      const keyboardVisible = vv.height < window.innerHeight * 0.8;
+      if (keyboardVisible) {
+        setKeyboardViewport({
+          top: Math.max(0, Math.round(vv.offsetTop)),
+          height: Math.max(220, Math.round(vv.height)),
+        });
+      } else {
+        setKeyboardViewport(null);
+      }
+    };
+
+    syncViewport();
+    vv.addEventListener("resize", syncViewport);
+    vv.addEventListener("scroll", syncViewport);
+    return () => {
+      vv.removeEventListener("resize", syncViewport);
+      vv.removeEventListener("scroll", syncViewport);
+    };
+  }, []);
 
   useEffect(() => {
     photosRef.current = photos;
@@ -311,7 +342,7 @@ export default function ReportModal({
         className="fixed inset-0 z-30 bg-slate-950/15 backdrop-blur-[2px]"
       />
 
-      {/* Centered Liquid Glass Report Modal (origin anchored to bottom-center '+' button) */}
+      {/* Centered Liquid Glass Report Modal (adapts cleanly to mobile virtual keyboard) */}
       <motion.div
         initial={{ opacity: 0, y: 24, scale: 0.92 }}
         animate={{
@@ -321,13 +352,33 @@ export default function ReportModal({
         }}
         exit={{ opacity: 0, y: 20, scale: 0.92 }}
         transition={APPLE_SPRING}
-        style={{
-          transformOrigin: "50% 100%",
-          bottom: "calc(max(16px, env(safe-area-inset-bottom) + 10px) + 78px)",
-        }}
-        className="fixed inset-x-4 z-35 max-w-[366px] mx-auto"
+        style={
+          keyboardViewport
+            ? {
+                transformOrigin: "50% 100%",
+                top: `${keyboardViewport.top + 8}px`,
+                maxHeight: `${Math.max(200, keyboardViewport.height - 16)}px`,
+              }
+            : {
+                transformOrigin: "50% 100%",
+                bottom:
+                  "calc(max(16px, env(safe-area-inset-bottom) + 10px) + 78px)",
+              }
+        }
+        className={`fixed inset-x-4 max-w-[366px] mx-auto ${
+          keyboardViewport ? "z-45 flex flex-col justify-end" : "z-35"
+        }`}
       >
-        <div className="liquid-glass-card rounded-[32px] px-4 py-4 max-h-[calc(100dvh-160px)] overflow-y-auto no-scrollbar">
+        <div
+          style={
+            keyboardViewport
+              ? { maxHeight: `${Math.max(200, keyboardViewport.height - 16)}px` }
+              : undefined
+          }
+          className={`liquid-glass-card rounded-[32px] px-4 py-4 overflow-y-auto no-scrollbar ${
+            keyboardViewport ? "" : "max-h-[calc(100dvh-160px)]"
+          }`}
+        >
           {/* Header — Clean, no X button */}
           <h2 className="type-heading text-[20px] font-bold text-slate-950 px-1 mb-3.5">
             Reportar inundación
@@ -398,7 +449,7 @@ export default function ReportModal({
                   placeholder="__/__/____"
                   maxLength={10}
                   aria-label="Fecha del evento en formato día mes año"
-                  className="w-full mt-1 bg-transparent text-[13px] font-bold font-mono text-slate-900 placeholder:text-slate-400 outline-none select-text tracking-tight"
+                  className="w-full mt-1 bg-transparent text-[16px] leading-tight font-bold font-mono text-slate-900 placeholder:text-slate-400 outline-none select-text tracking-tighter"
                 />
               </div>
             </div>
@@ -582,7 +633,7 @@ export default function ReportModal({
                   placeholder="Autor de la foto (ej. juan_perez)"
                   aria-label="Autor de la foto"
                   aria-invalid={attemptedSubmit && !isAutorValid}
-                  className="w-full bg-transparent text-[13.5px] font-light text-slate-900 placeholder:text-slate-500 outline-none select-text"
+                  className="w-full bg-transparent text-[16px] leading-tight font-light text-slate-900 placeholder:text-slate-500 outline-none select-text"
                 />
               </div>
               {attemptedSubmit && !isAutorValid && (

@@ -78,6 +78,16 @@
     -moz-osx-font-smoothing: grayscale;
     overscroll-behavior: none;
     touch-action: manipulation;
+    overflow-x: hidden;
+  }
+
+  /* Evita auto-zoom de iOS Safari al enfocar inputs en móvil sin bloquear accesibilidad */
+  @media (max-width: 768px) {
+    input,
+    textarea,
+    select {
+      font-size: 16px;
+    }
   }
 }
 

@@ -368,6 +368,24 @@ export default function HomePage() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [legalSection, selectedReport, selectedExposedItem, reportStep, layersOpen]);
 
+  // Evita que iOS/Android deje el viewport desplazado fuera de pantalla tras cerrar el teclado virtual
+  useEffect(() => {
+    const resetViewportScroll = () => {
+      setTimeout(() => {
+        const activeTag = document.activeElement?.tagName;
+        if (activeTag !== "INPUT" && activeTag !== "TEXTAREA") {
+          window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+        }
+      }, 60);
+    };
+    window.addEventListener("focusout", resetViewportScroll);
+    window.visualViewport?.addEventListener("resize", resetViewportScroll);
+    return () => {
+      window.removeEventListener("focusout", resetViewportScroll);
+      window.visualViewport?.removeEventListener("resize", resetViewportScroll);
+    };
+  }, []);
+
   const isReporting = reportStep !== "idle";
 
   return (

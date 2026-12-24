@@ -474,7 +474,7 @@ export default function DistrictBitacoraView({
                   onChange={(e) => setSearchText(e.target.value)}
                   placeholder="Filtrar distrito..."
                   autoFocus
-                  className="w-full bg-transparent text-[14px] font-light text-slate-900 placeholder:text-slate-500 outline-none select-text"
+                  className="w-full bg-transparent text-[16px] font-light text-slate-900 placeholder:text-slate-500 outline-none select-text"
                 />
               </div>
 

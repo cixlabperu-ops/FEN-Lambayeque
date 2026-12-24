@@ -262,7 +262,7 @@ export default function ModerationPanel({ adminEmail }: ModerationPanelProps) {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Buscar @autor, distrito o ID..."
-              className="w-full bg-transparent text-[13px] text-slate-900 placeholder:text-slate-400 outline-none select-text"
+              className="w-full bg-transparent text-[16px] sm:text-[13px] text-slate-900 placeholder:text-slate-400 outline-none select-text"
             />
           </div>
         </div>
@@ -400,7 +400,7 @@ export default function ModerationPanel({ adminEmail }: ModerationPanelProps) {
                           }
                           maxLength={250}
                           placeholder="Motivo opcional si rechazas (ej. rostro visible / fecha falsa)"
-                          className="flex-1 h-[38px] rounded-full bg-slate-100 px-3.5 text-[12.5px] text-slate-900 placeholder:text-slate-400 outline-none select-text"
+                          className="flex-1 h-[38px] rounded-full bg-slate-100 px-3.5 text-[16px] sm:text-[12.5px] text-slate-900 placeholder:text-slate-400 outline-none select-text"
                         />
                         <div className="flex items-center gap-2">
                           <button

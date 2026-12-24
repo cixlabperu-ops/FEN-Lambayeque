@@ -105,7 +105,7 @@ export default function DistrictSearchBar({
           }}
           placeholder="Buscar distrito o calle..."
           aria-label="Buscar distrito o calle en Lambayeque"
-          className="w-full bg-transparent text-[15.5px] font-semibold text-slate-900 placeholder:text-slate-500 outline-none select-text tracking-tight"
+          className="w-full bg-transparent text-[16px] font-semibold text-slate-900 placeholder:text-slate-500 outline-none select-text tracking-tight"
         />
 
         {isOpen && query.length > 0 && (

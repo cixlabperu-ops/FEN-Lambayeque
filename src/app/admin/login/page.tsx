@@ -86,7 +86,7 @@ export default function AdminLoginPage() {
                 autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full bg-transparent text-[13.5px] font-medium text-slate-900 outline-none select-text"
+                className="w-full bg-transparent text-[16px] sm:text-[13.5px] font-medium text-slate-900 outline-none select-text"
               />
             </div>
           </div>
@@ -108,7 +108,7 @@ export default function AdminLoginPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full bg-transparent text-[13.5px] font-medium text-slate-900 outline-none select-text"
+                className="w-full bg-transparent text-[16px] sm:text-[13.5px] font-medium text-slate-900 outline-none select-text"
               />
             </div>
           </div>
