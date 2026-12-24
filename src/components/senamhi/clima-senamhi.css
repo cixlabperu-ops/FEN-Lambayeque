@@ -1,0 +1,620 @@
+/* ==========================================================================
+   Módulo Clima SENAMHI v2 — Diseño 3 pestañas (Resumen · Avisos · Estación)
+   Integrado con la vista móvil amarilla de Lambayeque.
+   ========================================================================== */
+
+.senamhi-wrapper {
+  margin: 16px 0 22px;
+  font-family: "Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color: #1c1917;
+}
+
+/* Contenedor principal único glassmórfico sobre fondo #a1fcff */
+.senamhi-shell {
+  background: rgba(255, 255, 255, 0.48);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1.5px solid rgba(255, 255, 255, 0.8);
+  border-radius: 26px;
+  padding: 16px 15px 15px;
+  box-shadow: 0 10px 28px rgba(14, 116, 144, 0.1);
+}
+
+/* Cabecera del bloque */
+.senamhi-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.senamhi-title {
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #0f172a;
+  margin: 0;
+}
+
+.senamhi-updated-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #334155;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  padding: 4px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+/* Barra segmentada de 3 pestañas: Resumen | Avisos | Estación */
+.senamhi-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  background: rgba(15, 23, 42, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  border-radius: 999px;
+  padding: 3px;
+  gap: 3px;
+  margin-bottom: 14px;
+}
+
+.senamhi-tab-btn {
+  border: none;
+  background: transparent;
+  color: #334155;
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 7px 6px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.senamhi-tab-btn.active {
+  background: #ffffff;
+  color: #0f172a;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
+}
+
+/* Banner de alerta en RESUMEN (solo visible si hay aviso activo en el distrito) */
+.senamhi-alert-banner {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  border-radius: 18px;
+  padding: 12px 14px;
+  margin-bottom: 13px;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow: 0 6px 16px rgba(180, 83, 9, 0.18);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.senamhi-alert-banner:active {
+  transform: scale(0.985);
+}
+
+.senamhi-alert-banner--amarillo {
+  background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+  color: #291802;
+}
+
+.senamhi-alert-banner--naranja {
+  background: linear-gradient(135deg, #fb923c 0%, #ea580c 100%);
+  color: #ffffff;
+}
+
+.senamhi-alert-banner--rojo {
+  background: linear-gradient(135deg, #f87171 0%, #dc2626 100%);
+  color: #ffffff;
+}
+
+.senamhi-alert-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.28);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.senamhi-alert-body {
+  min-width: 0;
+  flex: 1;
+}
+
+.senamhi-alert-title {
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.25;
+  margin: 0;
+}
+
+.senamhi-alert-sub {
+  font-size: 11.2px;
+  opacity: 0.9;
+  margin: 2px 0 0;
+  line-height: 1.3;
+}
+
+/* Fila Estación + Píldora azul de Lluvia últimas 24h */
+.senamhi-resumen-station-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 11px;
+}
+
+.senamhi-resumen-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.senamhi-rain-pill--card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-width: 0;
+  width: 100%;
+  min-height: 82px;
+  padding: 13px 10px;
+  gap: 5px;
+  border-radius: 18px;
+}
+
+.senamhi-rain-pill--card .senamhi-rain-pill-label {
+  font-size: 11px;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.senamhi-rain-pill--card .senamhi-rain-pill-val {
+  font-size: 19px;
+  margin-top: 0;
+  gap: 5px;
+}
+
+.senamhi-rain-pill--card .senamhi-rain-pill-val svg {
+  width: 15px;
+  height: 15px;
+}
+
+.senamhi-rain-pill--monthly {
+  background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
+  box-shadow: 0 6px 14px rgba(2, 132, 199, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.senamhi-station-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.senamhi-station-left {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.senamhi-station-left--top {
+  align-items: flex-start;
+}
+
+.senamhi-pin-icon {
+  color: #78716c;
+  flex-shrink: 0;
+}
+
+.senamhi-station-left--top .senamhi-pin-icon {
+  margin-top: 2px;
+}
+
+.senamhi-station-kicker {
+  font-size: 11px;
+  font-weight: 600;
+  color: #78716c;
+  margin: 0;
+  line-height: 1.2;
+}
+
+.senamhi-station-name {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #1c1917;
+  margin: 0;
+  line-height: 1.25;
+}
+
+.senamhi-station-meta {
+  font-size: 11px;
+  color: #475569;
+  margin: 2px 0 0;
+}
+
+.senamhi-rain-pill {
+  background: linear-gradient(135deg, #4b9bff 0%, #2563eb 100%);
+  color: #ffffff;
+  border-radius: 16px;
+  padding: 7px 13px;
+  box-shadow: 0 6px 14px rgba(37, 99, 235, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  text-align: center;
+  flex-shrink: 0;
+  min-width: 106px;
+}
+
+.senamhi-rain-pill-label {
+  font-size: 9.5px;
+  font-weight: 600;
+  opacity: 0.92;
+  letter-spacing: 0.01em;
+  line-height: 1.1;
+}
+
+.senamhi-rain-pill-val {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 15.5px;
+  font-weight: 900;
+  margin-top: 2px;
+  letter-spacing: -0.02em;
+}
+
+/* Sub-tarjetas en pestaña AVISOS — diseño minimalista de color sólido */
+.senamhi-avisos-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.senamhi-aviso-card {
+  border-radius: 22px;
+  padding: 15px 18px 14px;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border: none;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* Blanco sólido cuando no hay aviso ni lluvias */
+.senamhi-aviso-card--ok {
+  background: #ffffff;
+  color: #0f172a;
+}
+
+/* Amarillo sólido para intensidad moderada */
+.senamhi-aviso-card--amarillo {
+  background: #fff000;
+  color: #0f172a;
+}
+
+/* Naranja sólido para intensidad fuerte */
+.senamhi-aviso-card--naranja {
+  background: #f97316;
+  color: #ffffff;
+}
+
+/* Rojo sólido para intensidad extrema */
+.senamhi-aviso-card--rojo {
+  background: #ef4444;
+  color: #ffffff;
+}
+
+.senamhi-aviso-heading {
+  font-size: 15px;
+  font-weight: 800;
+  margin: 0;
+  letter-spacing: -0.015em;
+  color: inherit;
+}
+
+/* Categoría grande centrada (MODERADA, FUERTE, EXTREMA, SIN AVISO) */
+.senamhi-aviso-center-cat {
+  font-size: 20px;
+  font-weight: 900;
+  text-align: center;
+  letter-spacing: 0.01em;
+  margin: 4px 0 4px;
+  line-height: 1.15;
+  color: inherit;
+}
+
+/* Fila central de Pronóstico corto plazo: selector 1h/2h + categoría */
+.senamhi-nowcast-mid {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 2px 0;
+}
+
+.senamhi-nowcast-cat {
+  font-size: 17px;
+  font-weight: 900;
+  letter-spacing: -0.015em;
+  text-align: right;
+  line-height: 1.2;
+  color: inherit;
+  flex: 1;
+}
+
+/* Pie con ícono de reloj + vigencia exacta + N° de aviso */
+.senamhi-aviso-vigencia {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 500;
+  margin: 0;
+  opacity: 0.88;
+  color: inherit;
+  line-height: 1.3;
+}
+
+.senamhi-aviso-vigencia svg {
+  flex-shrink: 0;
+}
+
+/* Selector pill 1h | 2h con activo en #a1fcff */
+.senamhi-mini-toggle {
+  display: inline-flex;
+  align-items: center;
+  background: #dcdcdc;
+  border-radius: 999px;
+  padding: 4px;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.senamhi-aviso-card--naranja .senamhi-mini-toggle,
+.senamhi-aviso-card--rojo .senamhi-mini-toggle {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.senamhi-mini-btn {
+  border: none;
+  background: transparent;
+  color: #0f172a;
+  font-size: 12.5px;
+  font-weight: 800;
+  padding: 5px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.senamhi-aviso-card--naranja .senamhi-mini-btn:not(.active),
+.senamhi-aviso-card--rojo .senamhi-mini-btn:not(.active) {
+  color: #ffffff;
+}
+
+.senamhi-mini-btn.active {
+  background: #a1fcff;
+  color: #0f172a;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.14);
+}
+
+/* Anotación referencial al pie de la pestaña Avisos */
+.senamhi-avisos-footnote {
+  font-size: 11px;
+  line-height: 1.4;
+  color: #334155;
+  margin: 4px 4px 0;
+  padding: 0 2px;
+}
+
+.senamhi-avisos-footnote strong {
+  color: #0f172a;
+  font-weight: 700;
+}
+
+/* Badges suaves de estado para Avisos */
+.senamhi-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.senamhi-pill--ok {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.senamhi-pill--amarillo {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.senamhi-pill--naranja {
+  background: #ffedd5;
+  color: #9a3412;
+}
+
+.senamhi-pill--rojo {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.senamhi-pill-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* Bloque de Gráfica Mensual (compartido por Resumen y Estación) */
+.senamhi-chart-section-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: #1c1917;
+  margin: 0 0 8px;
+}
+
+.senamhi-ref-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 10px;
+}
+
+.senamhi-ref-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(28, 25, 23, 0.14);
+  color: #44403c;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 5px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.senamhi-ref-chip.active-normal {
+  background: #ffffff;
+  border-color: #78716c;
+  color: #1c1917;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.senamhi-ref-chip.active-nino {
+  background: #fff7ed;
+  border-color: #ea580c;
+  color: #c2410c;
+  box-shadow: 0 2px 6px rgba(234, 88, 12, 0.14);
+}
+
+.senamhi-swatch-dots {
+  letter-spacing: 1px;
+  font-weight: 900;
+  color: #78716c;
+}
+
+.senamhi-swatch-line {
+  width: 12px;
+  height: 2.5px;
+  border-radius: 2px;
+  background: #ea580c;
+  display: inline-block;
+}
+
+.senamhi-chart-box {
+  position: relative;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  border-radius: 18px;
+  padding: 10px 10px 8px;
+  overflow: hidden;
+}
+
+/* Tooltip flotante estilo tarjeta vertical con colores por leyenda */
+.senamhi-float-tip {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(8px);
+  color: #1c1917;
+  font-size: 11px;
+  padding: 7px 10px;
+  border-radius: 12px;
+  box-shadow: 0 6px 18px rgba(28, 25, 23, 0.14);
+  border: 1px solid rgba(28, 25, 23, 0.08);
+  min-width: 118px;
+  max-width: calc(100% - 16px);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s ease, left 0.15s ease, transform 0.15s ease;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.senamhi-float-tip.visible {
+  opacity: 1;
+}
+
+.senamhi-tip-title {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #44403c;
+  border-bottom: 1px solid rgba(28, 25, 23, 0.08);
+  padding-bottom: 3px;
+  margin-bottom: 1px;
+}
+
+.senamhi-tip-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.senamhi-tip-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 600;
+  color: #57534e;
+}
+
+.senamhi-tip-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.senamhi-tip-val {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.senamhi-tip-val--bar { color: #2563eb; }
+.senamhi-tip-val--normal { color: #57534e; }
+.senamhi-tip-val--nino { color: #d97706; }
+
+.senamhi-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  touch-action: manipulation;
+}
+
+.senamhi-chart-footer {
+  font-size: 10.8px;
+  color: #475569;
+  margin: 6px 4px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}

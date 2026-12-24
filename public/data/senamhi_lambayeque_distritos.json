@@ -1,0 +1,5448 @@
+{
+  "actualizado_en": "2026-12-13 15:34:47",
+  "zona_horaria": "America/Lima (UTC-5)",
+  "fuentes": [
+    "SENAMHI API de Interoperabilidad (Estaciones automáticas y convencionales en tiempo real)",
+    "SENAMHI IDESEP WFS (Aviso 24h, Nowcasting 1h/2h, Activación de Quebradas)",
+    "SENAMHI Observatorio Red de Lluvia Acumulada (Valores Normales y El Niño 1997-1998)"
+  ],
+  "total_distritos": 38,
+  "total_estaciones_referencia": 14,
+  "distritos": [
+    {
+      "ubigeo": "140116",
+      "distrito": "CAYALTÍ",
+      "capital_distrital": "CAYALTI",
+      "provincia": "CHICLAYO",
+      "departamento": "LAMBAYEQUE",
+      "centroide": [
+        -6.8887,
+        -79.50668
+      ],
+      "avisos": {
+        "lluvias_24h": {
+          "aviso_numero": "Aviso N° 347-2026",
+          "fecha": "2026-12-13",
+          "fecha_emision": "13 dic · 12:01 h",
+          "vigencia_inicio": "13 dic · 12:01 h",
+          "vigencia_fin": "14 dic · 12:01 h",
+          "vigencia_texto": "Vigente: 13 dic · 12:01 h → 14 dic · 12:01 h (24 h)",
+          "nivel_maximo": 2,
+          "categoria_maxima": "Nivel 2 · Peligro moderado",
+          "badge": "amarillo",
+          "cobertura_territorio": [
+            {
+              "nivel": 2,
+              "categoria": "Nivel 2 · Peligro moderado",
+              "categoria_corta": "Peligro moderado",
+              "badge": "amarillo",
+              "porcentaje": 100.0
+            }
+          ],
+          "texto_resumen": "Nivel 2 · Peligro moderado (100% del territorio)"
+        },
+        "nowcasting_1h_2h": {
+          "1h": {
+            "aviso_numero": "Corrida 13/12 · 15:10 h",
+            "corrida_peru": "13/12/2026 15:10",
+            "validez_peru": "16:10",
+            "vigencia_texto": "Vigente: 15:10 → 16:10 h",
+            "nivel_maximo": 0,
+            "categoria": "Sin lluvias intensas",
+            "badge": "blanco",
+            "porcentaje_territorio": 0.0,
+            "cobertura_territorio": [],
+            "texto_resumen": "Sin lluvias intensas previstas en el distrito"
+          },
+          "2h": {
+            "aviso_numero": "Corrida 13/12 · 15:10 h",
+            "corrida_peru": "13/12/2026 15:10",
+            "validez_peru": "17:10",
+            "vigencia_texto": "Vigente: 15:10 → 17:10 h",
+            "nivel_maximo": 0,
+            "categoria": "Sin lluvias intensas",
+            "badge": "blanco",
+            "porcentaje_territorio": 0.0,
+            "cobertura_territorio": [],
+            "texto_resumen": "Sin lluvias intensas previstas en el distrito"
+          }
+        },
+        "activacion_quebradas": {
+          "aviso_numero": "Aviso N° 347-2026",
+          "fecha": "2026-12-13",
+          "vigencia_inicio": "13 dic · 13:00 h",
+          "vigencia_fin": "14 dic · 13:00 h",
+          "vigencia_texto": "Vigente: 13 dic · 13:00 h → 14 dic · 13:00 h (24 h)",
+          "nivel_maximo": 0,
+          "categoria": "Sin aviso de activación",
+          "badge": "blanco",
+          "cobertura_territorio": [],
+          "texto_resumen": "Sin aviso de activación de quebradas"
+        }
+      },
+      "estacion_referencia": {
+        "stationId": "106042",
+        "distancia_km": 4.5,
+        "distancia_capital_km": 1.5,
+        "capital_distrital": "CAYALTI",
+        "nombre": "CAYALTI",
+        "subTypeId": "C",
+        "tipo": "Convencional",
+        "categoria": "CP",
+        "departamento": "Lambayeque",
+        "altitud_m": 90,
+        "latitud": -6.8808,
+        "longitud": -79.547,
+        "ultima_actualizacion": "2026-12-12",
+        "precipitacion_24h_mm": 0.0,
+        "detalle_24h": "Acumulado diario 24 h (último registro 2026-12-12)",
+        "mensual": {
+          "anio": 2026,
+          "meses": [
+            "Ene",
+            "Feb",
+            "Mar",
+            "Abr",
+            "May",
+            "Jun",
+            "Jul",
+            "Ago",
+            "Set",
+            "Oct",
+            "Nov",
+            "Dic"
+          ],
+          "precipitacion_2026_mm": [
+            17.7,
+            25.9,
+            0.0,
+            6.1,
+            2.2,
+            0.0,
+            0.0,
+            0.0,
+            0.3,
+            5.2,
+            29.8,
+            25.4
+          ],
+          "tiene_normal": true,
+          "normal_mensual_mm": [
+            7.3,
+            22.1,
+            24.4,
+            13.0,
+            4.0,
+            1.0,
+            1.6,
+            0.3,
+            1.2,
+            2.3,
+            3.3,
+            4.2
+          ],
+          "tiene_nino_97_98": true,
+          "nino_97_98_mensual_mm": [
+            58.3,
+            292.3,
+            174.9,
+            26.3,
+            0.0,
+            2.1,
+            0.0,
+            0.0,
+            2.1,
+            0.0,
+            7.0,
+            40.6
+          ],
+          "referencia_historica": "CAYALTI (000320)"
+        }
+      }
+    },
+    {
+      "ubigeo": "140202",
+      "distrito": "CAÑARIS",
+      "capital_distrital": "CAÑARIS",
+      "provincia": "FERREÑAFE",
+      "departamento": "LAMBAYEQUE",
+      "centroide": [
+        -6.06022,
+        -79.30469
+      ],
+      "avisos": {
+        "lluvias_24h": {
+          "aviso_numero": "Aviso N° 347-2026",
+          "fecha": "2026-12-13",
+          "fecha_emision": "13 dic · 12:01 h",
+          "vigencia_inicio": "13 dic · 12:01 h",
+          "vigencia_fin": "14 dic · 12:01 h",
+          "vigencia_texto": "Vigente: 13 dic · 12:01 h → 14 dic · 12:01 h (24 h)",
+          "nivel_maximo": 2,
+          "categoria_maxima": "Nivel 2 · Peligro moderado",
+          "badge": "amarillo",
+          "cobertura_territorio": [
+            {
+              "nivel": 2,
+              "categoria": "Nivel 2 · Peligro moderado",
+              "categoria_corta": "Peligro moderado",
+              "badge": "amarillo",
+              "porcentaje": 100.0
+            }
+          ],
+          "texto_resumen": "Nivel 2 · Peligro moderado (100% del territorio)"
+        },
+        "nowcasting_1h_2h": {
+          "1h": {
+            "aviso_numero": "Corrida 13/12 · 15:10 h",
+            "corrida_peru": "13/12/2026 15:10",
+            "validez_peru": "16:10",
+            "vigencia_texto": "Vigente: 15:10 → 16:10 h",
+            "nivel_maximo": 0,
+            "categoria": "Sin lluvias intensas",
+            "badge": "blanco",
+            "porcentaje_territorio": 0.0,
+            "cobertura_territorio": [],
+            "texto_resumen": "Sin lluvias intensas previstas en el distrito"
+          },
+          "2h": {
+            "aviso_numero": "Corrida 13/12 · 15:10 h",
+            "corrida_peru": "13/12/2026 15:10",
+            "validez_peru": "17:10",
+            "vigencia_texto": "Vigente: 15:10 → 17:10 h",
+            "nivel_maximo": 0,
+            "categoria": "Sin lluvias intensas",
+            "badge": "blanco",
+            "porcentaje_territorio": 0.0,
+            "cobertura_territorio": [],
+            "texto_resumen": "Sin lluvias intensas previstas en el distrito"
+          }
+        },
+        "activacion_quebradas": {
+          "aviso_numero": "Aviso N° 347-2026",
+          "fecha": "2026-12-13",
+          "vigencia_inicio": "13 dic · 13:00 h",
+          "vigencia_fin": "14 dic · 13:00 h",
+          "vigencia_texto": "Vigente: 13 dic · 13:00 h → 14 dic · 13:00 h (24 h)",
+          "nivel_maximo": 2,
+          "categoria": "Nivel 2 · Peligro moderado",
+          "badge": "amarillo",
+          "cobertura_territorio": [
+            {
+              "nivel": 2,
+              "categoria": "Nivel 2 · Peligro moderado",
+              "badge": "amarillo",
+              "porcentaje": 26.6
+            }
+          ],
+          "texto_resumen": "Nivel 2 · Peligro moderado (26.6% del distrito)"
+        }
+      },
+      "estacion_referencia": {
+        "stationId": "106061",
+        "distancia_km": 39.3,
+        "distancia_capital_km": 41.7,
+        "capital_distrital": "CAÑARIS",
+        "nombre": "TOCMOCHE",
+        "subTypeId": "C",
+        "tipo": "Convencional",
+        "categoria": "CO",
+        "departamento": "Cajamarca",
+        "altitud_m": 1399,
+        "latitud": -6.4101,
+        "longitud": -79.3557,
+        "ultima_actualizacion": "2026-12-12",
+        "precipitacion_24h_mm": 6.4,
+        "detalle_24h": "Acumulado diario 24 h (último registro 2026-12-12)",
+        "mensual": {
+          "anio": 2026,
+          "meses": [
+            "Ene",
+            "Feb",
+            "Mar",
+            "Abr",
+            "May",
+            "Jun",
+            "Jul",
+            "Ago",
+            "Set",
+            "Oct",
+            "Nov",
+            "Dic"
+          ],
+          "precipitacion_2026_mm": [
+            196.7,
+            577.6,
+            239.2,
+            42.3,
+            13.5,
+            14.6,
+            0.0,
+            0.0,
+            12.1,
+            71.9,
+            502.9,
+            414.3
+          ],
+          "tiene_normal": true,
+          "normal_mensual_mm": [
+            97.4,
+            201.7,
+            337.1,
+            148.9,
+            46.1,
+            7.7,
+            0.6,
+            1.1,
+            7.2,
+            5.3,
+            7.1,
+            52.4
+          ],
+          "tiene_nino_97_98": true,
+          "nino_97_98_mensual_mm": [
+            719.0,
+            717.0,
+            788.0,
+            343.0,
+            86.0,
+            5.0,
+            0.0,
+            0.0,
+            2.0,
+            0.0,
+            43.0,
+            491.0
+          ],
+          "referencia_historica": "TOCMOCHE (153103)"
+        }
+      }
+    },
+    {
+      "ubigeo": "140101",
+      "distrito": "CHICLAYO",
+      "capital_distrital": "CHICLAYO",
+      "provincia": "CHICLAYO",
+      "departamento": "LAMBAYEQUE",
+      "centroide": [
+        -6.78301,
+        -79.82587
+      ],
+      "avisos": {
+        "lluvias_24h": {
+          "aviso_numero": "Aviso N° 347-2026",
+          "fecha": "2026-12-13",
+          "fecha_emision": "13 dic · 12:01 h",
+          "vigencia_inicio": "13 dic · 12:01 h",
+          "vigencia_fin": "14 dic · 12:01 h",
+          "vigencia_texto": "Vigente: 13 dic · 12:01 h → 14 dic · 12:01 h (24 h)",
+          "nivel_maximo": 1,
+          "categoria_maxima": "Nivel 1 · Sin peligro",
+          "badge": "blanco",
+          "cobertura_territorio": [
+            {
+              "nivel": 1,
+              "categoria": "Nivel 1 · Sin peligro",
+              "categoria_corta": "Sin peligro",
+              "badge": "blanco",
+              "porcentaje": 100.0
+            }
+          ],
+          "texto_resumen": "Nivel 1 · Sin peligro (100% del territorio)"
+        },
+        "nowcasting_1h_2h": {
+          "1h": {
+            "aviso_numero": "Corrida 13/12 · 15:10 h",
+            "corrida_peru": "13/12/2026 15:10",
+            "validez_peru": "16:10",
+            "vigencia_texto": "Vigente: 15:10 → 16:10 h",
+            "nivel_maximo": 0,
+            "categoria": "Sin lluvias intensas",
+            "badge": "blanco",
+            "porcentaje_territorio": 0.0,
+            "cobertura_territorio": [],
+            "texto_resumen": "Sin lluvias intensas previstas en el distrito"
+          },
+          "2h": {
+            "aviso_numero": "Corrida 13/12 · 15:10 h",
+            "corrida_peru": "13/12/2026 15:10",
+            "validez_peru": "17:10",
+            "vigencia_texto": "Vigente: 15:10 → 17:10 h",
+            "nivel_maximo": 0,
+            "categoria": "Sin lluvias intensas",
+            "badge": "blanco",
+            "porcentaje_territorio": 0.0,
+            "cobertura_territorio": [],
+            "texto_resumen": "Sin lluvias intensas previstas en el distrito"
+          }
+        },
+        "activacion_quebradas": {
+          "aviso_numero": "Aviso N° 347-2026",
+          "fecha": "2026-12-13",
+          "vigencia_inicio": "13 dic · 13:00 h",
+          "vigencia_fin": "14 dic · 13:00 h",
+          "vigencia_texto": "Vigente: 13 dic · 13:00 h → 14 dic · 13:00 h (24 h)",
+          "nivel_maximo": 0,
+          "categoria": "Sin aviso de activación",
+          "badge": "blanco",
+          "cobertura_territorio": [],
+          "texto_resumen": "Sin aviso de activación de quebradas"
+        }
+      },
+      "estacion_referencia": {
+        "stationId": "106137",
+        "distancia_km": 3.0,
+        "distancia_capital_km": 2.3,
+        "capital_distrital": "CHICLAYO",
+        "nombre": "CHICLAYO",
+        "subTypeId": "A",
+        "tipo": "Automática",
+        "categoria": "EMA",
+        "departamento": "Lambayeque",
+        "altitud_m": 23,
+        "latitud": -6.78611,
+        "longitud": -79.85301,
+        "ultima_actualizacion": "13/12/2026 12:00",
+        "precipitacion_24h_mm": 0.0,
+        "detalle_24h": "Últimas 24 h (24/24 lecturas horarias · corte 13/12/2026 12:00)",
+        "mensual": {
+          "anio": 2026,
+          "meses": [
+            "Ene",
+            "Feb",
+            "Mar",
+            "Abr",
+            "May",
+            "Jun",
+            "Jul",
+            "Ago",
+            "Set",
+            "Oct",
+            "Nov",
+            "Dic"
+          ],
+          "precipitacion_2026_mm": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            0.0,
+            0.0,
+            12.2,
+            1.6
+          ],
+          "tiene_normal": false,
+          "normal_mensual_mm": null,
+          "tiene_nino_97_98": false,
+          "nino_97_98_mensual_mm": null,
+          "referencia_historica": null
+        }
+      }
+    },
+    {
+      "ubigeo": "140302",
+      "distrito": "CHOCHOPE",
+      "capital_distrital": "CHOCHOPE",
+      "provincia": "LAMBAYEQUE",
+      "departamento": "LAMBAYEQUE",
+      "centroide": [
+        -6.15523,
+        -79.61359
+      ],
+      "avisos": {
+        "lluvias_24h": {
+          "aviso_numero": "Aviso N° 347-2026",
+          "fecha": "2026-12-13",
+          "fecha_emision": "13 dic · 12:01 h",
+          "vigencia_inicio": "13 dic · 12:01 h",
+          "vigencia_fin": "14 dic · 12:01 h",
+          "vigencia_texto": "Vigente: 13 dic · 12:01 h → 14 dic · 12:01 h (24 h)",
+          "nivel_maximo": 2,
+          "categoria_maxima": "Nivel 2 · Peligro moderado",
+          "badge": "amarillo",
+          "cobertura_territorio": [
+            {
+              "nivel": 2,
+              "categoria": "Nivel 2 · Peligro moderado",
+              "categoria_corta": "Peligro moderado",
+              "badge": "amarillo",
+              "porcentaje": 100.0
+            }
+          ],
+          "texto_resumen": "Nivel 2 · Peligro moderado (100% del territorio)"
+        },
+        "nowcasting_1h_2h": {
+          "1h": {
+            "aviso_numero": "Corrida 13/12 · 15:10 h",
+            "corrida_peru": "13/12/2026 15:10",
+            "validez_peru": "16:10",
+            "vigencia_texto": "Vigente: 15:10 → 16:10 h",
+            "nivel_maximo": 0,
+            "categoria": "Sin lluvias intensas",
+            "badge": "blanco",
+            "porcentaje_territorio": 0.0,
+            "cobertura_territorio": [],
+            "texto_resumen": "Sin lluvias intensas previstas en el distrito"
+          },
+          "2h": {
+            "aviso_numero": "Corrida 13/12 · 15:10 h",
+            "corrida_peru": "13/12/2026 15:10",
+            "validez_peru": "17:10",
+            "vigencia_texto": "Vigente: 15:10 → 17:10 h",
+            "nivel_maximo": 0,
+            "categoria": "Sin lluvias intensas",
+            "badge": "blanco",
+            "porcentaje_territorio": 0.0,
+            "cobertura_territorio": [],
+            "texto_resumen": "Sin lluvias intensas previstas en el distrito"
+          }
+        },
+        "activacion_quebradas": {
+          "aviso_numero": "Aviso N° 347-2026",
+          "fecha": "2026-12-13",
+          "vigencia_inicio": "13 dic · 13:00 h",
+          "vigencia_fin": "14 dic · 13:00 h",
+          "vigencia_texto": "Vigente: 13 dic · 13:00 h → 14 dic · 13:00 h (24 h)",
+          "nivel_maximo": 2,
+          "categoria": "Nivel 2 · Peligro moderado",
+          "badge": "amarillo",
+          "cobertura_territorio": [
+            {
+              "nivel": 2,
+              "categoria": "Nivel 2 · Peligro moderado",
+              "badge": "amarillo",
+              "porcentaje": 95.6
+            }
+          ],
+          "texto_resumen": "Nivel 2 · Peligro moderado (95.6% del distrito)"
+        }
+      },
+      "estacion_referencia": {
+        "stationId": "47201542",
+        "distancia_km": 12.4,
+        "distancia_capital_km": 10.8,
+        "capital_distrital": "CHOCHOPE",
+        "nombre": "TONGORRAPE",
+        "subTypeId": "A",
+        "tipo": "Automática",
+        "categoria": "EMA",
+        "departamento": "Lambayeque",
+        "altitud_m": 180,
+        "latitud": -6.06692,
+        "longitud": -79.68203,
+        "ultima_actualizacion": "13/12/2026 11:00",
+        "precipitacion_24h_mm": 0.9,
+        "detalle_24h": "Últimas 24 h (24/24 lecturas horarias · corte 13/12/2026 11:00)",
+        "mensual": {
+          "anio": 2026,
+          "meses": [
+            "Ene",
+            "Feb",
+            "Mar",
+            "Abr",
+            "May",
+            "Jun",
+            "Jul",
+            "Ago",
+            "Set",
+            "Oct",
+            "Nov",
+            "Dic"
+          ],
+          "precipitacion_2026_mm": [
+            38.1,
+            122.7,
+            35.8,
+            7.8,
+            0.1,
+            0.2,
+            0.0,
+            0.4,
+            3.3,
+            21.8,
+            64.1,
+            362.4
+          ],
+          "tiene_normal": false,
+          "normal_mensual_mm": null,
+          "tiene_nino_97_98": false,
+          "nino_97_98_mensual_mm": null,
+          "referencia_historica": null
+        }
+      }
+    },
+    {
+      "ubigeo": "140102",
+      "distrito": "CHONGOYAPE",
+      "capital_distrital": "CHONGOYAPE",
+      "provincia": "CHICLAYO",
+      "departamento": "LAMBAYEQUE",
+      "centroide": [
+        -6.62686,
+        -79.46457
+      ],
+      "avisos": {
+        "lluvias_24h": {
+          "aviso_numero": "Aviso N° 347-2026",
+          "fecha": "2026-12-13",
+          "fecha_emision": "13 dic · 12:01 h",
+          "vigencia_inicio": "13 dic · 12:01 h",
+          "vigencia_fin": "14 dic · 12:01 h",
+          "vigencia_texto": "Vigente: 13 dic · 12:01 h → 14 dic · 12:01 h (24 h)",
+          "nivel_maximo": 2,
+          "categoria_maxima": "Nivel 2 · Peligro moderado",
+          "badge": "amarillo",
+          "cobertura_territorio": [
+            {
+              "nivel": 2,
+              "categoria": "Nivel 2 · Peligro moderado",
+              "categoria_corta": "Peligro moderado",
+              "badge": "amarillo",
+              "porcentaje": 100.0
+            }
+          ],
+          "texto_resumen": "Nivel 2 · Peligro moderado (100% del territorio)"
+        },
+        "nowcasting_1h_2h": {
+          "1h": {
+            "aviso_numero": "Corrida 13/12 · 15:10 h",
+            "corrida_peru": "13/12/2026 15:10",
+            "validez_peru": "16:10",
+            "vigencia_texto": "Vigente: 15:10 → 16:10 h",
+            "nivel_maximo": 0,
+            "categoria": "Sin lluvias intensas",
+            "badge": "blanco",
+            "porcentaje_territorio": 0.0,
+            "cobertura_territorio": [],
+            "texto_resumen": "Sin lluvias intensas previstas en el distrito"
+          },
+          "2h": {
+            "aviso_numero": "Corrida 13/12 · 15:10 h",
+            "corrida_peru": "13/12/2026 15:10",
+            "validez_peru": "17:10",
+            "vigencia_texto": "Vigente: 15:10 → 17:10 h",
+            "nivel_maximo": 0,
+            "categoria": "Sin lluvias intensas",
+            "badge": "blanco",
+            "porcentaje_territorio": 0.0,
+            "cobertura_territorio": [],
+            "texto_resumen": "Sin lluvias intensas previstas en el distrito"
+          }
+        },
+        "activacion_quebradas": {
+          "aviso_numero": "Aviso N° 347-2026",
+          "fecha": "2026-12-13",
+          "vigencia_inicio": "13 dic · 13:00 h",
+          "vigencia_fin": "14 dic · 13:00 h",
+          "vigencia_texto": "Vigente: 13 dic · 13:00 h → 14 dic · 13:00 h (24 h)",
+          "nivel_maximo": 0,
+          "categoria": "Sin aviso de activación",
+          "badge": "blanco",
+          "cobertura_territorio": [],
+          "texto_resumen": "Sin aviso de activación de quebradas"
+        }
+      },
+      "estacion_referencia": {
+        "stationId": "106036",
+        "distancia_km": 24.5,
+        "distancia_capital_km": 29.5,
+        "capital_distrital": "CHONGOYAPE",
+        "nombre": "SIPAN",
+        "subTypeId": "C",
+        "tipo": "Convencional",
+        "categoria": "CO",
+        "departamento": "Lambayeque",
+        "altitud_m": 87,
+        "latitud": -6.80141,
+        "longitud": -79.60002,
+        "ultima_actualizacion": "2026-12-12",
+        "precipitacion_24h_mm": 0.0,
+        "detalle_24h": "Acumulado diario 24 h (último registro 2026-12-12)",
+        "mensual": {
+          "anio": 2026,
+          "meses": [
+            "Ene",
+            "Feb",
+            "Mar",
+            "Abr",
+            "May",
+            "Jun",
+            "Jul",
+            "Ago",
+            "Set",
+            "Oct",
+            "Nov",
+            "Dic"
+          ],
+          "precipitacion_2026_mm": [
+            15.7,
+            26.4,
+            6.7,
+            3.4,
+            4.4,
+            0.3,
+            1.2,
+            0.0,
+            0.0,
+            10.5,
+            31.0,
+            37.2
+          ],
+          "tiene_normal": true,
+          "normal_mensual_mm": [
+            7.9,
+            25.0,
+            39.2,
+            8.3,
+            1.0,
+            0.4,
+            0.2,
+            0.1,
+            1.1,
+            2.5,
+            1.7,
+            4.3
+          ],
+          "tiene_nino_97_98": false,
+          "nino_97_98_mensual_mm": null,
+          "referencia_historica": "SIPAN (000306)"
+        }
+      }
+    },
+    {
+      "ubigeo": "140103",
+      "distrito": "ETÉN",
+      "capital_distrital": "ETEN",
+      "provincia": "CHICLAYO",
+      "departamento": "LAMBAYEQUE",
+      "centroide": [
+        -6.93048,
+        -79.81579
+      ],
+      "avisos": {
+        "lluvias_24h": {
+          "aviso_numero": "Aviso N° 347-2026",
+          "fecha": "2026-12-13",
+          "fecha_emision": "13 dic · 12:01 h",
+          "vigencia_inicio": "13 dic · 12:01 h",
+          "vigencia_fin": "14 dic · 12:01 h",
+          "vigencia_texto": "Vigente: 13 dic · 12:01 h → 14 dic · 12:01 h (24 h)",
+          "nivel_maximo": 1,
+          "categoria_maxima": "Nivel 1 · Sin peligro",
+          "badge": "blanco",
+          "cobertura_territorio": [
+            {
+              "nivel": 1,
+              "categoria": "Nivel 1 · Sin peligro",
+              "categoria_corta": "Sin peligro",
+              "badge": "blanco",
+              "porcentaje": 100.0
+            }
+          ],
+          "texto_resumen": "Nivel 1 · Sin peligro (100% del territorio)"
+        },
+        "nowcasting_1h_2h": {
+          "1h": {
+            "aviso_numero": "Corrida 13/12 · 15:10 h",
+            "corrida_peru": "13/12/2026 15:10",
+            "validez_peru": "16:10",
+            "vigencia_texto": "Vigente: 15:10 → 16:10 h",
+            "nivel_maximo": 0,
+            "categoria": "Sin lluvias intensas",
+            "badge": "blanco",
+            "porcentaje_territorio": 0.0,
+            "cobertura_territorio": [],
+            "texto_resumen": "Sin lluvias intensas previstas en el distrito"
+          },
+          "2h": {
+            "aviso_numero": "Corrida 13/12 · 15:10 h",
+            "corrida_peru": "13/12/2026 15:10",
+            "validez_peru": "17:10",
+            "vigencia_texto": "Vigente: 15:10 → 17:10 h",
+            "nivel_maximo": 0,
+            "categoria": "Sin lluvias intensas",
+            "badge": "blanco",
+            "porcentaje_territorio": 0.0,
+            "cobertura_territorio": [],
+            "texto_resumen": "Sin lluvias intensas previstas en el distrito"
+          }
+        },
+        "activacion_quebradas": {
+          "aviso_numero": "Aviso N° 347-2026",
+          "fecha": "2026-12-13",
+          "vigencia_inicio": "13 dic · 13:00 h",
+          "vigencia_fin": "14 dic · 13:00 h",
+          "vigencia_texto": "Vigente: 13 dic · 13:00 h → 14 dic · 13:00 h (24 h)",
+          "nivel_maximo": 0,
+          "categoria": "Sin aviso de activación",
+          "badge": "blanco",
+          "cobertura_territorio": [],
+          "texto_resumen": "Sin aviso de activación de quebradas"
+        }
+      },
+      "estacion_referencia": {
+        "stationId": "106046",
+        "distancia_km": 5.4,
+        "distancia_capital_km": 3.8,
+        "capital_distrital": "ETEN",
+        "nombre": "REQUE",
+        "subTypeId": "C",
+        "tipo": "Convencional",
+        "categoria": "CO",
+        "departamento": "Lambayeque",
+        "altitud_m": 13,
+        "latitud": -6.88613,
+        "longitud": -79.8355,
+        "ultima_actualizacion": "2026-12-12",
+        "precipitacion_24h_mm": 0.4,
+        "detalle_24h": "Acumulado diario 24 h (último registro 2026-12-12)",
+        "mensual": {
+          "anio": 2026,
+          "meses": [
+            "Ene",
+            "Feb",
+            "Mar",
+            "Abr",
+            "May",
+            "Jun",
+            "Jul",
+            "Ago",
+            "Set",
+            "Oct",
+            "Nov",
+            "Dic"
+          ],
+          "precipitacion_2026_mm": [
+            6.3,
+            10.1,
+            0.3,
+            3.3,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.2,
+            4.4,
+            4.9,
+            12.9
+          ],
+          "tiene_normal": true,
+          "normal_mensual_mm": [
+            3.7,
+            6.6,
+            9.3,
+            3.2,
+            0.5,
+            0.4,
+            0.1,
+            0.0,
+            0.5,
+            1.0,
+            1.0,
+            1.9
+          ],
+          "tiene_nino_97_98": true,
+          "nino_97_98_mensual_mm": [
+            19.5,
+            111.7,
+            96.6,
+            5.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            9.3,
+            39.5
+          ],
+          "referencia_historica": "REQUE (000332)"
+        }
+      }
+    },
+    {
+      "ubigeo": "140104",
+      "distrito": "ETÉN PUERTO",
+      "capital_distrital": "ETEN PUERTO",
+      "provincia": "CHICLAYO",
+      "departamento": "LAMBAYEQUE",
+      "centroide": [
+        -6.95042,
+        -79.84696
+      ],
+      "avisos": {
+        "lluvias_24h": {
+          "aviso_numero": "Aviso N° 347-2026",
+          "fecha": "2026-12-13",
+          "fecha_emision": "13 dic · 12:01 h",
+          "vigencia_inicio": "13 dic · 12:01 h",
+          "vigencia_fin": "14 dic · 12:01 h",
+          "vigencia_texto": "Vigente: 13 dic · 12:01 h → 14 dic · 12:01 h (24 h)",
+          "nivel_maximo": 1,
+          "categoria_maxima": "Nivel 1 · Sin peligro",
+          "badge": "blanco",
+          "cobertura_territorio": [
+            {
+              "nivel": 1,
+              "categoria": "Nivel 1 · Sin peligro",
+              "categoria_corta": "Sin peligro",
+              "badge": "blanco",
+              "porcentaje": 100.0
+            }
+          ],
+          "texto_resumen": "Nivel 1 · Sin peligro (100% del territorio)"
+        },
+        "nowcasting_1h_2h": {
+          "1h": {
+            "aviso_numero": "Corrida 13/12 · 15:10 h",
+            "corrida_peru": "13/12/2026 15:10",
+            "validez_peru": "16:10",
+            "vigencia_texto": "Vigente: 15:10 → 16:10 h",
+            "nivel_maximo": 0,
+            "categoria": "Sin lluvias intensas",
+            "badge": "blanco",
+            "porcentaje_territorio": 0.0,
+            "cobertura_territorio": [],
+            "texto_resumen": "Sin lluvias intensas previstas en el distrito"
+          },
+          "2h": {
+            "aviso_numero": "Corrida 13/12 · 15:10 h",
+            "corrida_peru": "13/12/2026 15:10",
+            "validez_peru": "17:10",
+            "vigencia_texto": "Vigente: 15:10 → 17:10 h",
+            "nivel_maximo": 0,
+            "categoria": "Sin lluvias intensas",
+            "badge": "blanco",
+            "porcentaje_territorio": 0.0,
+            "cobertura_territorio": [],
+            "texto_resumen": "Sin lluvias intensas previstas en el distrito"
+          }
+        },
+        "activacion_quebradas": {
+          "aviso_numero": "Aviso N° 347-2026",
+          "fecha": "2026-12-13",
+          "vigencia_inicio": "13 dic · 13:00 h",
+          "vigencia_fin": "14 dic · 13:00 h",
+          "vigencia_texto": "Vigente: 13 dic · 13:00 h → 14 dic · 13:00 h (24 h)",
+          "nivel_maximo": 0,
+          "categoria": "Sin aviso de activación",
+          "badge": "blanco",
+          "cobertura_territorio": [],
+          "texto_resumen": "Sin aviso de activación de quebradas"
+        }
+      },
+      "estacion_referencia": {
+        "stationId": "106046",
+        "distancia_km": 7.3,
+        "distancia_capital_km": 5.5,
+        "capital_distrital": "ETEN PUERTO",
+        "nombre": "REQUE",
+        "subTypeId": "C",
+        "tipo": "Convencional",
+        "categoria": "CO",
+        "departamento": "Lambayeque",
+        "altitud_m": 13,
+        "latitud": -6.88613,
+        "longitud": -79.8355,
+        "ultima_actualizacion": "2026-12-12",
+        "precipitacion_24h_mm": 0.4,
+        "detalle_24h": "Acumulado diario 24 h (último registro 2026-12-12)",
+        "mensual": {
+          "anio": 2026,
+          "meses": [
+            "Ene",
+            "Feb",
+            "Mar",
+            "Abr",
+            "May",
+            "Jun",
+            "Jul",
+            "Ago",
+            "Set",
+            "Oct",
+            "Nov",
+            "Dic"
+          ],
+          "precipitacion_2026_mm": [
+            6.3,
+            10.1,
+            0.3,
+            3.3,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.2,
+            4.4,
+            4.9,
+            12.9
+          ],
+          "tiene_normal": true,
+          "normal_mensual_mm": [
+            3.7,
+            6.6,
+            9.3,
+            3.2,
+            0.5,
+            0.4,
+            0.1,
+            0.0,
+            0.5,
+            1.0,
+            1.0,
+            1.9
+          ],
+          "tiene_nino_97_98": true,
+          "nino_97_98_mensual_mm": [
+            19.5,
+            111.7,
+            96.6,
+            5.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            9.3,
+            39.5
+          ],
+          "referencia_historica": "REQUE (000332)"
+        }
+      }
+    },
+    {
+      "ubigeo": "140201",
+      "distrito": "FERREÑAFE",
+      "capital_distrital": "FERREÑAFE",
+      "provincia": "FERREÑAFE",
+      "departamento": "LAMBAYEQUE",
+      "centroide": [
+        -6.62052,
+        -79.79112
+      ],
+      "avisos": {
+        "lluvias_24h": {
+          "aviso_numero": "Aviso N° 347-2026",
+          "fecha": "2026-12-13",
+          "fecha_emision": "13 dic · 12:01 h",
+          "vigencia_inicio": "13 dic · 12:01 h",
+          "vigencia_fin": "14 dic · 12:01 h",
+          "vigencia_texto": "Vigente: 13 dic · 12:01 h → 14 dic · 12:01 h (24 h)",
+          "nivel_maximo": 2,
+          "categoria_maxima": "Nivel 2 · Peligro moderado",
+          "badge": "amarillo",
+          "cobertura_territorio": [
+            {
+              "nivel": 2,
+              "categoria": "Nivel 2 · Peligro moderado",
+              "categoria_corta": "Peligro moderado",
+              "badge": "amarillo",
+              "porcentaje": 59.5
+            },
+            {
+              "nivel": 1,
+              "categoria": "Nivel 1 · Sin peligro",
+              "categoria_corta": "Sin peligro",
+              "badge": "blanco",
+              "porcentaje": 40.5
+            }
+          ],
+          "texto_resumen": "Nivel 2 · Peligro moderado (60% del territorio) · Nivel 1 · Sin peligro (40% del territorio)"
+        },
+        "nowcasting_1h_2h": {
+          "1h": {
+            "aviso_numero": "Corrida 13/12 · 15:10 h",
+            "corrida_peru": "13/12/2026 15:10",
+            "validez_peru": "16:10",
+            "vigencia_texto": "Vigente: 15:10 → 16:10 h",
+            "nivel_maximo": 0,
+            "categoria": "Sin lluvias intensas",
+            "badge": "blanco",
+            "porcentaje_territorio": 0.0,
+            "cobertura_territorio": [],
+            "texto_resumen": "Sin lluvias intensas previstas en el distrito"
+          },
+          "2h": {
+            "aviso_numero": "Corrida 13/12 · 15:10 h",
+            "corrida_peru": "13/12/2026 15:10",
+            "validez_peru": "17:10",
+            "vigencia_texto": "Vigente: 15:10 → 17:10 h",
+            "nivel_maximo": 0,
+            "categoria": "Sin lluvias intensas",
+            "badge": "blanco",
+            "porcentaje_territorio": 0.0,
+            "cobertura_territorio": [],
+            "texto_resumen": "Sin lluvias intensas previstas en el distrito"
+          }
+        },
+        "activacion_quebradas": {
+          "aviso_numero": "Aviso N° 347-2026",
+          "fecha": "2026-12-13",
+          "vigencia_inicio": "13 dic · 13:00 h",
+          "vigencia_fin": "14 dic · 13:00 h",
+          "vigencia_texto": "Vigente: 13 dic · 13:00 h → 14 dic · 13:00 h (24 h)",
+          "nivel_maximo": 0,
+          "categoria": "Sin aviso de activación",
+          "badge": "blanco",
+          "cobertura_territorio": [],
+          "texto_resumen": "Sin aviso de activación de quebradas"
+        }
+      },
+      "estacion_referencia": {
+        "stationId": "106140",
+        "distancia_km": 12.0,
+        "distancia_capital_km": 9.9,
+        "capital_distrital": "FERREÑAFE",
+        "nombre": "VISTA FLORIDA",
+        "subTypeId": "A",
+        "tipo": "Automática",
+        "categoria": "EMA",
+        "departamento": "Lambayeque",
+        "altitud_m": 42,
+        "latitud": -6.72775,
+        "longitud": -79.78088,
+        "ultima_actualizacion": "13/12/2026 11:00",
+        "precipitacion_24h_mm": 0.0,
+        "detalle_24h": "Últimas 24 h (24/24 lecturas horarias · corte 13/12/2026 11:00)",
+        "mensual": {
+          "anio": 2026,
+          "meses": [
+            "Ene",
+            "Feb",
+            "Mar",
+            "Abr",
+            "May",
+            "Jun",
+            "Jul",
+            "Ago",
+            "Set",
+            "Oct",
+            "Nov",
+            "Dic"
+          ],
+          "precipitacion_2026_mm": [
+            6.7,
+            19.3,
+            1.9,
+            3.7,
+            0.9,
+            0.0,
+            null,
+            0.0,
+            0.1,
+            2.4,
+            16.5,
+            18.0
+          ],
+          "tiene_normal": false,
+          "normal_mensual_mm": null,
+          "tiene_nino_97_98": false,
+          "nino_97_98_mensual_mm": null,
+          "referencia_historica": null
+        }
+      }
+    },
+    {
+      "ubigeo": "140303",
+      "distrito": "ILLIMO",
+      "capital_distrital": "ILLIMO",
+      "provincia": "LAMBAYEQUE",
+      "departamento": "LAMBAYEQUE",
+      "centroide": [
+        -6.46959,
+        -79.85337
+      ],
+      "avisos": {
+        "lluvias_24h": {
+          "aviso_numero": "Aviso N° 347-2026",
+          "fecha": "2026-12-13",
+          "fecha_emision": "13 dic · 12:01 h",
+          "vigencia_inicio": "13 dic · 12:01 h",
+          "vigencia_fin": "14 dic · 12:01 h",
+          "vigencia_texto": "Vigente: 13 dic · 12:01 h → 14 dic · 12:01 h (24 h)",
+          "nivel_maximo": 2,
+          "categoria_maxima": "Nivel 2 · Peligro moderado",
+          "badge": "amarillo",
+          "cobertura_territorio": [
+            {
+              "nivel": 2,
+              "categoria": "Nivel 2 · Peligro moderado",
+              "categoria_corta": "Peligro moderado",
+              "badge": "amarillo",
+              "porcentaje": 100.0
+            }
+          ],
+          "texto_resumen": "Nivel 2 · Peligro moderado (100% del territorio)"
+        },
+        "nowcasting_1h_2h": {
+          "1h": {
+            "aviso_numero": "Corrida 13/12 · 15:10 h",
+            "corrida_peru": "13/12/2026 15:10",
+            "validez_peru": "16:10",
+            "vigencia_texto": "Vigente: 15:10 → 16:10 h",
+            "nivel_maximo": 0,
+            "categoria": "Sin lluvias intensas",
+            "badge": "blanco",
+            "porcentaje_territorio": 0.0,
+            "cobertura_territorio": [],
+            "texto_resumen": "Sin lluvias intensas previstas en el distrito"
+          },
+          "2h": {
+            "aviso_numero": "Corrida 13/12 · 15:10 h",
+            "corrida_peru": "13/12/2026 15:10",
+            "validez_peru": "17:10",
+            "vigencia_texto": "Vigente: 15:10 → 17:10 h",
+            "nivel_maximo": 0,
+            "categoria": "Sin lluvias intensas",
+            "badge": "blanco",
+            "porcentaje_territorio": 0.0,
+            "cobertura_territorio": [],
+            "texto_resumen": "Sin lluvias intensas previstas en el distrito"
+          }
+        },
+        "activacion_quebradas": {
+          "aviso_numero": "Aviso N° 347-2026",
+          "fecha": "2026-12-13",
+          "vigencia_inicio": "13 dic · 13:00 h",
+          "vigencia_fin": "14 dic · 13:00 h",
+          "vigencia_texto": "Vigente: 13 dic · 13:00 h → 14 dic · 13:00 h (24 h)",
+          "nivel_maximo": 0,
+          "categoria": "Sin aviso de activación",
+          "badge": "blanco",
+          "cobertura_territorio": [],
+          "texto_resumen": "Sin aviso de activación de quebradas"
+        }
+      },
+      "estacion_referencia": {
+        "stationId": "106047",
+        "distancia_km": 18.0,
+        "distancia_capital_km": 18.5,
+        "capital_distrital": "ILLIMO",
+        "nombre": "JAYANCA",
+        "subTypeId": "C",
+        "tipo": "Convencional",
+        "categoria": "CO",
+        "departamento": "Lambayeque",
+        "altitud_m": 78,
+        "latitud": -6.33159,
+        "longitud": -79.76869,
+        "ultima_actualizacion": "2026-12-12",
+        "precipitacion_24h_mm": 0.0,
+        "detalle_24h": "Acumulado diario 24 h (último registro 2026-12-12)",
+        "mensual": {
+          "anio": 2026,
+          "meses": [
+            "Ene",
+            "Feb",
+            "Mar",
+            "Abr",
+            "May",
+            "Jun",
+            "Jul",
+            "Ago",
+            "Set",
+            "Oct",
+            "Nov",
+            "Dic"
+          ],
+          "precipitacion_2026_mm": [
+            14.6,
+            133.2,
+            23.2,
+            4.7,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            74.3,
+            307.3
+          ],
+          "tiene_normal": true,
+          "normal_mensual_mm": [
+            18.5,
+            37.6,
+            63.0,
+            28.0,
+            10.7,
+            1.6,
+            0.2,
+            0.1,
+            0.5,
+            1.2,
+            5.9,
+            3.4
+          ],
+          "tiene_nino_97_98": true,
+          "nino_97_98_mensual_mm": [
+            348.3,
+            466.3,
+            539.1,
+            61.5,
+            10.0,
+            0.4,
+            0.0,
+            0.0,
+            0.7,
+            0.0,
+            7.4,
+            55.0
+          ],
+          "referencia_historica": "JAYANCA (000333)"
+        }
+      }
+    },
+    {
+      "ubigeo": "140203",
+      "distrito": "INCAHUASI",
+      "capital_distrital": "INCAHUASI",
+      "provincia": "FERREÑAFE",
+      "departamento": "LAMBAYEQUE",
+      "centroide": [
+        -6.23123,
+        -79.38713
+      ],
+      "avisos": {
+        "lluvias_24h": {
+          "aviso_numero": "Aviso N° 347-2026",
+          "fecha": "2026-12-13",
+          "fecha_emision": "13 dic · 12:01 h",
+          "vigencia_inicio": "13 dic · 12:01 h",
+          "vigencia_fin": "14 dic · 12:01 h",
+          "vigencia_texto": "Vigente: 13 dic · 12:01 h → 14 dic · 12:01 h (24 h)",
+          "nivel_maximo": 2,
+          "categoria_maxima": "Nivel 2 · Peligro moderado",
+          "badge": "amarillo",
+          "cobertura_territorio": [
+            {
+              "nivel": 2,
+              "categoria": "Nivel 2 · Peligro moderado",
+              "categoria_corta": "Peligro moderado",
+              "badge": "amarillo",
+              "porcentaje": 100.0
+            }
+          ],
+          "texto_resumen": "Nivel 2 · Peligro moderado (100% del territorio)"
+        },
+        "nowcasting_1h_2h": {
+          "1h": {
+            "aviso_numero": "Corrida 13/12 · 15:10 h",
+            "corrida_peru": "13/12/2026 15:10",
+            "validez_peru": "16:10",
+            "vigencia_texto": "Vigente: 15:10 → 16:10 h",
+            "nivel_maximo": 0,
+            "categoria": "Sin lluvias intensas",
+            "badge": "blanco",
+            "porcentaje_territorio": 0.0,
+            "cobertura_territorio": [],
+            "texto_resumen": "Sin lluvias intensas previstas en el distrito"
+          },
+          "2h": {
+            "aviso_numero": "Corrida 13/12 · 15:10 h",
+            "corrida_peru": "13/12/2026 15:10",
+            "validez_peru": "17:10",
+            "vigencia_texto": "Vigente: 15:10 → 17:10 h",
+            "nivel_maximo": 0,
+            "categoria": "Sin lluvias intensas",
+            "badge": "blanco",
+            "porcentaje_territorio": 0.0,
+            "cobertura_territorio": [],
+            "texto_resumen": "Sin lluvias intensas previstas en el distrito"
+          }
+        },
+        "activacion_quebradas": {
+          "aviso_numero": "Aviso N° 347-2026",
+          "fecha": "2026-12-13",
+          "vigencia_inicio": "13 dic · 13:00 h",
+          "vigencia_fin": "14 dic · 13:00 h",
+          "vigencia_texto": "Vigente: 13 dic · 13:00 h → 14 dic · 13:00 h (24 h)",
+          "nivel_maximo": 2,
+          "categoria": "Nivel 2 · Peligro moderado",
+          "badge": "amarillo",
+          "cobertura_territorio": [
+            {
+              "nivel": 2,
+              "categoria": "Nivel 2 · Peligro moderado",
+              "badge": "amarillo",
+              "porcentaje": 27.7
+            }
+          ],
+          "texto_resumen": "Nivel 2 · Peligro moderado (27.7% del distrito)"
+        }
+      },
+      "estacion_referencia": {
+        "stationId": "106061",
+        "distancia_km": 20.2,
+        "distancia_capital_km": 19.9,
+        "capital_distrital": "INCAHUASI",
+        "nombre": "TOCMOCHE",
+        "subTypeId": "C",
+        "tipo": "Convencional",
+        "categoria": "CO",
+        "departamento": "Cajamarca",
+        "altitud_m": 1399,
+        "latitud": -6.4101,
+        "longitud": -79.3557,
+        "ultima_actualizacion": "2026-12-12",
+        "precipitacion_24h_mm": 6.4,
+        "detalle_24h": "Acumulado diario 24 h (último registro 2026-12-12)",
+        "mensual": {
+          "anio": 2026,
+          "meses": [
+            "Ene",
+            "Feb",
+            "Mar",
+            "Abr",
+            "May",
+            "Jun",
+            "Jul",
+            "Ago",
+            "Set",
+            "Oct",
+            "Nov",
+            "Dic"
+          ],
+          "precipitacion_2026_mm": [
+            196.7,
+            577.6,
+            239.2,
+            42.3,
+            13.5,
+            14.6,
+            0.0,
+            0.0,
+            12.1,
+            71.9,
+            502.9,
+            414.3
+          ],
+          "tiene_normal": true,
+          "normal_mensual_mm": [
+            97.4,
+            201.7,
+            337.1,
+            148.9,
+            46.1,
+            7.7,
+            0.6,
+            1.1,
+            7.2,
+            5.3,
+            7.1,
+            52.4
+          ],
+          "tiene_nino_97_98": true,
+          "nino_97_98_mensual_mm": [
+            719.0,
+            717.0,
+            788.0,
+            343.0,
+            86.0,
+            5.0,
+            0.0,
+            0.0,
+            2.0,
+            0.0,
+            43.0,
+            491.0
+          ],
+          "referencia_historica": "TOCMOCHE (153103)"
+        }
+      }
+    },
+    {
+      "ubigeo": "140304",
+      "distrito": "JAYANCA",
+      "capital_distrital": "JAYANCA",
+      "provincia": "LAMBAYEQUE",
+      "departamento": "LAMBAYEQUE",
+      "centroide": [
+        -6.33419,
+        -79.80829
+      ],
+      "avisos": {
+        "lluvias_24h": {
+          "aviso_numero": "Aviso N° 347-2026",
+          "fecha": "2026-12-13",
+          "fecha_emision": "13 dic · 12:01 h",
+          "vigencia_inicio": "13 dic · 12:01 h",
+          "vigencia_fin": "14 dic · 12:01 h",
+          "vigencia_texto": "Vigente: 13 dic · 12:01 h → 14 dic · 12:01 h (24 h)",
+          "nivel_maximo": 2,
+          "categoria_maxima": "Nivel 2 · Peligro moderado",
+          "badge": "amarillo",
+          "cobertura_territorio": [
+            {
+              "nivel": 2,
+              "categoria": "Nivel 2 · Peligro moderado",
+              "categoria_corta": "Peligro moderado",
+              "badge": "amarillo",
+              "porcentaje": 100.0
+            }
+          ],
+          "texto_resumen": "Nivel 2 · Peligro moderado (100% del territorio)"
+        },
+        "nowcasting_1h_2h": {
+          "1h": {
+            "aviso_numero": "Corrida 13/12 · 15:10 h",
+            "corrida_peru": "13/12/2026 15:10",
+            "validez_peru": "16:10",
+            "vigencia_texto": "Vigente: 15:10 → 16:10 h",
+            "nivel_maximo": 0,
+            "categoria": "Sin lluvias intensas",
+            "badge": "blanco",
+            "porcentaje_territorio": 0.0,
+            "cobertura_territorio": [],
+            "texto_resumen": "Sin lluvias intensas previstas en el distrito"
+          },
+          "2h": {
+            "aviso_numero": "Corrida 13/12 · 15:10 h",
+            "corrida_peru": "13/12/2026 15:10",
+            "validez_peru": "17:10",
+            "vigencia_texto": "Vigente: 15:10 → 17:10 h",
+            "nivel_maximo": 0,
+            "categoria": "Sin lluvias intensas",
+            "badge": "blanco",
+            "porcentaje_territorio": 0.0,
+            "cobertura_territorio": [],
+            "texto_resumen": "Sin lluvias intensas previstas en el distrito"
+          }
+        },
+        "activacion_quebradas": {
+          "aviso_numero": "Aviso N° 347-2026",
+          "fecha": "2026-12-13",
+          "vigencia_inicio": "13 dic · 13:00 h",
+          "vigencia_fin": "14 dic · 13:00 h",
+          "vigencia_texto": "Vigente: 13 dic · 13:00 h → 14 dic · 13:00 h (24 h)",
+          "nivel_maximo": 0,
+          "categoria": "Sin aviso de activación",
+          "badge": "blanco",
+          "cobertura_territorio": [],
+          "texto_resumen": "Sin aviso de activación de quebradas"
+        }
+      },
+      "estacion_referencia": {
+        "stationId": "106047",
+        "distancia_km": 4.4,
+        "distancia_capital_km": 9.1,
+        "capital_distrital": "JAYANCA",
+        "nombre": "JAYANCA",
+        "subTypeId": "C",
+        "tipo": "Convencional",
+        "categoria": "CO",
+        "departamento": "Lambayeque",
+        "altitud_m": 78,
+        "latitud": -6.33159,
+        "longitud": -79.76869,
+        "ultima_actualizacion": "2026-12-12",
+        "precipitacion_24h_mm": 0.0,
+        "detalle_24h": "Acumulado diario 24 h (último registro 2026-12-12)",
+        "mensual": {
+          "anio": 2026,
+          "meses": [
+            "Ene",
+            "Feb",
+            "Mar",
+            "Abr",
+            "May",
+            "Jun",
+            "Jul",
+            "Ago",
+            "Set",
+            "Oct",
+            "Nov",
+            "Dic"
+          ],
+          "precipitacion_2026_mm": [
+            14.6,
+            133.2,
+            23.2,
+            4.7,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            74.3,
+            307.3
+          ],
+          "tiene_normal": true,
+          "normal_mensual_mm": [
+            18.5,
+            37.6,
+            63.0,
+            28.0,
+            10.7,
+            1.6,
+            0.2,
+            0.1,
+            0.5,
+            1.2,
+            5.9,
+            3.4
+          ],
+          "tiene_nino_97_98": true,
+          "nino_97_98_mensual_mm": [
+            348.3,
+            466.3,
+            539.1,
+            61.5,
+            10.0,
+            0.4,
+            0.0,
+            0.0,
+            0.7,
+            0.0,
+            7.4,
+            55.0
+          ],
+          "referencia_historica": "JAYANCA (000333)"
+        }
+      }
+    },
+    {
+      "ubigeo": "140105",
+      "distrito": "JOSÉ LEONARDO ORTIZ",
+      "capital_distrital": "JOSE LEONARDO ORTIZ",
+      "provincia": "CHICLAYO",
+      "departamento": "LAMBAYEQUE",
+      "centroide": [
+        -6.7399,
+        -79.84236
+      ],
+      "avisos": {
+        "lluvias_24h": {
+          "aviso_numero": "Aviso N° 347-2026",
+          "fecha": "2026-12-13",
+          "fecha_emision": "13 dic · 12:01 h",
+          "vigencia_inicio": "13 dic · 12:01 h",
+          "vigencia_fin": "14 dic · 12:01 h",
+          "vigencia_texto": "Vigente: 13 dic · 12:01 h → 14 dic · 12:01 h (24 h)",
+          "nivel_maximo": 1,
+          "categoria_maxima": "Nivel 1 · Sin peligro",
+          "badge": "blanco",
+          "cobertura_territorio": [
+            {
+              "nivel": 1,
+              "categoria": "Nivel 1 · Sin peligro",
+              "categoria_corta": "Sin peligro",
+              "badge": "blanco",
+              "porcentaje": 100.0
+            }
+          ],
+          "texto_resumen": "Nivel 1 · Sin peligro (100% del territorio)"
+        },
+        "nowcasting_1h_2h": {
+          "1h": {
+            "aviso_numero": "Corrida 13/12 · 15:10 h",
+            "corrida_peru": "13/12/2026 15:10",
+            "validez_peru": "16:10",
+            "vigencia_texto": "Vigente: 15:10 → 16:10 h",
+            "nivel_maximo": 0,
+            "categoria": "Sin lluvias intensas",
+            "badge": "blanco",
+            "porcentaje_territorio": 0.0,
+            "cobertura_territorio": [],
+            "texto_resumen": "Sin lluvias intensas previstas en el distrito"
+          },
+          "2h": {
+            "aviso_numero": "Corrida 13/12 · 15:10 h",
+            "corrida_peru": "13/12/2026 15:10",
+            "validez_peru": "17:10",
+            "vigencia_texto": "Vigente: 15:10 → 17:10 h",
+            "nivel_maximo": 0,
+            "categoria": "Sin lluvias intensas",
+            "badge": "blanco",
+            "porcentaje_territorio": 0.0,
+            "cobertura_territorio": [],
+            "texto_resumen": "Sin lluvias intensas previstas en el distrito"
+          }
+        },
+        "activacion_quebradas": {
+          "aviso_numero": "Aviso N° 347-2026",
+          "fecha": "2026-12-13",
+          "vigencia_inicio": "13 dic · 13:00 h",
+          "vigencia_fin": "14 dic · 13:00 h",
+          "vigencia_texto": "Vigente: 13 dic · 13:00 h → 14 dic · 13:00 h (24 h)",
+          "nivel_maximo": 0,
+          "categoria": "Sin aviso de activación",
+          "badge": "blanco",
+          "cobertura_territorio": [],
+          "texto_resumen": "Sin aviso de activación de quebradas"
+        }
+      },
+      "estacion_referencia": {
+        "stationId": "106137",
+        "distancia_km": 5.3,
+        "distancia_capital_km": 3.5,
+        "capital_distrital": "JOSE LEONARDO ORTIZ",
+        "nombre": "CHICLAYO",
+        "subTypeId": "A",
+        "tipo": "Automática",
+        "categoria": "EMA",
+        "departamento": "Lambayeque",
+        "altitud_m": 23,
+        "latitud": -6.78611,
+        "longitud": -79.85301,
+        "ultima_actualizacion": "13/12/2026 12:00",
+        "precipitacion_24h_mm": 0.0,
+        "detalle_24h": "Últimas 24 h (24/24 lecturas horarias · corte 13/12/2026 12:00)",
+        "mensual": {
+          "anio": 2026,
+          "meses": [
+            "Ene",
+            "Feb",
+            "Mar",
+            "Abr",
+            "May",
+            "Jun",
+            "Jul",
+            "Ago",
+            "Set",
+            "Oct",
+            "Nov",
+            "Dic"
+          ],
+          "precipitacion_2026_mm": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            0.0,
+            0.0,
+            12.2,
+            1.6
+          ],
+          "tiene_normal": false,
+          "normal_mensual_mm": null,
+          "tiene_nino_97_98": false,
+          "nino_97_98_mensual_mm": null,
+          "referencia_historica": null
+        }
+      }
+    },
+    {
+      "ubigeo": "140106",
+      "distrito": "LA VICTORIA",
+      "capital_distrital": "LA VICTORIA",
+      "provincia": "CHICLAYO",
+      "departamento": "LAMBAYEQUE",
+      "centroide": [
+        -6.82377,
+        -79.86109
+      ],
+      "avisos": {
+        "lluvias_24h": {
+          "aviso_numero": "Aviso N° 347-2026",
+          "fecha": "2026-12-13",
+          "fecha_emision": "13 dic · 12:01 h",
+          "vigencia_inicio": "13 dic · 12:01 h",
+          "vigencia_fin": "14 dic · 12:01 h",
+          "vigencia_texto": "Vigente: 13 dic · 12:01 h → 14 dic · 12:01 h (24 h)",
+          "nivel_maximo": 1,
+          "categoria_maxima": "Nivel 1 · Sin peligro",
+          "badge": "blanco",
+          "cobertura_territorio": [
+            {
+              "nivel": 1,
+              "categoria": "Nivel 1 · Sin peligro",
+              "categoria_corta": "Sin peligro",
+              "badge": "blanco",
+              "porcentaje": 100.0
+            }
+          ],
+          "texto_resumen": "Nivel 1 · Sin peligro (100% del territorio)"
+        },
+        "nowcasting_1h_2h": {
+          "1h": {
+            "aviso_numero": "Corrida 13/12 · 15:10 h",
+            "corrida_peru": "13/12/2026 15:10",
+            "validez_peru": "16:10",
+            "vigencia_texto": "Vigente: 15:10 → 16:10 h",
+            "nivel_maximo": 0,
+            "categoria": "Sin lluvias intensas",
+            "badge": "blanco",
+            "porcentaje_territorio": 0.0,
+            "cobertura_territorio": [],
+            "texto_resumen": "Sin lluvias intensas previstas en el distrito"
+          },
+          "2h": {
+            "aviso_numero": "Corrida 13/12 · 15:10 h",
+            "corrida_peru": "13/12/2026 15:10",
+            "validez_peru": "17:10",
+            "vigencia_texto": "Vigente: 15:10 → 17:10 h",
+            "nivel_maximo": 0,
+            "categoria": "Sin lluvias intensas",
+            "badge": "blanco",
+            "porcentaje_territorio": 0.0,
+            "cobertura_territorio": [],
+            "texto_resumen": "Sin lluvias intensas previstas en el distrito"
+          }
+        },
+        "activacion_quebradas": {
+          "aviso_numero": "Aviso N° 347-2026",
+          "fecha": "2026-12-13",
+          "vigencia_inicio": "13 dic · 13:00 h",
+          "vigencia_fin": "14 dic · 13:00 h",
+          "vigencia_texto": "Vigente: 13 dic · 13:00 h → 14 dic · 13:00 h (24 h)",
+          "nivel_maximo": 0,
+          "categoria": "Sin aviso de activación",
+          "badge": "blanco",
+          "cobertura_territorio": [],
+          "texto_resumen": "Sin aviso de activación de quebradas"
+        }
+      },
+      "estacion_referencia": {
+        "stationId": "106137",
+        "distancia_km": 4.3,
+        "distancia_capital_km": 1.3,
+        "capital_distrital": "LA VICTORIA",
+        "nombre": "CHICLAYO",
+        "subTypeId": "A",
+        "tipo": "Automática",
+        "categoria": "EMA",
+        "departamento": "Lambayeque",
+        "altitud_m": 23,
+        "latitud": -6.78611,
+        "longitud": -79.85301,
+        "ultima_actualizacion": "13/12/2026 12:00",
+        "precipitacion_24h_mm": 0.0,
+        "detalle_24h": "Últimas 24 h (24/24 lecturas horarias · corte 13/12/2026 12:00)",
+        "mensual": {
+          "anio": 2026,
+          "meses": [
+            "Ene",
+            "Feb",
+            "Mar",
+            "Abr",
+            "May",
+            "Jun",
+            "Jul",
+            "Ago",
+            "Set",
+            "Oct",
+            "Nov",
+            "Dic"
+          ],
+          "precipitacion_2026_mm": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            0.0,
+            0.0,
+            12.2,
+            1.6
+          ],
+          "tiene_normal": false,
+          "normal_mensual_mm": null,
+          "tiene_nino_97_98": false,
+          "nino_97_98_mensual_mm": null,
+          "referencia_historica": null
+        }
+      }
+    },
+    {
+      "ubigeo": "140107",
+      "distrito": "LAGUNAS",
+      "capital_distrital": "MOCUPE",
+      "provincia": "CHICLAYO",
+      "departamento": "LAMBAYEQUE",
+      "centroide": [
+        -7.01442,
+        -79.6713
+      ],
+      "avisos": {
+        "lluvias_24h": {
+          "aviso_numero": "Aviso N° 347-2026",
+          "fecha": "2026-12-13",
+          "fecha_emision": "13 dic · 12:01 h",
+          "vigencia_inicio": "13 dic · 12:01 h",
+          "vigencia_fin": "14 dic · 12:01 h",
+          "vigencia_texto": "Vigente: 13 dic · 12:01 h → 14 dic · 12:01 h (24 h)",
+          "nivel_maximo": 2,
+          "categoria_maxima": "Nivel 2 · Peligro moderado",
+          "badge": "amarillo",
+          "cobertura_territorio": [
+            {
+              "nivel": 2,
+              "categoria": "Nivel 2 · Peligro moderado",
+              "categoria_corta": "Peligro moderado",
+              "badge": "amarillo",
+              "porcentaje": 6.7
+            },
+            {
+              "nivel": 1,
+              "categoria": "Nivel 1 · Sin peligro",
+              "categoria_corta": "Sin peligro",
+              "badge": "blanco",
+              "porcentaje": 93.3
+            }
+          ],
+          "texto_resumen": "Nivel 2 · Peligro moderado (7% del territorio) · Nivel 1 · Sin peligro (93% del territorio)"
+        },
+        "nowcasting_1h_2h": {
+          "1h": {
+            "aviso_numero": "Corrida 13/12 · 15:10 h",
+            "corrida_peru": "13/12/2026 15:10",
+            "validez_peru": "16:10",
+            "vigencia_texto": "Vigente: 15:10 → 16:10 h",
+            "nivel_maximo": 0,
+            "categoria": "Sin lluvias intensas",
+            "badge": "blanco",
+            "porcentaje_territorio": 0.0,
+            "cobertura_territorio": [],
+            "texto_resumen": "Sin lluvias intensas previstas en el distrito"
+          },
+          "2h": {
+            "aviso_numero": "Corrida 13/12 · 15:10 h",
+            "corrida_peru": "13/12/2026 15:10",
+            "validez_peru": "17:10",
+            "vigencia_texto": "Vigente: 15:10 → 17:10 h",
+            "nivel_maximo": 0,
+            "categoria": "Sin lluvias intensas",
+            "badge": "blanco",
+            "porcentaje_territorio": 0.0,
+            "cobertura_territorio": [],
+            "texto_resumen": "Sin lluvias intensas previstas en el distrito"
+          }
+        },
+        "activacion_quebradas": {
+          "aviso_numero": "Aviso N° 347-2026",
+          "fecha": "2026-12-13",
+          "vigencia_inicio": "13 dic · 13:00 h",
+          "vigencia_fin": "14 dic · 13:00 h",
+          "vigencia_texto": "Vigente: 13 dic · 13:00 h → 14 dic · 13:00 h (24 h)",
+          "nivel_maximo": 0,
+          "categoria": "Sin aviso de activación",
+          "badge": "blanco",
+          "cobertura_territorio": [],
+          "texto_resumen": "Sin aviso de activación de quebradas"
+        }
+      },
+      "estacion_referencia": {
+        "stationId": "100028",
+        "distancia_km": 16.8,
+        "distancia_capital_km": 16.3,
+        "capital_distrital": "MOCUPE",
+        "nombre": "CHERREPE",
+        "subTypeId": "C",
+        "tipo": "Convencional",
+        "categoria": "CO",
+        "departamento": "La Libertad",
+        "altitud_m": 51,
+        "latitud": -7.11887,
+        "longitud": -79.56118,
+        "ultima_actualizacion": "2026-12-11",
+        "precipitacion_24h_mm": 0.0,
+        "detalle_24h": "Acumulado diario 24 h (último registro 2026-12-11)",
+        "mensual": {
+          "anio": 2026,
+          "meses": [
+            "Ene",
+            "Feb",
+            "Mar",
+            "Abr",
+            "May",
+            "Jun",
+            "Jul",
+            "Ago",
+            "Set",
+            "Oct",
+            "Nov",
+            "Dic"
+          ],
+          "precipitacion_2026_mm": [
+            14.6,
+            12.8,
+            2.8,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            2.5,
+            13.1,
+            21.5
+          ],
+          "tiene_normal": false,
+          "normal_mensual_mm": null,
+          "tiene_nino_97_98": false,
+          "nino_97_98_mensual_mm": null,
+          "referencia_historica": null
+        }
+      }
+    },
+    {
+      "ubigeo": "140301",
+      "distrito": "LAMBAYEQUE",
+      "capital_distrital": "LAMBAYEQUE",
+      "provincia": "LAMBAYEQUE",
+      "departamento": "LAMBAYEQUE",
+      "centroide": [
+        -6.67387,
+        -79.93283
+      ],
+      "avisos": {
+        "lluvias_24h": {
+          "aviso_numero": "Aviso N° 347-2026",
+          "fecha": "2026-12-13",
+          "fecha_emision": "13 dic · 12:01 h",
+          "vigencia_inicio": "13 dic · 12:01 h",
+          "vigencia_fin": "14 dic · 12:01 h",
+          "vigencia_texto": "Vigente: 13 dic · 12:01 h → 14 dic · 12:01 h (24 h)",
+          "nivel_maximo": 1,
+          "categoria_maxima": "Nivel 1 · Sin peligro",
+          "badge": "blanco",
+          "cobertura_territorio": [
+            {
+              "nivel": 1,
+              "categoria": "Nivel 1 · Sin peligro",
+              "categoria_corta": "Sin peligro",
+              "badge": "blanco",
+              "porcentaje": 100.0
+            }
+          ],
+          "texto_resumen": "Nivel 1 · Sin peligro (100% del territorio)"
+        },
+        "nowcasting_1h_2h": {
+          "1h": {
+            "aviso_numero": "Corrida 13/12 · 15:10 h",
+            "corrida_peru": "13/12/2026 15:10",
+            "validez_peru": "16:10",
+            "vigencia_texto": "Vigente: 15:10 → 16:10 h",
+            "nivel_maximo": 0,
+            "categoria": "Sin lluvias intensas",
+            "badge": "blanco",
+            "porcentaje_territorio": 0.0,
+            "cobertura_territorio": [],
+            "texto_resumen": "Sin lluvias intensas previstas en el distrito"
+          },
+          "2h": {
+            "aviso_numero": "Corrida 13/12 · 15:10 h",
+            "corrida_peru": "13/12/2026 15:10",
+            "validez_peru": "17:10",
+            "vigencia_texto": "Vigente: 15:10 → 17:10 h",
+            "nivel_maximo": 0,
+            "categoria": "Sin lluvias intensas",
+            "badge": "blanco",
+            "porcentaje_territorio": 0.0,
+            "cobertura_territorio": [],
+            "texto_resumen": "Sin lluvias intensas previstas en el distrito"
+          }
+        },
+        "activacion_quebradas": {
+          "aviso_numero": "Aviso N° 347-2026",
+          "fecha": "2026-12-13",
+          "vigencia_inicio": "13 dic · 13:00 h",
+          "vigencia_fin": "14 dic · 13:00 h",
+          "vigencia_texto": "Vigente: 13 dic · 13:00 h → 14 dic · 13:00 h (24 h)",
+          "nivel_maximo": 0,
+          "categoria": "Sin aviso de activación",
+          "badge": "blanco",
+          "cobertura_territorio": [],
+          "texto_resumen": "Sin aviso de activación de quebradas"
+        }
+      },
+      "estacion_referencia": {
+        "stationId": "106148",
+        "distancia_km": 7.2,
+        "distancia_capital_km": 3.4,
+        "capital_distrital": "LAMBAYEQUE",
+        "nombre": "LAMBAYEQUE",
+        "subTypeId": "A",
+        "tipo": "Automática",
+        "categoria": "EMA",
+        "departamento": "Lambayeque",
+        "altitud_m": 18,
+        "latitud": -6.73438,
+        "longitud": -79.90983,
+        "ultima_actualizacion": "13/12/2026 12:00",
+        "precipitacion_24h_mm": 0.0,
+        "detalle_24h": "Últimas 24 h (24/24 lecturas horarias · corte 13/12/2026 12:00)",
+        "mensual": {
+          "anio": 2026,
+          "meses": [
+            "Ene",
+            "Feb",
+            "Mar",
+            "Abr",
+            "May",
+            "Jun",
+            "Jul",
+            "Ago",
+            "Set",
+            "Oct",
+            "Nov",
+            "Dic"
+          ],
+          "precipitacion_2026_mm": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            0.4,
+            11.8,
+            17.4
+          ],
+          "tiene_normal": true,
+          "normal_mensual_mm": [
+            5.3,
+            8.9,
+            16.7,
+            6.8,
+            2.2,
+            0.7,
+            0.1,
+            0.2,
+            0.3,
+            0.9,
+            1.5,
+            1.8
+          ],
+          "tiene_nino_97_98": true,
+          "nino_97_98_mensual_mm": [
+            42.1,
+            110.0,
+            116.2,
+            7.2,
+            2.0,
+            0.0,
+            0.0,
+            0.0,
+            0.1,
+            0.8,
+            4.4,
+            28.0
+          ],
+          "referencia_historica": "LAMBAYEQUE (000301)"
+        }
+      }
+    },
+    {
+      "ubigeo": "140204",
+      "distrito": "MANUEL ANTONIO MESONES MURO",
+      "capital_distrital": "MANUEL ANTONIO MESONES MURO",
+      "provincia": "FERREÑAFE",
+      "departamento": "LAMBAYEQUE",
+      "centroide": [
+        -6.63533,
+        -79.68283
+      ],
+      "avisos": {
+        "lluvias_24h": {
+          "aviso_numero": "Aviso N° 347-2026",
+          "fecha": "2026-12-13",
+          "fecha_emision": "13 dic · 12:01 h",
+          "vigencia_inicio": "13 dic · 12:01 h",
+          "vigencia_fin": "14 dic · 12:01 h",
+          "vigencia_texto": "Vigente: 13 dic · 12:01 h → 14 dic · 12:01 h (24 h)",
+          "nivel_maximo": 2,
+          "categoria_maxima": "Nivel 2 · Peligro moderado",
+          "badge": "amarillo",
+          "cobertura_territorio": [
+            {
+              "nivel": 2,
+              "categoria": "Nivel 2 · Peligro moderado",
+              "categoria_corta": "Peligro moderado",
+              "badge": "amarillo",
+              "porcentaje": 97.6
+            },
+            {
+              "nivel": 1,
+              "categoria": "Nivel 1 · Sin peligro",
+              "categoria_corta": "Sin peligro",
+              "badge": "blanco",
+              "porcentaje": 2.4
+            }
+          ],
+          "texto_resumen": "Nivel 2 · Peligro moderado (98% del territorio) · Nivel 1 · Sin peligro (2% del territorio)"
+        },
+        "nowcasting_1h_2h": {
+          "1h": {
+            "aviso_numero": "Corrida 13/12 · 15:10 h",
+            "corrida_peru": "13/12/2026 15:10",
+            "validez_peru": "16:10",
+            "vigencia_texto": "Vigente: 15:10 → 16:10 h",
+            "nivel_maximo": 0,
+            "categoria": "Sin lluvias intensas",
+            "badge": "blanco",
+            "porcentaje_territorio": 0.0,
+            "cobertura_territorio": [],
+            "texto_resumen": "Sin lluvias intensas previstas en el distrito"
+          },
+          "2h": {
+            "aviso_numero": "Corrida 13/12 · 15:10 h",
+            "corrida_peru": "13/12/2026 15:10",
+            "validez_peru": "17:10",
+            "vigencia_texto": "Vigente: 15:10 → 17:10 h",
+            "nivel_maximo": 0,
+            "categoria": "Sin lluvias intensas",
+            "badge": "blanco",
+            "porcentaje_territorio": 0.0,
+            "cobertura_territorio": [],
+            "texto_resumen": "Sin lluvias intensas previstas en el distrito"
+          }
+        },
+        "activacion_quebradas": {
+          "aviso_numero": "Aviso N° 347-2026",
+          "fecha": "2026-12-13",
+          "vigencia_inicio": "13 dic · 13:00 h",
+          "vigencia_fin": "14 dic · 13:00 h",
+          "vigencia_texto": "Vigente: 13 dic · 13:00 h → 14 dic · 13:00 h (24 h)",
+          "nivel_maximo": 0,
+          "categoria": "Sin aviso de activación",
+          "badge": "blanco",
+          "cobertura_territorio": [],
+          "texto_resumen": "Sin aviso de activación de quebradas"
+        }
+      },
+      "estacion_referencia": {
+        "stationId": "106140",
+        "distancia_km": 14.9,
+        "distancia_capital_km": 10.3,
+        "capital_distrital": "MANUEL ANTONIO MESONES MURO",
+        "nombre": "VISTA FLORIDA",
+        "subTypeId": "A",
+        "tipo": "Automática",
+        "categoria": "EMA",
+        "departamento": "Lambayeque",
+        "altitud_m": 42,
+        "latitud": -6.72775,
+        "longitud": -79.78088,
+        "ultima_actualizacion": "13/12/2026 11:00",
+        "precipitacion_24h_mm": 0.0,
+        "detalle_24h": "Últimas 24 h (24/24 lecturas horarias · corte 13/12/2026 11:00)",
+        "mensual": {
+          "anio": 2026,
+          "meses": [
+            "Ene",
+            "Feb",
+            "Mar",
+            "Abr",
+            "May",
+            "Jun",
+            "Jul",
+            "Ago",
+            "Set",
+            "Oct",
+            "Nov",
+            "Dic"
+          ],
+          "precipitacion_2026_mm": [
+            6.7,
+            19.3,
+            1.9,
+            3.7,
+            0.9,
+            0.0,
+            null,
+            0.0,
+            0.1,
+            2.4,
+            16.5,
+            18.0
+          ],
+          "tiene_normal": false,
+          "normal_mensual_mm": null,
+          "tiene_nino_97_98": false,
+          "nino_97_98_mensual_mm": null,
+          "referencia_historica": null
+        }
+      }
+    },
+    {
+      "ubigeo": "140305",
+      "distrito": "MOCHUMI",
+      "capital_distrital": "MOCHUMI",
+      "provincia": "LAMBAYEQUE",
+      "departamento": "LAMBAYEQUE",
+      "centroide": [
+        -6.56282,
+        -79.88751
+      ],
+      "avisos": {
+        "lluvias_24h": {
+          "aviso_numero": "Aviso N° 347-2026",
+          "fecha": "2026-12-13",
+          "fecha_emision": "13 dic · 12:01 h",
+          "vigencia_inicio": "13 dic · 12:01 h",
+          "vigencia_fin": "14 dic · 12:01 h",
+          "vigencia_texto": "Vigente: 13 dic · 12:01 h → 14 dic · 12:01 h (24 h)",
+          "nivel_maximo": 2,
+          "categoria_maxima": "Nivel 2 · Peligro moderado",
+          "badge": "amarillo",
+          "cobertura_territorio": [
+            {
+              "nivel": 2,
+              "categoria": "Nivel 2 · Peligro moderado",
+              "categoria_corta": "Peligro moderado",
+              "badge": "amarillo",
+              "porcentaje": 24.7
+            },
+            {
+              "nivel": 1,
+              "categoria": "Nivel 1 · Sin peligro",
+              "categoria_corta": "Sin peligro",
+              "badge": "blanco",
+              "porcentaje": 75.3
+            }
+          ],
+          "texto_resumen": "Nivel 2 · Peligro moderado (25% del territorio) · Nivel 1 · Sin peligro (75% del territorio)"
+        },
+        "nowcasting_1h_2h": {
+          "1h": {
+            "aviso_numero": "Corrida 13/12 · 15:10 h",
+            "corrida_peru": "13/12/2026 15:10",
+            "validez_peru": "16:10",
+            "vigencia_texto": "Vigente: 15:10 → 16:10 h",
+            "nivel_maximo": 0,
+            "categoria": "Sin lluvias intensas",
+            "badge": "blanco",
+            "porcentaje_territorio": 0.0,
+            "cobertura_territorio": [],
+            "texto_resumen": "Sin lluvias intensas previstas en el distrito"
+          },
+          "2h": {
+            "aviso_numero": "Corrida 13/12 · 15:10 h",
+            "corrida_peru": "13/12/2026 15:10",
+            "validez_peru": "17:10",
+            "vigencia_texto": "Vigente: 15:10 → 17:10 h",
+            "nivel_maximo": 0,
+            "categoria": "Sin lluvias intensas",
+            "badge": "blanco",
+            "porcentaje_territorio": 0.0,
+            "cobertura_territorio": [],
+            "texto_resumen": "Sin lluvias intensas previstas en el distrito"
+          }
+        },
+        "activacion_quebradas": {
+          "aviso_numero": "Aviso N° 347-2026",
+          "fecha": "2026-12-13",
+          "vigencia_inicio": "13 dic · 13:00 h",
+          "vigencia_fin": "14 dic · 13:00 h",
+          "vigencia_texto": "Vigente: 13 dic · 13:00 h → 14 dic · 13:00 h (24 h)",
+          "nivel_maximo": 0,
+          "categoria": "Sin aviso de activación",
+          "badge": "blanco",
+          "cobertura_territorio": [],
+          "texto_resumen": "Sin aviso de activación de quebradas"
+        }
+      },
+      "estacion_referencia": {
+        "stationId": "106108",
+        "distancia_km": 19.2,
+        "distancia_capital_km": 21.3,
+        "capital_distrital": "MOCHUMI",
+        "nombre": "LAMBAYEQUE",
+        "subTypeId": "C",
+        "tipo": "Convencional",
+        "categoria": "CP",
+        "departamento": "Lambayeque",
+        "altitud_m": 18,
+        "latitud": -6.73438,
+        "longitud": -79.90894,
+        "ultima_actualizacion": "2026-12-12",
+        "precipitacion_24h_mm": 0.0,
+        "detalle_24h": "Acumulado diario 24 h (último registro 2026-12-12)",
+        "mensual": {
+          "anio": 2026,
+          "meses": [
+            "Ene",
+            "Feb",
+            "Mar",
+            "Abr",
+            "May",
+            "Jun",
+            "Jul",
+            "Ago",
+            "Set",
+            "Oct",
+            "Nov",
+            "Dic"
+          ],
+          "precipitacion_2026_mm": [
+            6.8,
+            27.3,
+            4.5,
+            5.3,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.6,
+            14.0,
+            13.9
+          ],
+          "tiene_normal": true,
+          "normal_mensual_mm": [
+            5.3,
+            8.9,
+            16.7,
+            6.8,
+            2.2,
+            0.7,
+            0.1,
+            0.2,
+            0.3,
+            0.9,
+            1.5,
+            1.8
+          ],
+          "tiene_nino_97_98": true,
+          "nino_97_98_mensual_mm": [
+            42.1,
+            110.0,
+            116.2,
+            7.2,
+            2.0,
+            0.0,
+            0.0,
+            0.0,
+            0.1,
+            0.8,
+            4.4,
+            28.0
+          ],
+          "referencia_historica": "LAMBAYEQUE (000301)"
+        }
+      }
+    },
+    {
+      "ubigeo": "140108",
+      "distrito": "MONSEFÚ",
+      "capital_distrital": "MONSEFU",
+      "provincia": "CHICLAYO",
+      "departamento": "LAMBAYEQUE",
+      "centroide": [
+        -6.86573,
+        -79.85748
+      ],
+      "avisos": {
+        "lluvias_24h": {
+          "aviso_numero": "Aviso N° 347-2026",
+          "fecha": "2026-12-13",
+          "fecha_emision": "13 dic · 12:01 h",
+          "vigencia_inicio": "13 dic · 12:01 h",
+          "vigencia_fin": "14 dic · 12:01 h",
+          "vigencia_texto": "Vigente: 13 dic · 12:01 h → 14 dic · 12:01 h (24 h)",
+          "nivel_maximo": 1,
+          "categoria_maxima": "Nivel 1 · Sin peligro",
+          "badge": "blanco",
+          "cobertura_territorio": [
+            {
+              "nivel": 1,
+              "categoria": "Nivel 1 · Sin peligro",
+              "categoria_corta": "Sin peligro",
+              "badge": "blanco",
+              "porcentaje": 100.0
+            }
+          ],
+          "texto_resumen": "Nivel 1 · Sin peligro (100% del territorio)"
+        },
+        "nowcasting_1h_2h": {
+          "1h": {
+            "aviso_numero": "Corrida 13/12 · 15:10 h",
+            "corrida_peru": "13/12/2026 15:10",
+            "validez_peru": "16:10",
+            "vigencia_texto": "Vigente: 15:10 → 16:10 h",
+            "nivel_maximo": 0,
+            "categoria": "Sin lluvias intensas",
+            "badge": "blanco",
+            "porcentaje_territorio": 0.0,
+            "cobertura_territorio": [],
+            "texto_resumen": "Sin lluvias intensas previstas en el distrito"
+          },
+          "2h": {
+            "aviso_numero": "Corrida 13/12 · 15:10 h",
+            "corrida_peru": "13/12/2026 15:10",
+            "validez_peru": "17:10",
+            "vigencia_texto": "Vigente: 15:10 → 17:10 h",
+            "nivel_maximo": 0,
+            "categoria": "Sin lluvias intensas",
+            "badge": "blanco",
+            "porcentaje_territorio": 0.0,
+            "cobertura_territorio": [],
+            "texto_resumen": "Sin lluvias intensas previstas en el distrito"
+          }
+        },
+        "activacion_quebradas": {
+          "aviso_numero": "Aviso N° 347-2026",
+          "fecha": "2026-12-13",
+          "vigencia_inicio": "13 dic · 13:00 h",
+          "vigencia_fin": "14 dic · 13:00 h",
+          "vigencia_texto": "Vigente: 13 dic · 13:00 h → 14 dic · 13:00 h (24 h)",
+          "nivel_maximo": 0,
+          "categoria": "Sin aviso de activación",
+          "badge": "blanco",
+          "cobertura_territorio": [],
+          "texto_resumen": "Sin aviso de activación de quebradas"
+        }
+      },
+      "estacion_referencia": {
+        "stationId": "106046",
+        "distancia_km": 3.3,
+        "distancia_capital_km": 4.2,
+        "capital_distrital": "MONSEFU",
+        "nombre": "REQUE",
+        "subTypeId": "C",
+        "tipo": "Convencional",
+        "categoria": "CO",
+        "departamento": "Lambayeque",
+        "altitud_m": 13,
+        "latitud": -6.88613,
+        "longitud": -79.8355,
+        "ultima_actualizacion": "2026-12-12",
+        "precipitacion_24h_mm": 0.4,
+        "detalle_24h": "Acumulado diario 24 h (último registro 2026-12-12)",
+        "mensual": {
+          "anio": 2026,
+          "meses": [
+            "Ene",
+            "Feb",
+            "Mar",
+            "Abr",
+            "May",
+            "Jun",
+            "Jul",
+            "Ago",
+            "Set",
+            "Oct",
+            "Nov",
+            "Dic"
+          ],
+          "precipitacion_2026_mm": [
+            6.3,
+            10.1,
+            0.3,
+            3.3,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.2,
+            4.4,
+            4.9,
+            12.9
+          ],
+          "tiene_normal": true,
+          "normal_mensual_mm": [
+            3.7,
+            6.6,
+            9.3,
+            3.2,
+            0.5,
+            0.4,
+            0.1,
+            0.0,
+            0.5,
+            1.0,
+            1.0,
+            1.9
+          ],
+          "tiene_nino_97_98": true,
+          "nino_97_98_mensual_mm": [
+            19.5,
+            111.7,
+            96.6,
+            5.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            9.3,
+            39.5
+          ],
+          "referencia_historica": "REQUE (000332)"
+        }
+      }
+    },
+    {
+      "ubigeo": "140307",
+      "distrito": "MOTUPE",
+      "capital_distrital": "MOTUPE",
+      "provincia": "LAMBAYEQUE",
+      "departamento": "LAMBAYEQUE",
+      "centroide": [
+        -6.16904,
+        -79.70787
+      ],
+      "avisos": {
+        "lluvias_24h": {
+          "aviso_numero": "Aviso N° 347-2026",
+          "fecha": "2026-12-13",
+          "fecha_emision": "13 dic · 12:01 h",
+          "vigencia_inicio": "13 dic · 12:01 h",
+          "vigencia_fin": "14 dic · 12:01 h",
+          "vigencia_texto": "Vigente: 13 dic · 12:01 h → 14 dic · 12:01 h (24 h)",
+          "nivel_maximo": 2,
+          "categoria_maxima": "Nivel 2 · Peligro moderado",
+          "badge": "amarillo",
+          "cobertura_territorio": [
+            {
+              "nivel": 2,
+              "categoria": "Nivel 2 · Peligro moderado",
+              "categoria_corta": "Peligro moderado",
+              "badge": "amarillo",
+              "porcentaje": 100.0
+            }
+          ],
+          "texto_resumen": "Nivel 2 · Peligro moderado (100% del territorio)"
+        },
+        "nowcasting_1h_2h": {
+          "1h": {
+            "aviso_numero": "Corrida 13/12 · 15:10 h",
+            "corrida_peru": "13/12/2026 15:10",
+            "validez_peru": "16:10",
+            "vigencia_texto": "Vigente: 15:10 → 16:10 h",
+            "nivel_maximo": 0,
+            "categoria": "Sin lluvias intensas",
+            "badge": "blanco",
+            "porcentaje_territorio": 0.0,
+            "cobertura_territorio": [],
+            "texto_resumen": "Sin lluvias intensas previstas en el distrito"
+          },
+          "2h": {
+            "aviso_numero": "Corrida 13/12 · 15:10 h",
+            "corrida_peru": "13/12/2026 15:10",
+            "validez_peru": "17:10",
+            "vigencia_texto": "Vigente: 15:10 → 17:10 h",
+            "nivel_maximo": 0,
+            "categoria": "Sin lluvias intensas",
+            "badge": "blanco",
+            "porcentaje_territorio": 0.0,
+            "cobertura_territorio": [],
+            "texto_resumen": "Sin lluvias intensas previstas en el distrito"
+          }
+        },
+        "activacion_quebradas": {
+          "aviso_numero": "Aviso N° 347-2026",
+          "fecha": "2026-12-13",
+          "vigencia_inicio": "13 dic · 13:00 h",
+          "vigencia_fin": "14 dic · 13:00 h",
+          "vigencia_texto": "Vigente: 13 dic · 13:00 h → 14 dic · 13:00 h (24 h)",
+          "nivel_maximo": 2,
+          "categoria": "Nivel 2 · Peligro moderado",
+          "badge": "amarillo",
+          "cobertura_territorio": [
+            {
+              "nivel": 2,
+              "categoria": "Nivel 2 · Peligro moderado",
+              "badge": "amarillo",
+              "porcentaje": 8.5
+            }
+          ],
+          "texto_resumen": "Nivel 2 · Peligro moderado (8.5% del distrito)"
+        }
+      },
+      "estacion_referencia": {
+        "stationId": "106142",
+        "distancia_km": 8.3,
+        "distancia_capital_km": 9.9,
+        "capital_distrital": "MOTUPE",
+        "nombre": "EL CHOLOCAL",
+        "subTypeId": "A",
+        "tipo": "Automática",
+        "categoria": "EAMA",
+        "departamento": "Lambayeque",
+        "altitud_m": 102,
+        "latitud": -6.23381,
+        "longitud": -79.74471,
+        "ultima_actualizacion": "13/12/2026 12:00",
+        "precipitacion_24h_mm": 1.9,
+        "detalle_24h": "Últimas 24 h (24/24 lecturas horarias · corte 13/12/2026 12:00)",
+        "mensual": {
+          "anio": 2026,
+          "meses": [
+            "Ene",
+            "Feb",
+            "Mar",
+            "Abr",
+            "May",
+            "Jun",
+            "Jul",
+            "Ago",
+            "Set",
+            "Oct",
+            "Nov",
+            "Dic"
+          ],
+          "precipitacion_2026_mm": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            0.4,
+            1.3,
+            9.2,
+            169.2,
+            313.2
+          ],
+          "tiene_normal": false,
+          "normal_mensual_mm": null,
+          "tiene_nino_97_98": false,
+          "nino_97_98_mensual_mm": null,
+          "referencia_historica": null
+        }
+      }
+    },
+    {
+      "ubigeo": "140306",
+      "distrito": "MÓRROPE",
+      "capital_distrital": "MORROPE",
+      "provincia": "LAMBAYEQUE",
+      "departamento": "LAMBAYEQUE",
+      "centroide": [
+        -6.50617,
+        -80.17901
+      ],
+      "avisos": {
+        "lluvias_24h": {
+          "aviso_numero": "Aviso N° 347-2026",
+          "fecha": "2026-12-13",
+          "fecha_emision": "13 dic · 12:01 h",
+          "vigencia_inicio": "13 dic · 12:01 h",
+          "vigencia_fin": "14 dic · 12:01 h",
+          "vigencia_texto": "Vigente: 13 dic · 12:01 h → 14 dic · 12:01 h (24 h)",
+          "nivel_maximo": 2,
+          "categoria_maxima": "Nivel 2 · Peligro moderado",
+          "badge": "amarillo",
+          "cobertura_territorio": [
+            {
+              "nivel": 2,
+              "categoria": "Nivel 2 · Peligro moderado",
+              "categoria_corta": "Peligro moderado",
+              "badge": "amarillo",
+              "porcentaje": 2.4
+            },
+            {
+              "nivel": 1,
+              "categoria": "Nivel 1 · Sin peligro",
+              "categoria_corta": "Sin peligro",
+              "badge": "blanco",
+              "porcentaje": 97.6
+            }
+          ],
+          "texto_resumen": "Nivel 2 · Peligro moderado (2% del territorio) · Nivel 1 · Sin peligro (98% del territorio)"
+        },
+        "nowcasting_1h_2h": {
+          "1h": {
+            "aviso_numero": "Corrida 13/12 · 15:10 h",
+            "corrida_peru": "13/12/2026 15:10",
+            "validez_peru": "16:10",
+            "vigencia_texto": "Vigente: 15:10 → 16:10 h",
+            "nivel_maximo": 0,
+            "categoria": "Sin lluvias intensas",
+            "badge": "blanco",
+            "porcentaje_territorio": 0.0,
+            "cobertura_territorio": [],
+            "texto_resumen": "Sin lluvias intensas previstas en el distrito"
+          },
+          "2h": {
+            "aviso_numero": "Corrida 13/12 · 15:10 h",
+            "corrida_peru": "13/12/2026 15:10",
+            "validez_peru": "17:10",
+            "vigencia_texto": "Vigente: 15:10 → 17:10 h",
+            "nivel_maximo": 0,
+            "categoria": "Sin lluvias intensas",
+            "badge": "blanco",
+            "porcentaje_territorio": 0.0,
+            "cobertura_territorio": [],
+            "texto_resumen": "Sin lluvias intensas previstas en el distrito"
+          }
+        },
+        "activacion_quebradas": {
+          "aviso_numero": "Aviso N° 347-2026",
+          "fecha": "2026-12-13",
+          "vigencia_inicio": "13 dic · 13:00 h",
+          "vigencia_fin": "14 dic · 13:00 h",
+          "vigencia_texto": "Vigente: 13 dic · 13:00 h → 14 dic · 13:00 h (24 h)",
+          "nivel_maximo": 0,
+          "categoria": "Sin aviso de activación",
+          "badge": "blanco",
+          "cobertura_territorio": [],
+          "texto_resumen": "Sin aviso de activación de quebradas"
+        }
+      },
+      "estacion_referencia": {
+        "stationId": "106148",
+        "distancia_km": 39.1,
+        "distancia_capital_km": 24.5,
+        "capital_distrital": "MORROPE",
+        "nombre": "LAMBAYEQUE",
+        "subTypeId": "A",
+        "tipo": "Automática",
+        "categoria": "EMA",
+        "departamento": "Lambayeque",
+        "altitud_m": 18,
+        "latitud": -6.73438,
+        "longitud": -79.90983,
+        "ultima_actualizacion": "13/12/2026 12:00",
+        "precipitacion_24h_mm": 0.0,
+        "detalle_24h": "Últimas 24 h (24/24 lecturas horarias · corte 13/12/2026 12:00)",
+        "mensual": {
+          "anio": 2026,
+          "meses": [
+            "Ene",
+            "Feb",
+            "Mar",
+            "Abr",
+            "May",
+            "Jun",
+            "Jul",
+            "Ago",
+            "Set",
+            "Oct",
+            "Nov",
+            "Dic"
+          ],
+          "precipitacion_2026_mm": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            0.4,
+            11.8,
+            17.4
+          ],
+          "tiene_normal": true,
+          "normal_mensual_mm": [
+            5.3,
+            8.9,
+            16.7,
+            6.8,
+            2.2,
+            0.7,
+            0.1,
+            0.2,
+            0.3,
+            0.9,
+            1.5,
+            1.8
+          ],
+          "tiene_nino_97_98": true,
+          "nino_97_98_mensual_mm": [
+            42.1,
+            110.0,
+            116.2,
+            7.2,
+            2.0,
+            0.0,
+            0.0,
+            0.0,
+            0.1,
+            0.8,
+            4.4,
+            28.0
+          ],
+          "referencia_historica": "LAMBAYEQUE (000301)"
+        }
+      }
+    },
+    {
+      "ubigeo": "140109",
+      "distrito": "NUEVA ARICA",
+      "capital_distrital": "NUEVA ARICA",
+      "provincia": "CHICLAYO",
+      "departamento": "LAMBAYEQUE",
+      "centroide": [
+        -6.9313,
+        -79.37081
+      ],
+      "avisos": {
+        "lluvias_24h": {
+          "aviso_numero": "Aviso N° 347-2026",
+          "fecha": "2026-12-13",
+          "fecha_emision": "13 dic · 12:01 h",
+          "vigencia_inicio": "13 dic · 12:01 h",
+          "vigencia_fin": "14 dic · 12:01 h",
+          "vigencia_texto": "Vigente: 13 dic · 12:01 h → 14 dic · 12:01 h (24 h)",
+          "nivel_maximo": 2,
+          "categoria_maxima": "Nivel 2 · Peligro moderado",
+          "badge": "amarillo",
+          "cobertura_territorio": [
+            {
+              "nivel": 2,
+              "categoria": "Nivel 2 · Peligro moderado",
+              "categoria_corta": "Peligro moderado",
+              "badge": "amarillo",
+              "porcentaje": 100.0
+            }
+          ],
+          "texto_resumen": "Nivel 2 · Peligro moderado (100% del territorio)"
+        },
+        "nowcasting_1h_2h": {
+          "1h": {
+            "aviso_numero": "Corrida 13/12 · 15:10 h",
+            "corrida_peru": "13/12/2026 15:10",
+            "validez_peru": "16:10",
+            "vigencia_texto": "Vigente: 15:10 → 16:10 h",
+            "nivel_maximo": 0,
+            "categoria": "Sin lluvias intensas",
+            "badge": "blanco",
+            "porcentaje_territorio": 0.0,
+            "cobertura_territorio": [],
+            "texto_resumen": "Sin lluvias intensas previstas en el distrito"
+          },
+          "2h": {
+            "aviso_numero": "Corrida 13/12 · 15:10 h",
+            "corrida_peru": "13/12/2026 15:10",
+            "validez_peru": "17:10",
+            "vigencia_texto": "Vigente: 15:10 → 17:10 h",
+            "nivel_maximo": 0,
+            "categoria": "Sin lluvias intensas",
+            "badge": "blanco",
+            "porcentaje_territorio": 0.0,
+            "cobertura_territorio": [],
+            "texto_resumen": "Sin lluvias intensas previstas en el distrito"
+          }
+        },
+        "activacion_quebradas": {
+          "aviso_numero": "Aviso N° 347-2026",
+          "fecha": "2026-12-13",
+          "vigencia_inicio": "13 dic · 13:00 h",
+          "vigencia_fin": "14 dic · 13:00 h",
+          "vigencia_texto": "Vigente: 13 dic · 13:00 h → 14 dic · 13:00 h (24 h)",
+          "nivel_maximo": 2,
+          "categoria": "Nivel 2 · Peligro moderado",
+          "badge": "amarillo",
+          "cobertura_territorio": [
+            {
+              "nivel": 2,
+              "categoria": "Nivel 2 · Peligro moderado",
+              "badge": "amarillo",
+              "porcentaje": 4.8
+            }
+          ],
+          "texto_resumen": "Nivel 2 · Peligro moderado (4.8% del distrito)"
+        }
+      },
+      "estacion_referencia": {
+        "stationId": "106109",
+        "distancia_km": 9.3,
+        "distancia_capital_km": 2.8,
+        "capital_distrital": "NUEVA ARICA",
+        "nombre": "OYOTUN",
+        "subTypeId": "C",
+        "tipo": "Convencional",
+        "categoria": "CO",
+        "departamento": "Lambayeque",
+        "altitud_m": 187,
+        "latitud": -6.86394,
+        "longitud": -79.32062,
+        "ultima_actualizacion": "2026-12-12",
+        "precipitacion_24h_mm": 5.0,
+        "detalle_24h": "Acumulado diario 24 h (último registro 2026-12-12)",
+        "mensual": {
+          "anio": 2026,
+          "meses": [
+            "Ene",
+            "Feb",
+            "Mar",
+            "Abr",
+            "May",
+            "Jun",
+            "Jul",
+            "Ago",
+            "Set",
+            "Oct",
+            "Nov",
+            "Dic"
+          ],
+          "precipitacion_2026_mm": [
+            38.8,
+            57.2,
+            26.2,
+            3.2,
+            10.9,
+            0.0,
+            0.0,
+            0.0,
+            5.9,
+            8.6,
+            99.9,
+            160.1
+          ],
+          "tiene_normal": true,
+          "normal_mensual_mm": [
+            39.3,
+            86.7,
+            118.8,
+            37.8,
+            7.5,
+            3.0,
+            1.5,
+            0.7,
+            4.2,
+            6.3,
+            7.2,
+            14.1
+          ],
+          "tiene_nino_97_98": true,
+          "nino_97_98_mensual_mm": [
+            522.2,
+            868.7,
+            1012.0,
+            192.5,
+            20.6,
+            11.3,
+            0.0,
+            0.0,
+            2.4,
+            2.6,
+            79.8,
+            138.8
+          ],
+          "referencia_historica": "OYOTUN (000302)"
+        }
+      }
+    },
+    {
+      "ubigeo": "140308",
+      "distrito": "OLMOS",
+      "capital_distrital": "OLMOS",
+      "provincia": "LAMBAYEQUE",
+      "departamento": "LAMBAYEQUE",
+      "centroide": [
+        -6.04753,
+        -80.07144
+      ],
+      "avisos": {
+        "lluvias_24h": {
+          "aviso_numero": "Aviso N° 347-2026",
+          "fecha": "2026-12-13",
+          "fecha_emision": "13 dic · 12:01 h",
+          "vigencia_inicio": "13 dic · 12:01 h",
+          "vigencia_fin": "14 dic · 12:01 h",
+          "vigencia_texto": "Vigente: 13 dic · 12:01 h → 14 dic · 12:01 h (24 h)",
+          "nivel_maximo": 3,
+          "categoria_maxima": "Nivel 3 · Peligro fuerte",
+          "badge": "naranja",
+          "cobertura_territorio": [
+            {
+              "nivel": 3,
+              "categoria": "Nivel 3 · Peligro fuerte",
+              "categoria_corta": "Peligro fuerte",
+              "badge": "naranja",
+              "porcentaje": 21.0
+            },
+            {
+              "nivel": 2,
+              "categoria": "Nivel 2 · Peligro moderado",
+              "categoria_corta": "Peligro moderado",
+              "badge": "amarillo",
+              "porcentaje": 73.7
+            },
+            {
+              "nivel": 1,
+              "categoria": "Nivel 1 · Sin peligro",
+              "categoria_corta": "Sin peligro",
+              "badge": "blanco",
+              "porcentaje": 5.3
+            }
+          ],
+          "texto_resumen": "Nivel 3 · Peligro fuerte (21% del territorio) · Nivel 2 · Peligro moderado (74% del territorio) · Nivel 1 · Sin peligro (5% del territorio)"
+        },
+        "nowcasting_1h_2h": {
+          "1h": {
+            "aviso_numero": "Corrida 13/12 · 15:10 h",
+            "corrida_peru": "13/12/2026 15:10",
+            "validez_peru": "16:10",
+            "vigencia_texto": "Vigente: 15:10 → 16:10 h",
+            "nivel_maximo": 0,
+            "categoria": "Sin lluvias intensas",
+            "badge": "blanco",
+            "porcentaje_territorio": 0.0,
+            "cobertura_territorio": [],
+            "texto_resumen": "Sin lluvias intensas previstas en el distrito"
+          },
+          "2h": {
+            "aviso_numero": "Corrida 13/12 · 15:10 h",
+            "corrida_peru": "13/12/2026 15:10",
+            "validez_peru": "17:10",
+            "vigencia_texto": "Vigente: 15:10 → 17:10 h",
+            "nivel_maximo": 0,
+            "categoria": "Sin lluvias intensas",
+            "badge": "blanco",
+            "porcentaje_territorio": 0.0,
+            "cobertura_territorio": [],
+            "texto_resumen": "Sin lluvias intensas previstas en el distrito"
+          }
+        },
+        "activacion_quebradas": {
+          "aviso_numero": "Aviso N° 347-2026",
+          "fecha": "2026-12-13",
+          "vigencia_inicio": "13 dic · 13:00 h",
+          "vigencia_fin": "14 dic · 13:00 h",
+          "vigencia_texto": "Vigente: 13 dic · 13:00 h → 14 dic · 13:00 h (24 h)",
+          "nivel_maximo": 2,
+          "categoria": "Nivel 2 · Peligro moderado",
+          "badge": "amarillo",
+          "cobertura_territorio": [
+            {
+              "nivel": 2,
+              "categoria": "Nivel 2 · Peligro moderado",
+              "badge": "amarillo",
+              "porcentaje": 0.1
+            }
+          ],
+          "texto_resumen": "Nivel 2 · Peligro moderado (0.1% del distrito)"
+        }
+      },
+      "estacion_referencia": {
+        "stationId": "105138",
+        "distancia_km": 32.7,
+        "distancia_capital_km": 11.6,
+        "capital_distrital": "OLMOS",
+        "nombre": "LA ESTANCIA",
+        "subTypeId": "A",
+        "tipo": "Automática",
+        "categoria": "EAMA",
+        "departamento": "Lambayeque",
+        "altitud_m": 124,
+        "latitud": -5.90559,
+        "longitud": -79.81241,
+        "ultima_actualizacion": "13/12/2026 12:00",
+        "precipitacion_24h_mm": 0.0,
+        "detalle_24h": "Últimas 24 h (24/24 lecturas horarias · corte 13/12/2026 12:00)",
+        "mensual": {
+          "anio": 2026,
+          "meses": [
+            "Ene",
+            "Feb",
+            "Mar",
+            "Abr",
+            "May",
+            "Jun",
+            "Jul",
+            "Ago",
+            "Set",
+            "Oct",
+            "Nov",
+            "Dic"
+          ],
+          "precipitacion_2026_mm": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            0.8,
+            0.8,
+            5.2,
+            208.8,
+            128.3
+          ],
+          "tiene_normal": false,
+          "normal_mensual_mm": null,
+          "tiene_nino_97_98": false,
+          "nino_97_98_mensual_mm": null,
+          "referencia_historica": null
+        }
+      }
+    },
+    {
+      "ubigeo": "140110",
+      "distrito": "OYOTÚN",
+      "capital_distrital": "OYOTUN",
+      "provincia": "CHICLAYO",
+      "departamento": "LAMBAYEQUE",
+      "centroide": [
+        -6.77964,
+        -79.27684
+      ],
+      "avisos": {
+        "lluvias_24h": {
+          "aviso_numero": "Aviso N° 347-2026",
+          "fecha": "2026-12-13",
+          "fecha_emision": "13 dic · 12:01 h",
+          "vigencia_inicio": "13 dic · 12:01 h",
+          "vigencia_fin": "14 dic · 12:01 h",
+          "vigencia_texto": "Vigente: 13 dic · 12:01 h → 14 dic · 12:01 h (24 h)",
+          "nivel_maximo": 2,
+          "categoria_maxima": "Nivel 2 · Peligro moderado",
+          "badge": "amarillo",
+          "cobertura_territorio": [
+            {
+              "nivel": 2,
+              "categoria": "Nivel 2 · Peligro moderado",
+              "categoria_corta": "Peligro moderado",
+              "badge": "amarillo",
+              "porcentaje": 100.0
+            }
+          ],
+          "texto_resumen": "Nivel 2 · Peligro moderado (100% del territorio)"
+        },
+        "nowcasting_1h_2h": {
+          "1h": {
+            "aviso_numero": "Corrida 13/12 · 15:10 h",
+            "corrida_peru": "13/12/2026 15:10",
+            "validez_peru": "16:10",
+            "vigencia_texto": "Vigente: 15:10 → 16:10 h",
+            "nivel_maximo": 0,
+            "categoria": "Sin lluvias intensas",
+            "badge": "blanco",
+            "porcentaje_territorio": 0.0,
+            "cobertura_territorio": [],
+            "texto_resumen": "Sin lluvias intensas previstas en el distrito"
+          },
+          "2h": {
+            "aviso_numero": "Corrida 13/12 · 15:10 h",
+            "corrida_peru": "13/12/2026 15:10",
+            "validez_peru": "17:10",
+            "vigencia_texto": "Vigente: 15:10 → 17:10 h",
+            "nivel_maximo": 0,
+            "categoria": "Sin lluvias intensas",
+            "badge": "blanco",
+            "porcentaje_territorio": 0.0,
+            "cobertura_territorio": [],
+            "texto_resumen": "Sin lluvias intensas previstas en el distrito"
+          }
+        },
+        "activacion_quebradas": {
+          "aviso_numero": "Aviso N° 347-2026",
+          "fecha": "2026-12-13",
+          "vigencia_inicio": "13 dic · 13:00 h",
+          "vigencia_fin": "14 dic · 13:00 h",
+          "vigencia_texto": "Vigente: 13 dic · 13:00 h → 14 dic · 13:00 h (24 h)",
+          "nivel_maximo": 2,
+          "categoria": "Nivel 2 · Peligro moderado",
+          "badge": "amarillo",
+          "cobertura_territorio": [
+            {
+              "nivel": 2,
+              "categoria": "Nivel 2 · Peligro moderado",
+              "badge": "amarillo",
+              "porcentaje": 1.9
+            }
+          ],
+          "texto_resumen": "Nivel 2 · Peligro moderado (1.9% del distrito)"
+        }
+      },
+      "estacion_referencia": {
+        "stationId": "106109",
+        "distancia_km": 10.5,
+        "distancia_capital_km": 1.9,
+        "capital_distrital": "OYOTUN",
+        "nombre": "OYOTUN",
+        "subTypeId": "C",
+        "tipo": "Convencional",
+        "categoria": "CO",
+        "departamento": "Lambayeque",
+        "altitud_m": 187,
+        "latitud": -6.86394,
+        "longitud": -79.32062,
+        "ultima_actualizacion": "2026-12-12",
+        "precipitacion_24h_mm": 5.0,
+        "detalle_24h": "Acumulado diario 24 h (último registro 2026-12-12)",
+        "mensual": {
+          "anio": 2026,
+          "meses": [
+            "Ene",
+            "Feb",
+            "Mar",
+            "Abr",
+            "May",
+            "Jun",
+            "Jul",
+            "Ago",
+            "Set",
+            "Oct",
+            "Nov",
+            "Dic"
+          ],
+          "precipitacion_2026_mm": [
+            38.8,
+            57.2,
+            26.2,
+            3.2,
+            10.9,
+            0.0,
+            0.0,
+            0.0,
+            5.9,
+            8.6,
+            99.9,
+            160.1
+          ],
+          "tiene_normal": true,
+          "normal_mensual_mm": [
+            39.3,
+            86.7,
+            118.8,
+            37.8,
+            7.5,
+            3.0,
+            1.5,
+            0.7,
+            4.2,
+            6.3,
+            7.2,
+            14.1
+          ],
+          "tiene_nino_97_98": true,
+          "nino_97_98_mensual_mm": [
+            522.2,
+            868.7,
+            1012.0,
+            192.5,
+            20.6,
+            11.3,
+            0.0,
+            0.0,
+            2.4,
+            2.6,
+            79.8,
+            138.8
+          ],
+          "referencia_historica": "OYOTUN (000302)"
+        }
+      }
+    },
+    {
+      "ubigeo": "140309",
+      "distrito": "PACORA",
+      "capital_distrital": "PACORA",
+      "provincia": "LAMBAYEQUE",
+      "departamento": "LAMBAYEQUE",
+      "centroide": [
+        -6.43408,
+        -79.87992
+      ],
+      "avisos": {
+        "lluvias_24h": {
+          "aviso_numero": "Aviso N° 347-2026",
+          "fecha": "2026-12-13",
+          "fecha_emision": "13 dic · 12:01 h",
+          "vigencia_inicio": "13 dic · 12:01 h",
+          "vigencia_fin": "14 dic · 12:01 h",
+          "vigencia_texto": "Vigente: 13 dic · 12:01 h → 14 dic · 12:01 h (24 h)",
+          "nivel_maximo": 2,
+          "categoria_maxima": "Nivel 2 · Peligro moderado",
+          "badge": "amarillo",
+          "cobertura_territorio": [
+            {
+              "nivel": 2,
+              "categoria": "Nivel 2 · Peligro moderado",
+              "categoria_corta": "Peligro moderado",
+              "badge": "amarillo",
+              "porcentaje": 100.0
+            }
+          ],
+          "texto_resumen": "Nivel 2 · Peligro moderado (100% del territorio)"
+        },
+        "nowcasting_1h_2h": {
+          "1h": {
+            "aviso_numero": "Corrida 13/12 · 15:10 h",
+            "corrida_peru": "13/12/2026 15:10",
+            "validez_peru": "16:10",
+            "vigencia_texto": "Vigente: 15:10 → 16:10 h",
+            "nivel_maximo": 0,
+            "categoria": "Sin lluvias intensas",
+            "badge": "blanco",
+            "porcentaje_territorio": 0.0,
+            "cobertura_territorio": [],
+            "texto_resumen": "Sin lluvias intensas previstas en el distrito"
+          },
+          "2h": {
+            "aviso_numero": "Corrida 13/12 · 15:10 h",
+            "corrida_peru": "13/12/2026 15:10",
+            "validez_peru": "17:10",
+            "vigencia_texto": "Vigente: 15:10 → 17:10 h",
+            "nivel_maximo": 0,
+            "categoria": "Sin lluvias intensas",
+            "badge": "blanco",
+            "porcentaje_territorio": 0.0,
+            "cobertura_territorio": [],
+            "texto_resumen": "Sin lluvias intensas previstas en el distrito"
+          }
+        },
+        "activacion_quebradas": {
+          "aviso_numero": "Aviso N° 347-2026",
+          "fecha": "2026-12-13",
+          "vigencia_inicio": "13 dic · 13:00 h",
+          "vigencia_fin": "14 dic · 13:00 h",
+          "vigencia_texto": "Vigente: 13 dic · 13:00 h → 14 dic · 13:00 h (24 h)",
+          "nivel_maximo": 0,
+          "categoria": "Sin aviso de activación",
+          "badge": "blanco",
+          "cobertura_territorio": [],
+          "texto_resumen": "Sin aviso de activación de quebradas"
+        }
+      },
+      "estacion_referencia": {
+        "stationId": "106047",
+        "distancia_km": 16.8,
+        "distancia_capital_km": 13.3,
+        "capital_distrital": "PACORA",
+        "nombre": "JAYANCA",
+        "subTypeId": "C",
+        "tipo": "Convencional",
+        "categoria": "CO",
+        "departamento": "Lambayeque",
+        "altitud_m": 78,
+        "latitud": -6.33159,
+        "longitud": -79.76869,
+        "ultima_actualizacion": "2026-12-12",
+        "precipitacion_24h_mm": 0.0,
+        "detalle_24h": "Acumulado diario 24 h (último registro 2026-12-12)",
+        "mensual": {
+          "anio": 2026,
+          "meses": [
+            "Ene",
+            "Feb",
+            "Mar",
+            "Abr",
+            "May",
+            "Jun",
+            "Jul",
+            "Ago",
+            "Set",
+            "Oct",
+            "Nov",
+            "Dic"
+          ],
+          "precipitacion_2026_mm": [
+            14.6,
+            133.2,
+            23.2,
+            4.7,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            74.3,
+            307.3
+          ],
+          "tiene_normal": true,
+          "normal_mensual_mm": [
+            18.5,
+            37.6,
+            63.0,
+            28.0,
+            10.7,
+            1.6,
+            0.2,
+            0.1,
+            0.5,
+            1.2,
+            5.9,
+            3.4
+          ],
+          "tiene_nino_97_98": true,
+          "nino_97_98_mensual_mm": [
+            348.3,
+            466.3,
+            539.1,
+            61.5,
+            10.0,
+            0.4,
+            0.0,
+            0.0,
+            0.7,
+            0.0,
+            7.4,
+            55.0
+          ],
+          "referencia_historica": "JAYANCA (000333)"
+        }
+      }
+    },
+    {
+      "ubigeo": "140117",
+      "distrito": "PATAPO",
+      "capital_distrital": "PATAPO",
+      "provincia": "CHICLAYO",
+      "departamento": "LAMBAYEQUE",
+      "centroide": [
+        -6.70893,
+        -79.58575
+      ],
+      "avisos": {
+        "lluvias_24h": {
+          "aviso_numero": "Aviso N° 347-2026",
+          "fecha": "2026-12-13",
+          "fecha_emision": "13 dic · 12:01 h",
+          "vigencia_inicio": "13 dic · 12:01 h",
+          "vigencia_fin": "14 dic · 12:01 h",
+          "vigencia_texto": "Vigente: 13 dic · 12:01 h → 14 dic · 12:01 h (24 h)",
+          "nivel_maximo": 2,
+          "categoria_maxima": "Nivel 2 · Peligro moderado",
+          "badge": "amarillo",
+          "cobertura_territorio": [
+            {
+              "nivel": 2,
+              "categoria": "Nivel 2 · Peligro moderado",
+              "categoria_corta": "Peligro moderado",
+              "badge": "amarillo",
+              "porcentaje": 100.0
+            }
+          ],
+          "texto_resumen": "Nivel 2 · Peligro moderado (100% del territorio)"
+        },
+        "nowcasting_1h_2h": {
+          "1h": {
+            "aviso_numero": "Corrida 13/12 · 15:10 h",
+            "corrida_peru": "13/12/2026 15:10",
+            "validez_peru": "16:10",
+            "vigencia_texto": "Vigente: 15:10 → 16:10 h",
+            "nivel_maximo": 0,
+            "categoria": "Sin lluvias intensas",
+            "badge": "blanco",
+            "porcentaje_territorio": 0.0,
+            "cobertura_territorio": [],
+            "texto_resumen": "Sin lluvias intensas previstas en el distrito"
+          },
+          "2h": {
+            "aviso_numero": "Corrida 13/12 · 15:10 h",
+            "corrida_peru": "13/12/2026 15:10",
+            "validez_peru": "17:10",
+            "vigencia_texto": "Vigente: 15:10 → 17:10 h",
+            "nivel_maximo": 0,
+            "categoria": "Sin lluvias intensas",
+            "badge": "blanco",
+            "porcentaje_territorio": 0.0,
+            "cobertura_territorio": [],
+            "texto_resumen": "Sin lluvias intensas previstas en el distrito"
+          }
+        },
+        "activacion_quebradas": {
+          "aviso_numero": "Aviso N° 347-2026",
+          "fecha": "2026-12-13",
+          "vigencia_inicio": "13 dic · 13:00 h",
+          "vigencia_fin": "14 dic · 13:00 h",
+          "vigencia_texto": "Vigente: 13 dic · 13:00 h → 14 dic · 13:00 h (24 h)",
+          "nivel_maximo": 0,
+          "categoria": "Sin aviso de activación",
+          "badge": "blanco",
+          "cobertura_territorio": [],
+          "texto_resumen": "Sin aviso de activación de quebradas"
+        }
+      },
+      "estacion_referencia": {
+        "stationId": "106036",
+        "distancia_km": 10.4,
+        "distancia_capital_km": 8.2,
+        "capital_distrital": "PATAPO",
+        "nombre": "SIPAN",
+        "subTypeId": "C",
+        "tipo": "Convencional",
+        "categoria": "CO",
+        "departamento": "Lambayeque",
+        "altitud_m": 87,
+        "latitud": -6.80141,
+        "longitud": -79.60002,
+        "ultima_actualizacion": "2026-12-12",
+        "precipitacion_24h_mm": 0.0,
+        "detalle_24h": "Acumulado diario 24 h (último registro 2026-12-12)",
+        "mensual": {
+          "anio": 2026,
+          "meses": [
+            "Ene",
+            "Feb",
+            "Mar",
+            "Abr",
+            "May",
+            "Jun",
+            "Jul",
+            "Ago",
+            "Set",
+            "Oct",
+            "Nov",
+            "Dic"
+          ],
+          "precipitacion_2026_mm": [
+            15.7,
+            26.4,
+            6.7,
+            3.4,
+            4.4,
+            0.3,
+            1.2,
+            0.0,
+            0.0,
+            10.5,
+            31.0,
+            37.2
+          ],
+          "tiene_normal": true,
+          "normal_mensual_mm": [
+            7.9,
+            25.0,
+            39.2,
+            8.3,
+            1.0,
+            0.4,
+            0.2,
+            0.1,
+            1.1,
+            2.5,
+            1.7,
+            4.3
+          ],
+          "tiene_nino_97_98": false,
+          "nino_97_98_mensual_mm": null,
+          "referencia_historica": "SIPAN (000306)"
+        }
+      }
+    },
+    {
+      "ubigeo": "140111",
+      "distrito": "PICSI",
+      "capital_distrital": "PICSI",
+      "provincia": "CHICLAYO",
+      "departamento": "LAMBAYEQUE",
+      "centroide": [
+        -6.71639,
+        -79.77258
+      ],
+      "avisos": {
+        "lluvias_24h": {
+          "aviso_numero": "Aviso N° 347-2026",
+          "fecha": "2026-12-13",
+          "fecha_emision": "13 dic · 12:01 h",
+          "vigencia_inicio": "13 dic · 12:01 h",
+          "vigencia_fin": "14 dic · 12:01 h",
+          "vigencia_texto": "Vigente: 13 dic · 12:01 h → 14 dic · 12:01 h (24 h)",
+          "nivel_maximo": 1,
+          "categoria_maxima": "Nivel 1 · Sin peligro",
+          "badge": "blanco",
+          "cobertura_territorio": [
+            {
+              "nivel": 1,
+              "categoria": "Nivel 1 · Sin peligro",
+              "categoria_corta": "Sin peligro",
+              "badge": "blanco",
+              "porcentaje": 100.0
+            }
+          ],
+          "texto_resumen": "Nivel 1 · Sin peligro (100% del territorio)"
+        },
+        "nowcasting_1h_2h": {
+          "1h": {
+            "aviso_numero": "Corrida 13/12 · 15:10 h",
+            "corrida_peru": "13/12/2026 15:10",
+            "validez_peru": "16:10",
+            "vigencia_texto": "Vigente: 15:10 → 16:10 h",
+            "nivel_maximo": 0,
+            "categoria": "Sin lluvias intensas",
+            "badge": "blanco",
+            "porcentaje_territorio": 0.0,
+            "cobertura_territorio": [],
+            "texto_resumen": "Sin lluvias intensas previstas en el distrito"
+          },
+          "2h": {
+            "aviso_numero": "Corrida 13/12 · 15:10 h",
+            "corrida_peru": "13/12/2026 15:10",
+            "validez_peru": "17:10",
+            "vigencia_texto": "Vigente: 15:10 → 17:10 h",
+            "nivel_maximo": 0,
+            "categoria": "Sin lluvias intensas",
+            "badge": "blanco",
+            "porcentaje_territorio": 0.0,
+            "cobertura_territorio": [],
+            "texto_resumen": "Sin lluvias intensas previstas en el distrito"
+          }
+        },
+        "activacion_quebradas": {
+          "aviso_numero": "Aviso N° 347-2026",
+          "fecha": "2026-12-13",
+          "vigencia_inicio": "13 dic · 13:00 h",
+          "vigencia_fin": "14 dic · 13:00 h",
+          "vigencia_texto": "Vigente: 13 dic · 13:00 h → 14 dic · 13:00 h (24 h)",
+          "nivel_maximo": 0,
+          "categoria": "Sin aviso de activación",
+          "badge": "blanco",
+          "cobertura_territorio": [],
+          "texto_resumen": "Sin aviso de activación de quebradas"
+        }
+      },
+      "estacion_referencia": {
+        "stationId": "106140",
+        "distancia_km": 1.6,
+        "distancia_capital_km": 1.5,
+        "capital_distrital": "PICSI",
+        "nombre": "VISTA FLORIDA",
+        "subTypeId": "A",
+        "tipo": "Automática",
+        "categoria": "EMA",
+        "departamento": "Lambayeque",
+        "altitud_m": 42,
+        "latitud": -6.72775,
+        "longitud": -79.78088,
+        "ultima_actualizacion": "13/12/2026 11:00",
+        "precipitacion_24h_mm": 0.0,
+        "detalle_24h": "Últimas 24 h (24/24 lecturas horarias · corte 13/12/2026 11:00)",
+        "mensual": {
+          "anio": 2026,
+          "meses": [
+            "Ene",
+            "Feb",
+            "Mar",
+            "Abr",
+            "May",
+            "Jun",
+            "Jul",
+            "Ago",
+            "Set",
+            "Oct",
+            "Nov",
+            "Dic"
+          ],
+          "precipitacion_2026_mm": [
+            6.7,
+            19.3,
+            1.9,
+            3.7,
+            0.9,
+            0.0,
+            null,
+            0.0,
+            0.1,
+            2.4,
+            16.5,
+            18.0
+          ],
+          "tiene_normal": false,
+          "normal_mensual_mm": null,
+          "tiene_nino_97_98": false,
+          "nino_97_98_mensual_mm": null,
+          "referencia_historica": null
+        }
+      }
+    },
+    {
+      "ubigeo": "140112",
+      "distrito": "PIMENTEL",
+      "capital_distrital": "PIMENTEL",
+      "provincia": "CHICLAYO",
+      "departamento": "LAMBAYEQUE",
+      "centroide": [
+        -6.79933,
+        -79.90345
+      ],
+      "avisos": {
+        "lluvias_24h": {
+          "aviso_numero": "Aviso N° 347-2026",
+          "fecha": "2026-12-13",
+          "fecha_emision": "13 dic · 12:01 h",
+          "vigencia_inicio": "13 dic · 12:01 h",
+          "vigencia_fin": "14 dic · 12:01 h",
+          "vigencia_texto": "Vigente: 13 dic · 12:01 h → 14 dic · 12:01 h (24 h)",
+          "nivel_maximo": 1,
+          "categoria_maxima": "Nivel 1 · Sin peligro",
+          "badge": "blanco",
+          "cobertura_territorio": [
+            {
+              "nivel": 1,
+              "categoria": "Nivel 1 · Sin peligro",
+              "categoria_corta": "Sin peligro",
+              "badge": "blanco",
+              "porcentaje": 100.0
+            }
+          ],
+          "texto_resumen": "Nivel 1 · Sin peligro (100% del territorio)"
+        },
+        "nowcasting_1h_2h": {
+          "1h": {
+            "aviso_numero": "Corrida 13/12 · 15:10 h",
+            "corrida_peru": "13/12/2026 15:10",
+            "validez_peru": "16:10",
+            "vigencia_texto": "Vigente: 15:10 → 16:10 h",
+            "nivel_maximo": 0,
+            "categoria": "Sin lluvias intensas",
+            "badge": "blanco",
+            "porcentaje_territorio": 0.0,
+            "cobertura_territorio": [],
+            "texto_resumen": "Sin lluvias intensas previstas en el distrito"
+          },
+          "2h": {
+            "aviso_numero": "Corrida 13/12 · 15:10 h",
+            "corrida_peru": "13/12/2026 15:10",
+            "validez_peru": "17:10",
+            "vigencia_texto": "Vigente: 15:10 → 17:10 h",
+            "nivel_maximo": 0,
+            "categoria": "Sin lluvias intensas",
+            "badge": "blanco",
+            "porcentaje_territorio": 0.0,
+            "cobertura_territorio": [],
+            "texto_resumen": "Sin lluvias intensas previstas en el distrito"
+          }
+        },
+        "activacion_quebradas": {
+          "aviso_numero": "Aviso N° 347-2026",
+          "fecha": "2026-12-13",
+          "vigencia_inicio": "13 dic · 13:00 h",
+          "vigencia_fin": "14 dic · 13:00 h",
+          "vigencia_texto": "Vigente: 13 dic · 13:00 h → 14 dic · 13:00 h (24 h)",
+          "nivel_maximo": 0,
+          "categoria": "Sin aviso de activación",
+          "badge": "blanco",
+          "cobertura_territorio": [],
+          "texto_resumen": "Sin aviso de activación de quebradas"
+        }
+      },
+      "estacion_referencia": {
+        "stationId": "106137",
+        "distancia_km": 5.8,
+        "distancia_capital_km": 10.7,
+        "capital_distrital": "PIMENTEL",
+        "nombre": "CHICLAYO",
+        "subTypeId": "A",
+        "tipo": "Automática",
+        "categoria": "EMA",
+        "departamento": "Lambayeque",
+        "altitud_m": 23,
+        "latitud": -6.78611,
+        "longitud": -79.85301,
+        "ultima_actualizacion": "13/12/2026 12:00",
+        "precipitacion_24h_mm": 0.0,
+        "detalle_24h": "Últimas 24 h (24/24 lecturas horarias · corte 13/12/2026 12:00)",
+        "mensual": {
+          "anio": 2026,
+          "meses": [
+            "Ene",
+            "Feb",
+            "Mar",
+            "Abr",
+            "May",
+            "Jun",
+            "Jul",
+            "Ago",
+            "Set",
+            "Oct",
+            "Nov",
+            "Dic"
+          ],
+          "precipitacion_2026_mm": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            0.0,
+            0.0,
+            12.2,
+            1.6
+          ],
+          "tiene_normal": false,
+          "normal_mensual_mm": null,
+          "tiene_nino_97_98": false,
+          "nino_97_98_mensual_mm": null,
+          "referencia_historica": null
+        }
+      }
+    },
+    {
+      "ubigeo": "140205",
+      "distrito": "PITIPO",
+      "capital_distrital": "PITIPO",
+      "provincia": "FERREÑAFE",
+      "departamento": "LAMBAYEQUE",
+      "centroide": [
+        -6.48625,
+        -79.63476
+      ],
+      "avisos": {
+        "lluvias_24h": {
+          "aviso_numero": "Aviso N° 347-2026",
+          "fecha": "2026-12-13",
+          "fecha_emision": "13 dic · 12:01 h",
+          "vigencia_inicio": "13 dic · 12:01 h",
+          "vigencia_fin": "14 dic · 12:01 h",
+          "vigencia_texto": "Vigente: 13 dic · 12:01 h → 14 dic · 12:01 h (24 h)",
+          "nivel_maximo": 2,
+          "categoria_maxima": "Nivel 2 · Peligro moderado",
+          "badge": "amarillo",
+          "cobertura_territorio": [
+            {
+              "nivel": 2,
+              "categoria": "Nivel 2 · Peligro moderado",
+              "categoria_corta": "Peligro moderado",
+              "badge": "amarillo",
+              "porcentaje": 100.0
+            }
+          ],
+          "texto_resumen": "Nivel 2 · Peligro moderado (100% del territorio)"
+        },
+        "nowcasting_1h_2h": {
+          "1h": {
+            "aviso_numero": "Corrida 13/12 · 15:10 h",
+            "corrida_peru": "13/12/2026 15:10",
+            "validez_peru": "16:10",
+            "vigencia_texto": "Vigente: 15:10 → 16:10 h",
+            "nivel_maximo": 0,
+            "categoria": "Sin lluvias intensas",
+            "badge": "blanco",
+            "porcentaje_territorio": 0.0,
+            "cobertura_territorio": [],
+            "texto_resumen": "Sin lluvias intensas previstas en el distrito"
+          },
+          "2h": {
+            "aviso_numero": "Corrida 13/12 · 15:10 h",
+            "corrida_peru": "13/12/2026 15:10",
+            "validez_peru": "17:10",
+            "vigencia_texto": "Vigente: 15:10 → 17:10 h",
+            "nivel_maximo": 0,
+            "categoria": "Sin lluvias intensas",
+            "badge": "blanco",
+            "porcentaje_territorio": 0.0,
+            "cobertura_territorio": [],
+            "texto_resumen": "Sin lluvias intensas previstas en el distrito"
+          }
+        },
+        "activacion_quebradas": {
+          "aviso_numero": "Aviso N° 347-2026",
+          "fecha": "2026-12-13",
+          "vigencia_inicio": "13 dic · 13:00 h",
+          "vigencia_fin": "14 dic · 13:00 h",
+          "vigencia_texto": "Vigente: 13 dic · 13:00 h → 14 dic · 13:00 h (24 h)",
+          "nivel_maximo": 0,
+          "categoria": "Sin aviso de activación",
+          "badge": "blanco",
+          "cobertura_territorio": [],
+          "texto_resumen": "Sin aviso de activación de quebradas"
+        }
+      },
+      "estacion_referencia": {
+        "stationId": "106047",
+        "distancia_km": 22.7,
+        "distancia_capital_km": 26.1,
+        "capital_distrital": "PITIPO",
+        "nombre": "JAYANCA",
+        "subTypeId": "C",
+        "tipo": "Convencional",
+        "categoria": "CO",
+        "departamento": "Lambayeque",
+        "altitud_m": 78,
+        "latitud": -6.33159,
+        "longitud": -79.76869,
+        "ultima_actualizacion": "2026-12-12",
+        "precipitacion_24h_mm": 0.0,
+        "detalle_24h": "Acumulado diario 24 h (último registro 2026-12-12)",
+        "mensual": {
+          "anio": 2026,
+          "meses": [
+            "Ene",
+            "Feb",
+            "Mar",
+            "Abr",
+            "May",
+            "Jun",
+            "Jul",
+            "Ago",
+            "Set",
+            "Oct",
+            "Nov",
+            "Dic"
+          ],
+          "precipitacion_2026_mm": [
+            14.6,
+            133.2,
+            23.2,
+            4.7,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            74.3,
+            307.3
+          ],
+          "tiene_normal": true,
+          "normal_mensual_mm": [
+            18.5,
+            37.6,
+            63.0,
+            28.0,
+            10.7,
+            1.6,
+            0.2,
+            0.1,
+            0.5,
+            1.2,
+            5.9,
+            3.4
+          ],
+          "tiene_nino_97_98": true,
+          "nino_97_98_mensual_mm": [
+            348.3,
+            466.3,
+            539.1,
+            61.5,
+            10.0,
+            0.4,
+            0.0,
+            0.0,
+            0.7,
+            0.0,
+            7.4,
+            55.0
+          ],
+          "referencia_historica": "JAYANCA (000333)"
+        }
+      }
+    },
+    {
+      "ubigeo": "140118",
+      "distrito": "POMALCA",
+      "capital_distrital": "POMALCA",
+      "provincia": "CHICLAYO",
+      "departamento": "LAMBAYEQUE",
+      "centroide": [
+        -6.78177,
+        -79.75902
+      ],
+      "avisos": {
+        "lluvias_24h": {
+          "aviso_numero": "Aviso N° 347-2026",
+          "fecha": "2026-12-13",
+          "fecha_emision": "13 dic · 12:01 h",
+          "vigencia_inicio": "13 dic · 12:01 h",
+          "vigencia_fin": "14 dic · 12:01 h",
+          "vigencia_texto": "Vigente: 13 dic · 12:01 h → 14 dic · 12:01 h (24 h)",
+          "nivel_maximo": 1,
+          "categoria_maxima": "Nivel 1 · Sin peligro",
+          "badge": "blanco",
+          "cobertura_territorio": [
+            {
+              "nivel": 1,
+              "categoria": "Nivel 1 · Sin peligro",
+              "categoria_corta": "Sin peligro",
+              "badge": "blanco",
+              "porcentaje": 100.0
+            }
+          ],
+          "texto_resumen": "Nivel 1 · Sin peligro (100% del territorio)"
+        },
+        "nowcasting_1h_2h": {
+          "1h": {
+            "aviso_numero": "Corrida 13/12 · 15:10 h",
+            "corrida_peru": "13/12/2026 15:10",
+            "validez_peru": "16:10",
+            "vigencia_texto": "Vigente: 15:10 → 16:10 h",
+            "nivel_maximo": 0,
+            "categoria": "Sin lluvias intensas",
+            "badge": "blanco",
+            "porcentaje_territorio": 0.0,
+            "cobertura_territorio": [],
+            "texto_resumen": "Sin lluvias intensas previstas en el distrito"
+          },
+          "2h": {
+            "aviso_numero": "Corrida 13/12 · 15:10 h",
+            "corrida_peru": "13/12/2026 15:10",
+            "validez_peru": "17:10",
+            "vigencia_texto": "Vigente: 15:10 → 17:10 h",
+            "nivel_maximo": 0,
+            "categoria": "Sin lluvias intensas",
+            "badge": "blanco",
+            "porcentaje_territorio": 0.0,
+            "cobertura_territorio": [],
+            "texto_resumen": "Sin lluvias intensas previstas en el distrito"
+          }
+        },
+        "activacion_quebradas": {
+          "aviso_numero": "Aviso N° 347-2026",
+          "fecha": "2026-12-13",
+          "vigencia_inicio": "13 dic · 13:00 h",
+          "vigencia_fin": "14 dic · 13:00 h",
+          "vigencia_texto": "Vigente: 13 dic · 13:00 h → 14 dic · 13:00 h (24 h)",
+          "nivel_maximo": 0,
+          "categoria": "Sin aviso de activación",
+          "badge": "blanco",
+          "cobertura_territorio": [],
+          "texto_resumen": "Sin aviso de activación de quebradas"
+        }
+      },
+      "estacion_referencia": {
+        "stationId": "106140",
+        "distancia_km": 6.5,
+        "distancia_capital_km": 4.7,
+        "capital_distrital": "POMALCA",
+        "nombre": "VISTA FLORIDA",
+        "subTypeId": "A",
+        "tipo": "Automática",
+        "categoria": "EMA",
+        "departamento": "Lambayeque",
+        "altitud_m": 42,
+        "latitud": -6.72775,
+        "longitud": -79.78088,
+        "ultima_actualizacion": "13/12/2026 11:00",
+        "precipitacion_24h_mm": 0.0,
+        "detalle_24h": "Últimas 24 h (24/24 lecturas horarias · corte 13/12/2026 11:00)",
+        "mensual": {
+          "anio": 2026,
+          "meses": [
+            "Ene",
+            "Feb",
+            "Mar",
+            "Abr",
+            "May",
+            "Jun",
+            "Jul",
+            "Ago",
+            "Set",
+            "Oct",
+            "Nov",
+            "Dic"
+          ],
+          "precipitacion_2026_mm": [
+            6.7,
+            19.3,
+            1.9,
+            3.7,
+            0.9,
+            0.0,
+            null,
+            0.0,
+            0.1,
+            2.4,
+            16.5,
+            18.0
+          ],
+          "tiene_normal": false,
+          "normal_mensual_mm": null,
+          "tiene_nino_97_98": false,
+          "nino_97_98_mensual_mm": null,
+          "referencia_historica": null
+        }
+      }
+    },
+    {
+      "ubigeo": "140119",
+      "distrito": "PUCALÁ",
+      "capital_distrital": "PUCALA",
+      "provincia": "CHICLAYO",
+      "departamento": "LAMBAYEQUE",
+      "centroide": [
+        -6.79464,
+        -79.51372
+      ],
+      "avisos": {
+        "lluvias_24h": {
+          "aviso_numero": "Aviso N° 347-2026",
+          "fecha": "2026-12-13",
+          "fecha_emision": "13 dic · 12:01 h",
+          "vigencia_inicio": "13 dic · 12:01 h",
+          "vigencia_fin": "14 dic · 12:01 h",
+          "vigencia_texto": "Vigente: 13 dic · 12:01 h → 14 dic · 12:01 h (24 h)",
+          "nivel_maximo": 2,
+          "categoria_maxima": "Nivel 2 · Peligro moderado",
+          "badge": "amarillo",
+          "cobertura_territorio": [
+            {
+              "nivel": 2,
+              "categoria": "Nivel 2 · Peligro moderado",
+              "categoria_corta": "Peligro moderado",
+              "badge": "amarillo",
+              "porcentaje": 100.0
+            }
+          ],
+          "texto_resumen": "Nivel 2 · Peligro moderado (100% del territorio)"
+        },
+        "nowcasting_1h_2h": {
+          "1h": {
+            "aviso_numero": "Corrida 13/12 · 15:10 h",
+            "corrida_peru": "13/12/2026 15:10",
+            "validez_peru": "16:10",
+            "vigencia_texto": "Vigente: 15:10 → 16:10 h",
+            "nivel_maximo": 0,
+            "categoria": "Sin lluvias intensas",
+            "badge": "blanco",
+            "porcentaje_territorio": 0.0,
+            "cobertura_territorio": [],
+            "texto_resumen": "Sin lluvias intensas previstas en el distrito"
+          },
+          "2h": {
+            "aviso_numero": "Corrida 13/12 · 15:10 h",
+            "corrida_peru": "13/12/2026 15:10",
+            "validez_peru": "17:10",
+            "vigencia_texto": "Vigente: 15:10 → 17:10 h",
+            "nivel_maximo": 0,
+            "categoria": "Sin lluvias intensas",
+            "badge": "blanco",
+            "porcentaje_territorio": 0.0,
+            "cobertura_territorio": [],
+            "texto_resumen": "Sin lluvias intensas previstas en el distrito"
+          }
+        },
+        "activacion_quebradas": {
+          "aviso_numero": "Aviso N° 347-2026",
+          "fecha": "2026-12-13",
+          "vigencia_inicio": "13 dic · 13:00 h",
+          "vigencia_fin": "14 dic · 13:00 h",
+          "vigencia_texto": "Vigente: 13 dic · 13:00 h → 14 dic · 13:00 h (24 h)",
+          "nivel_maximo": 0,
+          "categoria": "Sin aviso de activación",
+          "badge": "blanco",
+          "cobertura_territorio": [],
+          "texto_resumen": "Sin aviso de activación de quebradas"
+        }
+      },
+      "estacion_referencia": {
+        "stationId": "106036",
+        "distancia_km": 9.6,
+        "distancia_capital_km": 2.6,
+        "capital_distrital": "PUCALA",
+        "nombre": "SIPAN",
+        "subTypeId": "C",
+        "tipo": "Convencional",
+        "categoria": "CO",
+        "departamento": "Lambayeque",
+        "altitud_m": 87,
+        "latitud": -6.80141,
+        "longitud": -79.60002,
+        "ultima_actualizacion": "2026-12-12",
+        "precipitacion_24h_mm": 0.0,
+        "detalle_24h": "Acumulado diario 24 h (último registro 2026-12-12)",
+        "mensual": {
+          "anio": 2026,
+          "meses": [
+            "Ene",
+            "Feb",
+            "Mar",
+            "Abr",
+            "May",
+            "Jun",
+            "Jul",
+            "Ago",
+            "Set",
+            "Oct",
+            "Nov",
+            "Dic"
+          ],
+          "precipitacion_2026_mm": [
+            15.7,
+            26.4,
+            6.7,
+            3.4,
+            4.4,
+            0.3,
+            1.2,
+            0.0,
+            0.0,
+            10.5,
+            31.0,
+            37.2
+          ],
+          "tiene_normal": true,
+          "normal_mensual_mm": [
+            7.9,
+            25.0,
+            39.2,
+            8.3,
+            1.0,
+            0.4,
+            0.2,
+            0.1,
+            1.1,
+            2.5,
+            1.7,
+            4.3
+          ],
+          "tiene_nino_97_98": false,
+          "nino_97_98_mensual_mm": null,
+          "referencia_historica": "SIPAN (000306)"
+        }
+      }
+    },
+    {
+      "ubigeo": "140206",
+      "distrito": "PUEBLO NUEVO",
+      "capital_distrital": "PUEBLO NUEVO",
+      "provincia": "FERREÑAFE",
+      "departamento": "LAMBAYEQUE",
+      "centroide": [
+        -6.62983,
+        -79.82443
+      ],
+      "avisos": {
+        "lluvias_24h": {
+          "aviso_numero": "Aviso N° 347-2026",
+          "fecha": "2026-12-13",
+          "fecha_emision": "13 dic · 12:01 h",
+          "vigencia_inicio": "13 dic · 12:01 h",
+          "vigencia_fin": "14 dic · 12:01 h",
+          "vigencia_texto": "Vigente: 13 dic · 12:01 h → 14 dic · 12:01 h (24 h)",
+          "nivel_maximo": 1,
+          "categoria_maxima": "Nivel 1 · Sin peligro",
+          "badge": "blanco",
+          "cobertura_territorio": [
+            {
+              "nivel": 1,
+              "categoria": "Nivel 1 · Sin peligro",
+              "categoria_corta": "Sin peligro",
+              "badge": "blanco",
+              "porcentaje": 100.0
+            }
+          ],
+          "texto_resumen": "Nivel 1 · Sin peligro (100% del territorio)"
+        },
+        "nowcasting_1h_2h": {
+          "1h": {
+            "aviso_numero": "Corrida 13/12 · 15:10 h",
+            "corrida_peru": "13/12/2026 15:10",
+            "validez_peru": "16:10",
+            "vigencia_texto": "Vigente: 15:10 → 16:10 h",
+            "nivel_maximo": 0,
+            "categoria": "Sin lluvias intensas",
+            "badge": "blanco",
+            "porcentaje_territorio": 0.0,
+            "cobertura_territorio": [],
+            "texto_resumen": "Sin lluvias intensas previstas en el distrito"
+          },
+          "2h": {
+            "aviso_numero": "Corrida 13/12 · 15:10 h",
+            "corrida_peru": "13/12/2026 15:10",
+            "validez_peru": "17:10",
+            "vigencia_texto": "Vigente: 15:10 → 17:10 h",
+            "nivel_maximo": 0,
+            "categoria": "Sin lluvias intensas",
+            "badge": "blanco",
+            "porcentaje_territorio": 0.0,
+            "cobertura_territorio": [],
+            "texto_resumen": "Sin lluvias intensas previstas en el distrito"
+          }
+        },
+        "activacion_quebradas": {
+          "aviso_numero": "Aviso N° 347-2026",
+          "fecha": "2026-12-13",
+          "vigencia_inicio": "13 dic · 13:00 h",
+          "vigencia_fin": "14 dic · 13:00 h",
+          "vigencia_texto": "Vigente: 13 dic · 13:00 h → 14 dic · 13:00 h (24 h)",
+          "nivel_maximo": 0,
+          "categoria": "Sin aviso de activación",
+          "badge": "blanco",
+          "cobertura_territorio": [],
+          "texto_resumen": "Sin aviso de activación de quebradas"
+        }
+      },
+      "estacion_referencia": {
+        "stationId": "106140",
+        "distancia_km": 11.9,
+        "distancia_capital_km": 9.9,
+        "capital_distrital": "PUEBLO NUEVO",
+        "nombre": "VISTA FLORIDA",
+        "subTypeId": "A",
+        "tipo": "Automática",
+        "categoria": "EMA",
+        "departamento": "Lambayeque",
+        "altitud_m": 42,
+        "latitud": -6.72775,
+        "longitud": -79.78088,
+        "ultima_actualizacion": "13/12/2026 11:00",
+        "precipitacion_24h_mm": 0.0,
+        "detalle_24h": "Últimas 24 h (24/24 lecturas horarias · corte 13/12/2026 11:00)",
+        "mensual": {
+          "anio": 2026,
+          "meses": [
+            "Ene",
+            "Feb",
+            "Mar",
+            "Abr",
+            "May",
+            "Jun",
+            "Jul",
+            "Ago",
+            "Set",
+            "Oct",
+            "Nov",
+            "Dic"
+          ],
+          "precipitacion_2026_mm": [
+            6.7,
+            19.3,
+            1.9,
+            3.7,
+            0.9,
+            0.0,
+            null,
+            0.0,
+            0.1,
+            2.4,
+            16.5,
+            18.0
+          ],
+          "tiene_normal": false,
+          "normal_mensual_mm": null,
+          "tiene_nino_97_98": false,
+          "nino_97_98_mensual_mm": null,
+          "referencia_historica": null
+        }
+      }
+    },
+    {
+      "ubigeo": "140113",
+      "distrito": "REQUE",
+      "capital_distrital": "REQUE",
+      "provincia": "CHICLAYO",
+      "departamento": "LAMBAYEQUE",
+      "centroide": [
+        -6.86348,
+        -79.79419
+      ],
+      "avisos": {
+        "lluvias_24h": {
+          "aviso_numero": "Aviso N° 347-2026",
+          "fecha": "2026-12-13",
+          "fecha_emision": "13 dic · 12:01 h",
+          "vigencia_inicio": "13 dic · 12:01 h",
+          "vigencia_fin": "14 dic · 12:01 h",
+          "vigencia_texto": "Vigente: 13 dic · 12:01 h → 14 dic · 12:01 h (24 h)",
+          "nivel_maximo": 1,
+          "categoria_maxima": "Nivel 1 · Sin peligro",
+          "badge": "blanco",
+          "cobertura_territorio": [
+            {
+              "nivel": 1,
+              "categoria": "Nivel 1 · Sin peligro",
+              "categoria_corta": "Sin peligro",
+              "badge": "blanco",
+              "porcentaje": 100.0
+            }
+          ],
+          "texto_resumen": "Nivel 1 · Sin peligro (100% del territorio)"
+        },
+        "nowcasting_1h_2h": {
+          "1h": {
+            "aviso_numero": "Corrida 13/12 · 15:10 h",
+            "corrida_peru": "13/12/2026 15:10",
+            "validez_peru": "16:10",
+            "vigencia_texto": "Vigente: 15:10 → 16:10 h",
+            "nivel_maximo": 0,
+            "categoria": "Sin lluvias intensas",
+            "badge": "blanco",
+            "porcentaje_territorio": 0.0,
+            "cobertura_territorio": [],
+            "texto_resumen": "Sin lluvias intensas previstas en el distrito"
+          },
+          "2h": {
+            "aviso_numero": "Corrida 13/12 · 15:10 h",
+            "corrida_peru": "13/12/2026 15:10",
+            "validez_peru": "17:10",
+            "vigencia_texto": "Vigente: 15:10 → 17:10 h",
+            "nivel_maximo": 0,
+            "categoria": "Sin lluvias intensas",
+            "badge": "blanco",
+            "porcentaje_territorio": 0.0,
+            "cobertura_territorio": [],
+            "texto_resumen": "Sin lluvias intensas previstas en el distrito"
+          }
+        },
+        "activacion_quebradas": {
+          "aviso_numero": "Aviso N° 347-2026",
+          "fecha": "2026-12-13",
+          "vigencia_inicio": "13 dic · 13:00 h",
+          "vigencia_fin": "14 dic · 13:00 h",
+          "vigencia_texto": "Vigente: 13 dic · 13:00 h → 14 dic · 13:00 h (24 h)",
+          "nivel_maximo": 0,
+          "categoria": "Sin aviso de activación",
+          "badge": "blanco",
+          "cobertura_territorio": [],
+          "texto_resumen": "Sin aviso de activación de quebradas"
+        }
+      },
+      "estacion_referencia": {
+        "stationId": "106046",
+        "distancia_km": 5.2,
+        "distancia_capital_km": 3.0,
+        "capital_distrital": "REQUE",
+        "nombre": "REQUE",
+        "subTypeId": "C",
+        "tipo": "Convencional",
+        "categoria": "CO",
+        "departamento": "Lambayeque",
+        "altitud_m": 13,
+        "latitud": -6.88613,
+        "longitud": -79.8355,
+        "ultima_actualizacion": "2026-12-12",
+        "precipitacion_24h_mm": 0.4,
+        "detalle_24h": "Acumulado diario 24 h (último registro 2026-12-12)",
+        "mensual": {
+          "anio": 2026,
+          "meses": [
+            "Ene",
+            "Feb",
+            "Mar",
+            "Abr",
+            "May",
+            "Jun",
+            "Jul",
+            "Ago",
+            "Set",
+            "Oct",
+            "Nov",
+            "Dic"
+          ],
+          "precipitacion_2026_mm": [
+            6.3,
+            10.1,
+            0.3,
+            3.3,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.2,
+            4.4,
+            4.9,
+            12.9
+          ],
+          "tiene_normal": true,
+          "normal_mensual_mm": [
+            3.7,
+            6.6,
+            9.3,
+            3.2,
+            0.5,
+            0.4,
+            0.1,
+            0.0,
+            0.5,
+            1.0,
+            1.0,
+            1.9
+          ],
+          "tiene_nino_97_98": true,
+          "nino_97_98_mensual_mm": [
+            19.5,
+            111.7,
+            96.6,
+            5.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            9.3,
+            39.5
+          ],
+          "referencia_historica": "REQUE (000332)"
+        }
+      }
+    },
+    {
+      "ubigeo": "140310",
+      "distrito": "SALAS",
+      "capital_distrital": "SALAS",
+      "provincia": "LAMBAYEQUE",
+      "departamento": "LAMBAYEQUE",
+      "centroide": [
+        -6.15085,
+        -79.53793
+      ],
+      "avisos": {
+        "lluvias_24h": {
+          "aviso_numero": "Aviso N° 347-2026",
+          "fecha": "2026-12-13",
+          "fecha_emision": "13 dic · 12:01 h",
+          "vigencia_inicio": "13 dic · 12:01 h",
+          "vigencia_fin": "14 dic · 12:01 h",
+          "vigencia_texto": "Vigente: 13 dic · 12:01 h → 14 dic · 12:01 h (24 h)",
+          "nivel_maximo": 2,
+          "categoria_maxima": "Nivel 2 · Peligro moderado",
+          "badge": "amarillo",
+          "cobertura_territorio": [
+            {
+              "nivel": 2,
+              "categoria": "Nivel 2 · Peligro moderado",
+              "categoria_corta": "Peligro moderado",
+              "badge": "amarillo",
+              "porcentaje": 100.0
+            }
+          ],
+          "texto_resumen": "Nivel 2 · Peligro moderado (100% del territorio)"
+        },
+        "nowcasting_1h_2h": {
+          "1h": {
+            "aviso_numero": "Corrida 13/12 · 15:10 h",
+            "corrida_peru": "13/12/2026 15:10",
+            "validez_peru": "16:10",
+            "vigencia_texto": "Vigente: 15:10 → 16:10 h",
+            "nivel_maximo": 0,
+            "categoria": "Sin lluvias intensas",
+            "badge": "blanco",
+            "porcentaje_territorio": 0.0,
+            "cobertura_territorio": [],
+            "texto_resumen": "Sin lluvias intensas previstas en el distrito"
+          },
+          "2h": {
+            "aviso_numero": "Corrida 13/12 · 15:10 h",
+            "corrida_peru": "13/12/2026 15:10",
+            "validez_peru": "17:10",
+            "vigencia_texto": "Vigente: 15:10 → 17:10 h",
+            "nivel_maximo": 0,
+            "categoria": "Sin lluvias intensas",
+            "badge": "blanco",
+            "porcentaje_territorio": 0.0,
+            "cobertura_territorio": [],
+            "texto_resumen": "Sin lluvias intensas previstas en el distrito"
+          }
+        },
+        "activacion_quebradas": {
+          "aviso_numero": "Aviso N° 347-2026",
+          "fecha": "2026-12-13",
+          "vigencia_inicio": "13 dic · 13:00 h",
+          "vigencia_fin": "14 dic · 13:00 h",
+          "vigencia_texto": "Vigente: 13 dic · 13:00 h → 14 dic · 13:00 h (24 h)",
+          "nivel_maximo": 2,
+          "categoria": "Nivel 2 · Peligro moderado",
+          "badge": "amarillo",
+          "cobertura_territorio": [
+            {
+              "nivel": 2,
+              "categoria": "Nivel 2 · Peligro moderado",
+              "badge": "amarillo",
+              "porcentaje": 45.2
+            }
+          ],
+          "texto_resumen": "Nivel 2 · Peligro moderado (45.2% del distrito)"
+        }
+      },
+      "estacion_referencia": {
+        "stationId": "47201542",
+        "distancia_km": 18.5,
+        "distancia_capital_km": 24.6,
+        "capital_distrital": "SALAS",
+        "nombre": "TONGORRAPE",
+        "subTypeId": "A",
+        "tipo": "Automática",
+        "categoria": "EMA",
+        "departamento": "Lambayeque",
+        "altitud_m": 180,
+        "latitud": -6.06692,
+        "longitud": -79.68203,
+        "ultima_actualizacion": "13/12/2026 11:00",
+        "precipitacion_24h_mm": 0.9,
+        "detalle_24h": "Últimas 24 h (24/24 lecturas horarias · corte 13/12/2026 11:00)",
+        "mensual": {
+          "anio": 2026,
+          "meses": [
+            "Ene",
+            "Feb",
+            "Mar",
+            "Abr",
+            "May",
+            "Jun",
+            "Jul",
+            "Ago",
+            "Set",
+            "Oct",
+            "Nov",
+            "Dic"
+          ],
+          "precipitacion_2026_mm": [
+            38.1,
+            122.7,
+            35.8,
+            7.8,
+            0.1,
+            0.2,
+            0.0,
+            0.4,
+            3.3,
+            21.8,
+            64.1,
+            362.4
+          ],
+          "tiene_normal": false,
+          "normal_mensual_mm": null,
+          "tiene_nino_97_98": false,
+          "nino_97_98_mensual_mm": null,
+          "referencia_historica": null
+        }
+      }
+    },
+    {
+      "ubigeo": "140311",
+      "distrito": "SAN JOSÉ",
+      "capital_distrital": "SAN JOSE",
+      "provincia": "LAMBAYEQUE",
+      "departamento": "LAMBAYEQUE",
+      "centroide": [
+        -6.76608,
+        -79.93661
+      ],
+      "avisos": {
+        "lluvias_24h": {
+          "aviso_numero": "Aviso N° 347-2026",
+          "fecha": "2026-12-13",
+          "fecha_emision": "13 dic · 12:01 h",
+          "vigencia_inicio": "13 dic · 12:01 h",
+          "vigencia_fin": "14 dic · 12:01 h",
+          "vigencia_texto": "Vigente: 13 dic · 12:01 h → 14 dic · 12:01 h (24 h)",
+          "nivel_maximo": 1,
+          "categoria_maxima": "Nivel 1 · Sin peligro",
+          "badge": "blanco",
+          "cobertura_territorio": [
+            {
+              "nivel": 1,
+              "categoria": "Nivel 1 · Sin peligro",
+              "categoria_corta": "Sin peligro",
+              "badge": "blanco",
+              "porcentaje": 100.0
+            }
+          ],
+          "texto_resumen": "Nivel 1 · Sin peligro (100% del territorio)"
+        },
+        "nowcasting_1h_2h": {
+          "1h": {
+            "aviso_numero": "Corrida 13/12 · 15:10 h",
+            "corrida_peru": "13/12/2026 15:10",
+            "validez_peru": "16:10",
+            "vigencia_texto": "Vigente: 15:10 → 16:10 h",
+            "nivel_maximo": 0,
+            "categoria": "Sin lluvias intensas",
+            "badge": "blanco",
+            "porcentaje_territorio": 0.0,
+            "cobertura_territorio": [],
+            "texto_resumen": "Sin lluvias intensas previstas en el distrito"
+          },
+          "2h": {
+            "aviso_numero": "Corrida 13/12 · 15:10 h",
+            "corrida_peru": "13/12/2026 15:10",
+            "validez_peru": "17:10",
+            "vigencia_texto": "Vigente: 15:10 → 17:10 h",
+            "nivel_maximo": 0,
+            "categoria": "Sin lluvias intensas",
+            "badge": "blanco",
+            "porcentaje_territorio": 0.0,
+            "cobertura_territorio": [],
+            "texto_resumen": "Sin lluvias intensas previstas en el distrito"
+          }
+        },
+        "activacion_quebradas": {
+          "aviso_numero": "Aviso N° 347-2026",
+          "fecha": "2026-12-13",
+          "vigencia_inicio": "13 dic · 13:00 h",
+          "vigencia_fin": "14 dic · 13:00 h",
+          "vigencia_texto": "Vigente: 13 dic · 13:00 h → 14 dic · 13:00 h (24 h)",
+          "nivel_maximo": 0,
+          "categoria": "Sin aviso de activación",
+          "badge": "blanco",
+          "cobertura_territorio": [],
+          "texto_resumen": "Sin aviso de activación de quebradas"
+        }
+      },
+      "estacion_referencia": {
+        "stationId": "106148",
+        "distancia_km": 4.6,
+        "distancia_capital_km": 7.5,
+        "capital_distrital": "SAN JOSE",
+        "nombre": "LAMBAYEQUE",
+        "subTypeId": "A",
+        "tipo": "Automática",
+        "categoria": "EMA",
+        "departamento": "Lambayeque",
+        "altitud_m": 18,
+        "latitud": -6.73438,
+        "longitud": -79.90983,
+        "ultima_actualizacion": "13/12/2026 12:00",
+        "precipitacion_24h_mm": 0.0,
+        "detalle_24h": "Últimas 24 h (24/24 lecturas horarias · corte 13/12/2026 12:00)",
+        "mensual": {
+          "anio": 2026,
+          "meses": [
+            "Ene",
+            "Feb",
+            "Mar",
+            "Abr",
+            "May",
+            "Jun",
+            "Jul",
+            "Ago",
+            "Set",
+            "Oct",
+            "Nov",
+            "Dic"
+          ],
+          "precipitacion_2026_mm": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            0.4,
+            11.8,
+            17.4
+          ],
+          "tiene_normal": true,
+          "normal_mensual_mm": [
+            5.3,
+            8.9,
+            16.7,
+            6.8,
+            2.2,
+            0.7,
+            0.1,
+            0.2,
+            0.3,
+            0.9,
+            1.5,
+            1.8
+          ],
+          "tiene_nino_97_98": true,
+          "nino_97_98_mensual_mm": [
+            42.1,
+            110.0,
+            116.2,
+            7.2,
+            2.0,
+            0.0,
+            0.0,
+            0.0,
+            0.1,
+            0.8,
+            4.4,
+            28.0
+          ],
+          "referencia_historica": "LAMBAYEQUE (000301)"
+        }
+      }
+    },
+    {
+      "ubigeo": "140114",
+      "distrito": "SANTA ROSA",
+      "capital_distrital": "SANTA ROSA",
+      "provincia": "CHICLAYO",
+      "departamento": "LAMBAYEQUE",
+      "centroide": [
+        -6.88075,
+        -79.90426
+      ],
+      "avisos": {
+        "lluvias_24h": {
+          "aviso_numero": "Aviso N° 347-2026",
+          "fecha": "2026-12-13",
+          "fecha_emision": "13 dic · 12:01 h",
+          "vigencia_inicio": "13 dic · 12:01 h",
+          "vigencia_fin": "14 dic · 12:01 h",
+          "vigencia_texto": "Vigente: 13 dic · 12:01 h → 14 dic · 12:01 h (24 h)",
+          "nivel_maximo": 1,
+          "categoria_maxima": "Nivel 1 · Sin peligro",
+          "badge": "blanco",
+          "cobertura_territorio": [
+            {
+              "nivel": 1,
+              "categoria": "Nivel 1 · Sin peligro",
+              "categoria_corta": "Sin peligro",
+              "badge": "blanco",
+              "porcentaje": 100.0
+            }
+          ],
+          "texto_resumen": "Nivel 1 · Sin peligro (100% del territorio)"
+        },
+        "nowcasting_1h_2h": {
+          "1h": {
+            "aviso_numero": "Corrida 13/12 · 15:10 h",
+            "corrida_peru": "13/12/2026 15:10",
+            "validez_peru": "16:10",
+            "vigencia_texto": "Vigente: 15:10 → 16:10 h",
+            "nivel_maximo": 0,
+            "categoria": "Sin lluvias intensas",
+            "badge": "blanco",
+            "porcentaje_territorio": 0.0,
+            "cobertura_territorio": [],
+            "texto_resumen": "Sin lluvias intensas previstas en el distrito"
+          },
+          "2h": {
+            "aviso_numero": "Corrida 13/12 · 15:10 h",
+            "corrida_peru": "13/12/2026 15:10",
+            "validez_peru": "17:10",
+            "vigencia_texto": "Vigente: 15:10 → 17:10 h",
+            "nivel_maximo": 0,
+            "categoria": "Sin lluvias intensas",
+            "badge": "blanco",
+            "porcentaje_territorio": 0.0,
+            "cobertura_territorio": [],
+            "texto_resumen": "Sin lluvias intensas previstas en el distrito"
+          }
+        },
+        "activacion_quebradas": {
+          "aviso_numero": "Aviso N° 347-2026",
+          "fecha": "2026-12-13",
+          "vigencia_inicio": "13 dic · 13:00 h",
+          "vigencia_fin": "14 dic · 13:00 h",
+          "vigencia_texto": "Vigente: 13 dic · 13:00 h → 14 dic · 13:00 h (24 h)",
+          "nivel_maximo": 0,
+          "categoria": "Sin aviso de activación",
+          "badge": "blanco",
+          "cobertura_territorio": [],
+          "texto_resumen": "Sin aviso de activación de quebradas"
+        }
+      },
+      "estacion_referencia": {
+        "stationId": "106046",
+        "distancia_km": 7.6,
+        "distancia_capital_km": 9.1,
+        "capital_distrital": "SANTA ROSA",
+        "nombre": "REQUE",
+        "subTypeId": "C",
+        "tipo": "Convencional",
+        "categoria": "CO",
+        "departamento": "Lambayeque",
+        "altitud_m": 13,
+        "latitud": -6.88613,
+        "longitud": -79.8355,
+        "ultima_actualizacion": "2026-12-12",
+        "precipitacion_24h_mm": 0.4,
+        "detalle_24h": "Acumulado diario 24 h (último registro 2026-12-12)",
+        "mensual": {
+          "anio": 2026,
+          "meses": [
+            "Ene",
+            "Feb",
+            "Mar",
+            "Abr",
+            "May",
+            "Jun",
+            "Jul",
+            "Ago",
+            "Set",
+            "Oct",
+            "Nov",
+            "Dic"
+          ],
+          "precipitacion_2026_mm": [
+            6.3,
+            10.1,
+            0.3,
+            3.3,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.2,
+            4.4,
+            4.9,
+            12.9
+          ],
+          "tiene_normal": true,
+          "normal_mensual_mm": [
+            3.7,
+            6.6,
+            9.3,
+            3.2,
+            0.5,
+            0.4,
+            0.1,
+            0.0,
+            0.5,
+            1.0,
+            1.0,
+            1.9
+          ],
+          "tiene_nino_97_98": true,
+          "nino_97_98_mensual_mm": [
+            19.5,
+            111.7,
+            96.6,
+            5.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            9.3,
+            39.5
+          ],
+          "referencia_historica": "REQUE (000332)"
+        }
+      }
+    },
+    {
+      "ubigeo": "140115",
+      "distrito": "SAÑA",
+      "capital_distrital": "SAÑA",
+      "provincia": "CHICLAYO",
+      "departamento": "LAMBAYEQUE",
+      "centroide": [
+        -6.88714,
+        -79.638
+      ],
+      "avisos": {
+        "lluvias_24h": {
+          "aviso_numero": "Aviso N° 347-2026",
+          "fecha": "2026-12-13",
+          "fecha_emision": "13 dic · 12:01 h",
+          "vigencia_inicio": "13 dic · 12:01 h",
+          "vigencia_fin": "14 dic · 12:01 h",
+          "vigencia_texto": "Vigente: 13 dic · 12:01 h → 14 dic · 12:01 h (24 h)",
+          "nivel_maximo": 2,
+          "categoria_maxima": "Nivel 2 · Peligro moderado",
+          "badge": "amarillo",
+          "cobertura_territorio": [
+            {
+              "nivel": 2,
+              "categoria": "Nivel 2 · Peligro moderado",
+              "categoria_corta": "Peligro moderado",
+              "badge": "amarillo",
+              "porcentaje": 56.9
+            },
+            {
+              "nivel": 1,
+              "categoria": "Nivel 1 · Sin peligro",
+              "categoria_corta": "Sin peligro",
+              "badge": "blanco",
+              "porcentaje": 43.1
+            }
+          ],
+          "texto_resumen": "Nivel 2 · Peligro moderado (57% del territorio) · Nivel 1 · Sin peligro (43% del territorio)"
+        },
+        "nowcasting_1h_2h": {
+          "1h": {
+            "aviso_numero": "Corrida 13/12 · 15:10 h",
+            "corrida_peru": "13/12/2026 15:10",
+            "validez_peru": "16:10",
+            "vigencia_texto": "Vigente: 15:10 → 16:10 h",
+            "nivel_maximo": 0,
+            "categoria": "Sin lluvias intensas",
+            "badge": "blanco",
+            "porcentaje_territorio": 0.0,
+            "cobertura_territorio": [],
+            "texto_resumen": "Sin lluvias intensas previstas en el distrito"
+          },
+          "2h": {
+            "aviso_numero": "Corrida 13/12 · 15:10 h",
+            "corrida_peru": "13/12/2026 15:10",
+            "validez_peru": "17:10",
+            "vigencia_texto": "Vigente: 15:10 → 17:10 h",
+            "nivel_maximo": 0,
+            "categoria": "Sin lluvias intensas",
+            "badge": "blanco",
+            "porcentaje_territorio": 0.0,
+            "cobertura_territorio": [],
+            "texto_resumen": "Sin lluvias intensas previstas en el distrito"
+          }
+        },
+        "activacion_quebradas": {
+          "aviso_numero": "Aviso N° 347-2026",
+          "fecha": "2026-12-13",
+          "vigencia_inicio": "13 dic · 13:00 h",
+          "vigencia_fin": "14 dic · 13:00 h",
+          "vigencia_texto": "Vigente: 13 dic · 13:00 h → 14 dic · 13:00 h (24 h)",
+          "nivel_maximo": 0,
+          "categoria": "Sin aviso de activación",
+          "badge": "blanco",
+          "cobertura_territorio": [],
+          "texto_resumen": "Sin aviso de activación de quebradas"
+        }
+      },
+      "estacion_referencia": {
+        "stationId": "106042",
+        "distancia_km": 10.1,
+        "distancia_capital_km": 6.3,
+        "capital_distrital": "SAÑA",
+        "nombre": "CAYALTI",
+        "subTypeId": "C",
+        "tipo": "Convencional",
+        "categoria": "CP",
+        "departamento": "Lambayeque",
+        "altitud_m": 90,
+        "latitud": -6.8808,
+        "longitud": -79.547,
+        "ultima_actualizacion": "2026-12-12",
+        "precipitacion_24h_mm": 0.0,
+        "detalle_24h": "Acumulado diario 24 h (último registro 2026-12-12)",
+        "mensual": {
+          "anio": 2026,
+          "meses": [
+            "Ene",
+            "Feb",
+            "Mar",
+            "Abr",
+            "May",
+            "Jun",
+            "Jul",
+            "Ago",
+            "Set",
+            "Oct",
+            "Nov",
+            "Dic"
+          ],
+          "precipitacion_2026_mm": [
+            17.7,
+            25.9,
+            0.0,
+            6.1,
+            2.2,
+            0.0,
+            0.0,
+            0.0,
+            0.3,
+            5.2,
+            29.8,
+            25.4
+          ],
+          "tiene_normal": true,
+          "normal_mensual_mm": [
+            7.3,
+            22.1,
+            24.4,
+            13.0,
+            4.0,
+            1.0,
+            1.6,
+            0.3,
+            1.2,
+            2.3,
+            3.3,
+            4.2
+          ],
+          "tiene_nino_97_98": true,
+          "nino_97_98_mensual_mm": [
+            58.3,
+            292.3,
+            174.9,
+            26.3,
+            0.0,
+            2.1,
+            0.0,
+            0.0,
+            2.1,
+            0.0,
+            7.0,
+            40.6
+          ],
+          "referencia_historica": "CAYALTI (000320)"
+        }
+      }
+    },
+    {
+      "ubigeo": "140120",
+      "distrito": "TUMÁN",
+      "capital_distrital": "TUMAN",
+      "provincia": "CHICLAYO",
+      "departamento": "LAMBAYEQUE",
+      "centroide": [
+        -6.77373,
+        -79.69445
+      ],
+      "avisos": {
+        "lluvias_24h": {
+          "aviso_numero": "Aviso N° 347-2026",
+          "fecha": "2026-12-13",
+          "fecha_emision": "13 dic · 12:01 h",
+          "vigencia_inicio": "13 dic · 12:01 h",
+          "vigencia_fin": "14 dic · 12:01 h",
+          "vigencia_texto": "Vigente: 13 dic · 12:01 h → 14 dic · 12:01 h (24 h)",
+          "nivel_maximo": 2,
+          "categoria_maxima": "Nivel 2 · Peligro moderado",
+          "badge": "amarillo",
+          "cobertura_territorio": [
+            {
+              "nivel": 2,
+              "categoria": "Nivel 2 · Peligro moderado",
+              "categoria_corta": "Peligro moderado",
+              "badge": "amarillo",
+              "porcentaje": 35.6
+            },
+            {
+              "nivel": 1,
+              "categoria": "Nivel 1 · Sin peligro",
+              "categoria_corta": "Sin peligro",
+              "badge": "blanco",
+              "porcentaje": 64.4
+            }
+          ],
+          "texto_resumen": "Nivel 2 · Peligro moderado (36% del territorio) · Nivel 1 · Sin peligro (64% del territorio)"
+        },
+        "nowcasting_1h_2h": {
+          "1h": {
+            "aviso_numero": "Corrida 13/12 · 15:10 h",
+            "corrida_peru": "13/12/2026 15:10",
+            "validez_peru": "16:10",
+            "vigencia_texto": "Vigente: 15:10 → 16:10 h",
+            "nivel_maximo": 0,
+            "categoria": "Sin lluvias intensas",
+            "badge": "blanco",
+            "porcentaje_territorio": 0.0,
+            "cobertura_territorio": [],
+            "texto_resumen": "Sin lluvias intensas previstas en el distrito"
+          },
+          "2h": {
+            "aviso_numero": "Corrida 13/12 · 15:10 h",
+            "corrida_peru": "13/12/2026 15:10",
+            "validez_peru": "17:10",
+            "vigencia_texto": "Vigente: 15:10 → 17:10 h",
+            "nivel_maximo": 0,
+            "categoria": "Sin lluvias intensas",
+            "badge": "blanco",
+            "porcentaje_territorio": 0.0,
+            "cobertura_territorio": [],
+            "texto_resumen": "Sin lluvias intensas previstas en el distrito"
+          }
+        },
+        "activacion_quebradas": {
+          "aviso_numero": "Aviso N° 347-2026",
+          "fecha": "2026-12-13",
+          "vigencia_inicio": "13 dic · 13:00 h",
+          "vigencia_fin": "14 dic · 13:00 h",
+          "vigencia_texto": "Vigente: 13 dic · 13:00 h → 14 dic · 13:00 h (24 h)",
+          "nivel_maximo": 0,
+          "categoria": "Sin aviso de activación",
+          "badge": "blanco",
+          "cobertura_territorio": [],
+          "texto_resumen": "Sin aviso de activación de quebradas"
+        }
+      },
+      "estacion_referencia": {
+        "stationId": "106140",
+        "distancia_km": 10.8,
+        "distancia_capital_km": 9.2,
+        "capital_distrital": "TUMAN",
+        "nombre": "VISTA FLORIDA",
+        "subTypeId": "A",
+        "tipo": "Automática",
+        "categoria": "EMA",
+        "departamento": "Lambayeque",
+        "altitud_m": 42,
+        "latitud": -6.72775,
+        "longitud": -79.78088,
+        "ultima_actualizacion": "13/12/2026 11:00",
+        "precipitacion_24h_mm": 0.0,
+        "detalle_24h": "Últimas 24 h (24/24 lecturas horarias · corte 13/12/2026 11:00)",
+        "mensual": {
+          "anio": 2026,
+          "meses": [
+            "Ene",
+            "Feb",
+            "Mar",
+            "Abr",
+            "May",
+            "Jun",
+            "Jul",
+            "Ago",
+            "Set",
+            "Oct",
+            "Nov",
+            "Dic"
+          ],
+          "precipitacion_2026_mm": [
+            6.7,
+            19.3,
+            1.9,
+            3.7,
+            0.9,
+            0.0,
+            null,
+            0.0,
+            0.1,
+            2.4,
+            16.5,
+            18.0
+          ],
+          "tiene_normal": false,
+          "normal_mensual_mm": null,
+          "tiene_nino_97_98": false,
+          "nino_97_98_mensual_mm": null,
+          "referencia_historica": null
+        }
+      }
+    },
+    {
+      "ubigeo": "140312",
+      "distrito": "TÚCUME",
+      "capital_distrital": "TUCUME",
+      "provincia": "LAMBAYEQUE",
+      "departamento": "LAMBAYEQUE",
+      "centroide": [
+        -6.50331,
+        -79.87627
+      ],
+      "avisos": {
+        "lluvias_24h": {
+          "aviso_numero": "Aviso N° 347-2026",
+          "fecha": "2026-12-13",
+          "fecha_emision": "13 dic · 12:01 h",
+          "vigencia_inicio": "13 dic · 12:01 h",
+          "vigencia_fin": "14 dic · 12:01 h",
+          "vigencia_texto": "Vigente: 13 dic · 12:01 h → 14 dic · 12:01 h (24 h)",
+          "nivel_maximo": 2,
+          "categoria_maxima": "Nivel 2 · Peligro moderado",
+          "badge": "amarillo",
+          "cobertura_territorio": [
+            {
+              "nivel": 2,
+              "categoria": "Nivel 2 · Peligro moderado",
+              "categoria_corta": "Peligro moderado",
+              "badge": "amarillo",
+              "porcentaje": 85.2
+            },
+            {
+              "nivel": 1,
+              "categoria": "Nivel 1 · Sin peligro",
+              "categoria_corta": "Sin peligro",
+              "badge": "blanco",
+              "porcentaje": 14.8
+            }
+          ],
+          "texto_resumen": "Nivel 2 · Peligro moderado (85% del territorio) · Nivel 1 · Sin peligro (15% del territorio)"
+        },
+        "nowcasting_1h_2h": {
+          "1h": {
+            "aviso_numero": "Corrida 13/12 · 15:10 h",
+            "corrida_peru": "13/12/2026 15:10",
+            "validez_peru": "16:10",
+            "vigencia_texto": "Vigente: 15:10 → 16:10 h",
+            "nivel_maximo": 0,
+            "categoria": "Sin lluvias intensas",
+            "badge": "blanco",
+            "porcentaje_territorio": 0.0,
+            "cobertura_territorio": [],
+            "texto_resumen": "Sin lluvias intensas previstas en el distrito"
+          },
+          "2h": {
+            "aviso_numero": "Corrida 13/12 · 15:10 h",
+            "corrida_peru": "13/12/2026 15:10",
+            "validez_peru": "17:10",
+            "vigencia_texto": "Vigente: 15:10 → 17:10 h",
+            "nivel_maximo": 0,
+            "categoria": "Sin lluvias intensas",
+            "badge": "blanco",
+            "porcentaje_territorio": 0.0,
+            "cobertura_territorio": [],
+            "texto_resumen": "Sin lluvias intensas previstas en el distrito"
+          }
+        },
+        "activacion_quebradas": {
+          "aviso_numero": "Aviso N° 347-2026",
+          "fecha": "2026-12-13",
+          "vigencia_inicio": "13 dic · 13:00 h",
+          "vigencia_fin": "14 dic · 13:00 h",
+          "vigencia_texto": "Vigente: 13 dic · 13:00 h → 14 dic · 13:00 h (24 h)",
+          "nivel_maximo": 0,
+          "categoria": "Sin aviso de activación",
+          "badge": "blanco",
+          "cobertura_territorio": [],
+          "texto_resumen": "Sin aviso de activación de quebradas"
+        }
+      },
+      "estacion_referencia": {
+        "stationId": "106047",
+        "distancia_km": 22.5,
+        "distancia_capital_km": 22.2,
+        "capital_distrital": "TUCUME",
+        "nombre": "JAYANCA",
+        "subTypeId": "C",
+        "tipo": "Convencional",
+        "categoria": "CO",
+        "departamento": "Lambayeque",
+        "altitud_m": 78,
+        "latitud": -6.33159,
+        "longitud": -79.76869,
+        "ultima_actualizacion": "2026-12-12",
+        "precipitacion_24h_mm": 0.0,
+        "detalle_24h": "Acumulado diario 24 h (último registro 2026-12-12)",
+        "mensual": {
+          "anio": 2026,
+          "meses": [
+            "Ene",
+            "Feb",
+            "Mar",
+            "Abr",
+            "May",
+            "Jun",
+            "Jul",
+            "Ago",
+            "Set",
+            "Oct",
+            "Nov",
+            "Dic"
+          ],
+          "precipitacion_2026_mm": [
+            14.6,
+            133.2,
+            23.2,
+            4.7,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            74.3,
+            307.3
+          ],
+          "tiene_normal": true,
+          "normal_mensual_mm": [
+            18.5,
+            37.6,
+            63.0,
+            28.0,
+            10.7,
+            1.6,
+            0.2,
+            0.1,
+            0.5,
+            1.2,
+            5.9,
+            3.4
+          ],
+          "tiene_nino_97_98": true,
+          "nino_97_98_mensual_mm": [
+            348.3,
+            466.3,
+            539.1,
+            61.5,
+            10.0,
+            0.4,
+            0.0,
+            0.0,
+            0.7,
+            0.0,
+            7.4,
+            55.0
+          ],
+          "referencia_historica": "JAYANCA (000333)"
+        }
+      }
+    }
+  ]
+}

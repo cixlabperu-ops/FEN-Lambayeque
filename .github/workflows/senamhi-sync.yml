@@ -1,0 +1,34 @@
+name: Sync SENAMHI to Supabase (30 min)
+
+on:
+  schedule:
+    # Cada 30 minutos = 48 corridas/día × 5-8 llamadas agrupadas (~240-384 / 1,000 cuota diaria)
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: senamhi-supabase-sync
+  cancel-in-progress: true
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run SENAMHI grouped sync & rate-limit cleanup
+        env:
+          SENAMHI_API_KEY: ${{ secrets.SENAMHI_API_KEY }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: python scripts/actualizar_datos_senamhi.py
