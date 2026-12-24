@@ -28,3 +28,7 @@ yarn-error.log*
 pnpm-debug.log*
 .DS_Store
 Thumbs.db
+
+# Internal handoff / architecture docs (keep local only)
+ARQUITECTURA_FRONTEND_Y_HANDOFF_BACKEND.md
+HANDOFF_FRONTEND_DATOS_REALES.md
