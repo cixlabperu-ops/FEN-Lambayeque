@@ -132,7 +132,13 @@ export default function SenamhiMonitor({
     );
 
     if (match) {
-      renderSenamhiClima(slotEl, match, payload.actualizado_en);
+      renderSenamhiClima(
+        slotEl,
+        match,
+        payload.actualizado_en,
+        payload.mapa_aviso_24h,
+        payload.distritos
+      );
     } else {
       slotEl.innerHTML = "";
     }

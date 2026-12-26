@@ -1,3 +1,10 @@
+export interface SenamhiMapaAviso24h {
+  viewBox?: string;
+  aviso_numero?: string;
+  fecha?: string;
+  zonas?: Record<string, string>;
+}
+
 export interface SenamhiDistritoData {
   ubigeo: string;
   distrito: string;
@@ -11,15 +18,19 @@ export interface SenamhiDistritoData {
 
 export interface SenamhiPayload {
   actualizado_en: string;
+  ultimo_refresco_completo_utc?: string;
   zona_horaria?: string;
   fuentes?: string[];
   total_distritos?: number;
   total_estaciones_referencia?: number;
+  mapa_aviso_24h?: SenamhiMapaAviso24h;
   distritos: SenamhiDistritoData[];
 }
 
 export function renderSenamhiClima(
   container: HTMLElement,
   distritoData: SenamhiDistritoData,
-  actualizadoEn?: string
+  actualizadoEn?: string,
+  mapaAviso24h?: SenamhiMapaAviso24h,
+  allDistritos?: SenamhiDistritoData[]
 ): void;

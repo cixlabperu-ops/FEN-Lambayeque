@@ -1,5 +1,13 @@
+import {
+  LAMBAYEQUE_DEPT_PATH,
+  LAMBAYEQUE_DISTRICT_PATHS,
+  LAMBAYEQUE_LAND_PATH,
+  LAMBAYEQUE_MAP_VIEWBOX,
+  LAMBAYEQUE_REF_CITIES,
+} from "./lambayeque-map-paths";
+
 /**
- * Módulo Clima SENAMHI v2 — 3 pestañas (Resumen · Avisos · Estación)
+ * Módulo Clima SENAMHI v2 — 3 pestañas (Resumen · Pronóstico · Estación)
  *
  * - Resumen: muestra el banner de alerta SOLO si hay algún aviso activo en el distrito,
  *   la estación más cercana con su acumulado 24h y la lluvia acumulada mensual desde
@@ -40,31 +48,190 @@ function formatActShort(actualizadoEn) {
 }
 
 /**
- * Extrae los meses a partir de Noviembre 2026 (índice 10 en adelante) que tengan data
- * (o al menos Nov y Dic cuando se inicia temporada), de modo que al agregarse Ene, Feb...
- * en futuras actualizaciones aparezcan automáticamente como nuevas barras.
+ * Extrae los meses de la temporada continua de lluvias a partir de Noviembre 2026
+ * (Nov 2026, Dic 2026, Ene 2027, Feb 2027, Mar 2027, Abr 2027, ...),
+ * preservando 2026 sin sobrescribirlo al cambiar de año y emparejando cada mes
+ * con su valor histórico Normal y El Niño 1997-1998.
  */
 function getSeasonMonthsFromNov(mensual) {
-  const meses = mensual.meses || [];
+  const defaultMeses = [
+    "Ene", "Feb", "Mar", "Abr", "May", "Jun",
+    "Jul", "Ago", "Set", "Oct", "Nov", "Dic",
+  ];
+  const meses = (Array.isArray(mensual.meses) && mensual.meses.length >= 12)
+    ? mensual.meses
+    : defaultMeses;
   const p26 = mensual.precipitacion_2026_mm || [];
+  const p27 = mensual.precipitacion_2027_mm || [];
   const norm = mensual.normal_mensual_mm || [];
   const nino = mensual.nino_97_98_mensual_mm || [];
 
-  // Inicia en Noviembre (índice 10) hasta el último índice disponible en el arreglo
   const items = [];
-  for (let i = 10; i < meses.length; i++) {
+  // 1) Noviembre y Diciembre 2026 (índices 10 y 11)
+  for (let i = 10; i <= 11; i++) {
     const val = p26[i];
-    if (typeof val === "number" || i <= 11) {
-      items.push({
-        label: meses[i],
-        val: typeof val === "number" ? val : 0,
-        hasVal: typeof val === "number",
-        normal: typeof norm[i] === "number" ? norm[i] : null,
-        nino: typeof nino[i] === "number" ? nino[i] : null,
-      });
+    items.push({
+      label: meses[i] || defaultMeses[i],
+      anio: 2026,
+      val: typeof val === "number" ? val : 0,
+      hasVal: typeof val === "number",
+      normal: typeof norm[i] === "number" ? norm[i] : null,
+      nino: typeof nino[i] === "number" ? nino[i] : null,
+    });
+  }
+
+  // 2) Meses de 2027 conforme existan datos (o hasta el mes actual si ya estamos en 2027)
+  const now = new Date();
+  let last2027Idx = -1;
+  if (Array.isArray(p27)) {
+    for (let i = 0; i < Math.min(12, p27.length); i++) {
+      if (typeof p27[i] === "number" && !Number.isNaN(p27[i])) {
+        last2027Idx = i;
+      }
     }
   }
+  if (now.getFullYear() === 2027) {
+    last2027Idx = Math.max(last2027Idx, now.getMonth());
+  } else if (now.getFullYear() > 2027 && last2027Idx >= 0) {
+    last2027Idx = Math.max(last2027Idx, 3); // Al menos hasta Abr 2027 si hubo temporada
+  }
+
+  for (let i = 0; i <= last2027Idx; i++) {
+    const val = Array.isArray(p27) ? p27[i] : undefined;
+    items.push({
+      label: meses[i] || defaultMeses[i],
+      anio: 2027,
+      val: typeof val === "number" && !Number.isNaN(val) ? val : 0,
+      hasVal: typeof val === "number" && !Number.isNaN(val),
+      normal: typeof norm[i] === "number" ? norm[i] : null,
+      nino: typeof nino[i] === "number" ? nino[i] : null,
+    });
+  }
+
   return items;
+}
+
+/**
+ * Construye el Mapa estático SVG de Intensidad (Aviso 24h SENAMHI) para Lambayeque.
+ * - Usa los polígonos WFS reales recortados al departamento (`mapaAviso24h.zonas`).
+ * - Si un snapshot antiguo aún no trae `mapaAviso24h`, colorea los 38 distritos como respaldo.
+ * - Coloca los 3 puntos de referencia pedidos (Olmos, Ferreñafe, Chiclayo) con su nombre encima.
+ */
+function buildAviso24hIntensityMapSVG(mapaAviso24h, allDistritos) {
+  const { width, height } = LAMBAYEQUE_MAP_VIEWBOX;
+  const zonas = (mapaAviso24h && typeof mapaAviso24h === "object" && mapaAviso24h.zonas) || null;
+  const hasWfsZones = Boolean(
+    zonas && (zonas["2"] || zonas["3"] || zonas["4"])
+  );
+
+  const COLOR_BY_LVL = {
+    2: "#fceb1e", // Moderada (amarillo)
+    3: "#f59e0b", // Fuerte (naranja)
+    4: "#ef4444", // Extrema (rojo)
+  };
+
+  let outsideZonesSvg = "";
+  let insideZonesSvg = "";
+
+  if (hasWfsZones) {
+    // Contexto suave de la tormenta fuera del límite departamental (sobre tierra, sin invadir mar)
+    const outPaths = ["2", "3", "4"]
+      .filter((k) => typeof zonas[k] === "string" && zonas[k].trim())
+      .map(
+        (k) =>
+          `<path d="${escapeHtml(zonas[k])}" fill="${COLOR_BY_LVL[Number(k)]}" />`
+      )
+      .join("");
+    if (outPaths) {
+      outsideZonesSvg = `<g clip-path="url(#senamhi-land-clip)" opacity="0.22">${outPaths}</g>`;
+    }
+
+    // Zonas de intensidad vivas recortadas estrictamente al Departamento de Lambayeque
+    const inPaths = ["2", "3", "4"]
+      .filter((k) => typeof zonas[k] === "string" && zonas[k].trim())
+      .map(
+        (k) =>
+          `<path d="${escapeHtml(zonas[k])}" fill="${COLOR_BY_LVL[Number(k)]}" />`
+      )
+      .join("");
+    insideZonesSvg = inPaths;
+  } else if (Array.isArray(allDistritos) && allDistritos.length > 0) {
+    // Respaldo automático por distrito si el snapshot previo aún no contiene `mapa_aviso_24h`
+    const distFills = [];
+    for (const d of allDistritos) {
+      const ub = String(d?.ubigeo || "").trim();
+      const dPath = LAMBAYEQUE_DISTRICT_PATHS[ub];
+      const lvl = Number(d?.avisos?.lluvias_24h?.nivel_maximo || 1);
+      if (dPath && COLOR_BY_LVL[lvl]) {
+        distFills.push(
+          `<path d="${dPath}" fill="${COLOR_BY_LVL[lvl]}" />`
+        );
+      }
+    }
+    insideZonesSvg = distFills.join("");
+  }
+
+  // Malla sutil de límites distritales dentro de Lambayeque
+  const districtMeshSvg = Object.values(LAMBAYEQUE_DISTRICT_PATHS)
+    .map((p) => `<path d="${p}" />`)
+    .join("");
+
+  // Puntos de referencia (Olmos, Ferreñafe, Chiclayo) con su nombre centrado encima del punto
+  const citiesSvg = LAMBAYEQUE_REF_CITIES.map(
+    (c) => `
+      <g class="senamhi-map-city">
+        <text x="${c.x.toFixed(1)}" y="${(c.y - 6.2).toFixed(1)}"
+              text-anchor="middle"
+              font-size="11"
+              font-weight="700"
+              fill="#0f172a"
+              stroke="#ffffff"
+              stroke-width="3.2"
+              stroke-linejoin="round"
+              paint-order="stroke">${escapeHtml(c.name)}</text>
+        <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="3.1"
+                fill="#0f172a" stroke="#ffffff" stroke-width="1.4" />
+      </g>
+    `
+  ).join("");
+
+  return `
+    <svg class="senamhi-intensity-svg" viewBox="0 0 ${width} ${height}" role="img"
+         aria-label="Mapa estático de intensidad de lluvias 24 horas en el departamento de Lambayeque">
+      <defs>
+        <clipPath id="senamhi-land-clip">
+          <path d="${LAMBAYEQUE_LAND_PATH}" />
+        </clipPath>
+        <clipPath id="senamhi-dept-clip">
+          <path d="${LAMBAYEQUE_DEPT_PATH}" />
+        </clipPath>
+      </defs>
+
+      <!-- Océano Pacífico -->
+      <rect x="0" y="0" width="${width}" height="${height}" fill="#e6f1f7" />
+
+      <!-- Masa continental vecina (Piura, Cajamarca, La Libertad) -->
+      <path d="${LAMBAYEQUE_LAND_PATH}" fill="#f4f1ea" stroke="#cbd5e1" stroke-width="0.9" />
+
+      <!-- Continuidad tenue del aviso fuera del límite departamental -->
+      ${outsideZonesSvg}
+
+      <!-- Interior del Departamento de Lambayeque (base blanca = Nivel 1 Sin peligro + niveles 2/3/4) -->
+      <g clip-path="url(#senamhi-dept-clip)">
+        <path d="${LAMBAYEQUE_DEPT_PATH}" fill="#f8fafc" />
+        ${insideZonesSvg}
+        <g fill="none" stroke="rgba(15, 23, 42, 0.13)" stroke-width="0.65">
+          ${districtMeshSvg}
+        </g>
+      </g>
+
+      <!-- Contorno oficial del Departamento de Lambayeque -->
+      <path d="${LAMBAYEQUE_DEPT_PATH}" fill="none" stroke="#0f172a" stroke-width="1.7" stroke-linejoin="round" />
+
+      <!-- Puntos de referencia: Olmos, Ferreñafe y Chiclayo -->
+      ${citiesSvg}
+    </svg>
+  `;
 }
 
 /**
@@ -284,7 +451,13 @@ function buildSeasonBarsSVG(items, opts = {}) {
 /**
  * Renderiza el bloque Monitoreo SENAMHI v2 (3 pestañas) dentro de `container`.
  */
-export function renderSenamhiClima(container, distritoData, actualizadoEn = "") {
+export function renderSenamhiClima(
+  container,
+  distritoData,
+  actualizadoEn = "",
+  mapaAviso24h = null,
+  allDistritos = null
+) {
   if (!container || !distritoData) return;
 
   const avisos = distritoData.avisos;
@@ -305,7 +478,7 @@ export function renderSenamhiClima(container, distritoData, actualizadoEn = "") 
     if (!it) return "";
     const valStr = it.hasVal ? `${it.val.toFixed(1)} mm` : "Sin dato";
     let rows = `
-      <div class="senamhi-tip-title">${escapeHtml(it.label)} 2026</div>
+      <div class="senamhi-tip-title">${escapeHtml(it.label)} ${escapeHtml(String(it.anio || 2026))}</div>
       <div class="senamhi-tip-row">
         <span class="senamhi-tip-label"><span class="senamhi-tip-dot" style="background:#2563eb"></span>Lluvia mes</span>
         <span class="senamhi-tip-val senamhi-tip-val--bar">${escapeHtml(valStr)}</span>
@@ -349,10 +522,13 @@ const FULL_MONTH_NAMES_ES = [
 
 function getCurrentMonthRainfall(mensual) {
   const now = new Date();
+  const year = now.getFullYear();
   const monthIdx = now.getMonth();
   const monthName = FULL_MONTH_NAMES_ES[monthIdx] || "Mes actual";
-  const p26 = mensual.precipitacion_2026_mm || [];
-  const rawVal = p26[monthIdx];
+  const yearArr = mensual[`precipitacion_${year}_mm`];
+  const fallbackArr = year === 2026 ? mensual.precipitacion_2026_mm : null;
+  const arr = Array.isArray(yearArr) ? yearArr : (Array.isArray(fallbackArr) ? fallbackArr : []);
+  const rawVal = arr[monthIdx];
   const hasVal = typeof rawVal === "number" && !Number.isNaN(rawVal);
   return {
     monthName,
@@ -488,13 +664,36 @@ function getCurrentMonthRainfall(mensual) {
     const vig24 = formatVigenciaHasta(a24.vigencia_fin, a24.aviso_numero);
     const vigNow = String(nowc.vigencia_texto || `Válido hasta ${nowc.validez_peru} h`).replace(/^Vigente:\s*/i, "Vigencia ");
     const vigQbr = formatVigenciaHasta(qbr.vigencia_fin, qbr.aviso_numero);
+    const intensityMapSvg = buildAviso24hIntensityMapSVG(mapaAviso24h, allDistritos);
 
     return `
       <div class="senamhi-avisos-stack">
-        <!-- 1. Lluvias 24 horas -->
+        <!-- 1. Lluvias 24 horas + Mapa estático de intensidad departamental -->
         <div class="senamhi-aviso-card senamhi-aviso-card--${escapeHtml(color24)}">
           <h4 class="senamhi-aviso-heading">Lluvias 24 horas</h4>
           <div class="senamhi-aviso-center-cat">${escapeHtml(cat24)}</div>
+
+          <div class="senamhi-map-block">
+            <p class="senamhi-map-subtitle">Mapa de Intensidad</p>
+            <div class="senamhi-map-frame">
+              ${intensityMapSvg}
+            </div>
+            <div class="senamhi-map-legend" aria-label="Leyenda de niveles de intensidad">
+              <span class="senamhi-map-legend-item">
+                <span class="senamhi-map-swatch senamhi-map-swatch--mod" aria-hidden="true"></span>
+                Moderada
+              </span>
+              <span class="senamhi-map-legend-item">
+                <span class="senamhi-map-swatch senamhi-map-swatch--fue" aria-hidden="true"></span>
+                Fuerte
+              </span>
+              <span class="senamhi-map-legend-item">
+                <span class="senamhi-map-swatch senamhi-map-swatch--ext" aria-hidden="true"></span>
+                Extrema
+              </span>
+            </div>
+          </div>
+
           <p class="senamhi-aviso-vigencia">${clockSvg}<span>${escapeHtml(vig24)}</span></p>
         </div>
 

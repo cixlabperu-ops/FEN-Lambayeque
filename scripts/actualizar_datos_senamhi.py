@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
 """
 Actualizador oficial de datos SENAMHI -> Supabase (`public.senamhi_snapshots`)
-Ejecutado cada 30 min en GitHub Actions (48 corridas/día).
+Ejecutado cada 30 min en GitHub Actions (cron 7,37 * * * *).
 
 Fuentes reales combinadas:
 1. Aviso 24h (WFS `g_prono_pp_24h:view_aviso24h` + `servicios.senamhi.gob.pe`)  -> 0 llamadas de cuota API
-2. Nowcasting 1h y 2h (WFS `g_nowcasting:view_nowcasting` + `nowcasting/report`) -> 0 llamadas de cuota API
+   + Generación de polígonos SVG del Mapa de Intensidad de Lambayeque (`mapa_aviso_24h`)
+2. Nowcasting 1h y 2h (WFS `g_nowcasting:view_nowcasting` + respaldo `nowcasting/report`) -> 0 llamadas de cuota API
 3. Activación de Quebradas (WFS `g_acti_quebrada:view_av_activ_qdra` + `ravines/current`) -> 0 llamadas de cuota API
+   + Parser resiliente de severidad (columna `nivel` o respaldo textual desde `descripcion`)
 4. Estaciones en tiempo real (`interoperabilidad.senamhi.gob.pe/api` con apikey):
-   - 1 llamada a `/stations/reporting` para detectar estaciones activas de Lambayeque
-   - 4-6 llamadas a `/stations/{sid}/time-series` solo para estaciones de referencia activas
-   - Cada 6 horas (o con REFRESH_MONTHLY=1) actualiza también el acumulado mensual del mes actual
-   -> Consumo típico: ~5-8 llamadas/corrida (~250-380 req/día << límite 1,000/día).
+   - En corridas normales: consulta directamente las 6 estaciones automáticas de Lambayeque (6 req/corrida)
+   - Cada >= 6 horas (basado en timestamp persistido, o con REFRESH_MONTHLY=1):
+     refresca todas las 14 estaciones (incluyendo convencionales) + acumulado mensual del mes/año actual (28 req)
+   -> Consumo típico: ~288-376 req/día << límite 1,000/día.
 
 Variables de entorno requeridas (GitHub Secrets):
   - SENAMHI_API_KEY
@@ -20,7 +22,7 @@ Variables de entorno requeridas (GitHub Secrets):
 
 Opcional:
   - DRY_RUN=1 (no escribe en Supabase)
-  - REFRESH_MONTHLY=1 (fuerza actualización del acumulado mensual del mes en curso)
+  - REFRESH_MONTHLY=1 (fuerza actualización completa de 14 estaciones + acumulado mensual)
 """
 
 from __future__ import annotations
@@ -38,7 +40,7 @@ from pathlib import Path
 from typing import Any
 
 from pyproj import Transformer
-from shapely.geometry import shape
+from shapely.geometry import MultiPolygon, Polygon, box, shape
 from shapely.ops import transform as shapely_transform
 from shapely.ops import unary_union
 
@@ -46,9 +48,19 @@ INTEROP_BASE = "https://interoperabilidad.senamhi.gob.pe/api"
 SERVICIOS_BASE = "https://servicios.senamhi.gob.pe/api"
 IDESEP_BASE = "https://idesep.senamhi.gob.pe/geoserver"
 
-MAX_API_CALLS_PER_RUN = 12  # Corrida normal cada 30 min (~5 req); sube a 32 cada 6 h para refresco completo de 14 estaciones + mensual
-REQUEST_TIMEOUT_SEC = 22
+MAX_API_CALLS_PER_RUN = 12  # Corrida normal: 6 automáticas; sube a 32 en refresco completo (>= 6 h)
+FULL_REFRESH_INTERVAL_HOURS = 6.0
+REQUEST_TIMEOUT_SEC = 24
 PERU_TZ = dt.timezone(dt.timedelta(hours=-5))
+
+# Proyección fija compartida con src/components/senamhi/lambayeque-map-paths.js (viewBox 0 0 320 320)
+MAP_VIEW_W = 320.0
+MAP_VIEW_H = 320.0
+MAP_LON_MIN = -80.82
+MAP_LON_MAX = -78.93
+MAP_LAT_MIN = -7.27
+MAP_LAT_MAX = -5.39
+MAP_VIEWPORT_BOX = box(MAP_LON_MIN, MAP_LAT_MIN, MAP_LON_MAX, MAP_LAT_MAX)
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 BASE_JSON_PATH = REPO_ROOT / "public" / "data" / "senamhi_lambayeque_distritos.json"
@@ -86,16 +98,39 @@ api_calls_count = 0
 last_rate_limit_remaining: str | None = None
 
 
-def http_get_json(url: str, headers: dict[str, str] | None = None, timeout: int = REQUEST_TIMEOUT_SEC) -> Any:
+def http_get_json(
+    url: str,
+    headers: dict[str, str] | None = None,
+    timeout: int = REQUEST_TIMEOUT_SEC,
+    retries: int = 3,
+) -> Any:
+    """GET JSON con reintentos y backoff exponencial ante micro-cortes de SENAMHI/IDESEP."""
     hdrs = {
         "Accept": "application/json",
-        "User-Agent": "FEN-Lambayeque-Sync/2.0",
+        "User-Agent": "FEN-Lambayeque-Sync/2.1",
     }
     if headers:
         hdrs.update(headers)
-    req = urllib.request.Request(url, headers=hdrs, method="GET")
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return json.loads(resp.read().decode("utf-8", errors="replace"))
+
+    last_exc: Exception | None = None
+    for attempt in range(1, max(1, retries) + 1):
+        req = urllib.request.Request(url, headers=hdrs, method="GET")
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                return json.loads(resp.read().decode("utf-8", errors="replace"))
+        except urllib.error.HTTPError as exc:
+            last_exc = exc
+            # No reintentar errores de cliente (400/401/403/404)
+            if exc.code in (400, 401, 403, 404):
+                raise
+            if attempt < retries:
+                time.sleep(1.5 * attempt)
+        except Exception as exc:
+            last_exc = exc
+            if attempt < retries:
+                time.sleep(1.5 * attempt)
+    assert last_exc is not None
+    raise last_exc
 
 
 def interop_get_json(path: str, api_key: str) -> Any | None:
@@ -110,35 +145,42 @@ def interop_get_json(path: str, api_key: str) -> Any | None:
         return None
 
     url = f"{INTEROP_BASE}{path}"
-    req = urllib.request.Request(
-        url,
-        headers={
-            "Accept": "application/json",
-            "apikey": api_key,
-            "User-Agent": "FEN-Lambayeque-Sync/2.0",
-        },
-        method="GET",
-    )
-    api_calls_count += 1
-
-    try:
-        with urllib.request.urlopen(req, timeout=REQUEST_TIMEOUT_SEC) as resp:
-            rem = resp.headers.get("x-ratelimit-remaining")
-            lim = resp.headers.get("x-ratelimit-limit")
-            if rem is not None:
-                last_rate_limit_remaining = f"{rem}/{lim or '?'}"
-            raw = resp.read().decode("utf-8", errors="replace")
-            print(
-                f"[INTEROP] #{api_calls_count} GET {path} -> {resp.status} "
-                f"(cuota restante: {last_rate_limit_remaining or 'n/d'})"
-            )
-            return json.loads(raw)
-    except urllib.error.HTTPError as exc:
-        print(f"[INTEROP] #{api_calls_count} GET {path} -> HTTP {exc.code}", file=sys.stderr)
-        return None
-    except Exception as exc:
-        print(f"[INTEROP] #{api_calls_count} GET {path} -> Error: {exc}", file=sys.stderr)
-        return None
+    for attempt in (1, 2):
+        if api_calls_count >= MAX_API_CALLS_PER_RUN:
+            return None
+        req = urllib.request.Request(
+            url,
+            headers={
+                "Accept": "application/json",
+                "apikey": api_key,
+                "User-Agent": "FEN-Lambayeque-Sync/2.1",
+            },
+            method="GET",
+        )
+        api_calls_count += 1
+        try:
+            with urllib.request.urlopen(req, timeout=REQUEST_TIMEOUT_SEC) as resp:
+                rem = resp.headers.get("x-ratelimit-remaining")
+                lim = resp.headers.get("x-ratelimit-limit")
+                if rem is not None:
+                    last_rate_limit_remaining = f"{rem}/{lim or '?'}"
+                raw = resp.read().decode("utf-8", errors="replace")
+                print(
+                    f"[INTEROP] #{api_calls_count} GET {path} -> {resp.status} "
+                    f"(cuota restante: {last_rate_limit_remaining or 'n/d'})"
+                )
+                return json.loads(raw)
+        except urllib.error.HTTPError as exc:
+            print(f"[INTEROP] #{api_calls_count} GET {path} -> HTTP {exc.code}", file=sys.stderr)
+            if exc.code in (400, 401, 403, 404, 429) or attempt >= 2:
+                return None
+            time.sleep(1.5)
+        except Exception as exc:
+            print(f"[INTEROP] #{api_calls_count} GET {path} -> Error: {exc}", file=sys.stderr)
+            if attempt >= 2:
+                return None
+            time.sleep(1.5)
+    return None
 
 
 def parse_nivel_int(val: Any) -> int:
@@ -147,6 +189,26 @@ def parse_nivel_int(val: Any) -> int:
     for ch in str(val).strip().upper():
         if ch.isdigit():
             return int(ch)
+    return 0
+
+
+def parse_quebrada_nivel(props: dict[str, Any]) -> int:
+    """
+    Extrae el nivel de peligro de activación de quebradas (2=moderada, 3=fuerte, 4=extrema).
+    Soporta tanto el atributo numérico `nivel` como respaldo textual desde `descripcion`
+    (SENAMHI eliminó la columna `nivel` de `g_acti_quebrada:view_av_activ_qdra`).
+    """
+    lvl = parse_nivel_int(props.get("nivel"))
+    if lvl >= 2:
+        return min(4, lvl)
+
+    desc = str(props.get("descripcion") or "").strip().lower()
+    if any(k in desc for k in ("magnitud extrema", "peligro extremo", "nivel 4", "extrema", "muy alta")):
+        return 4
+    if any(k in desc for k in ("magnitud fuerte", "peligro fuerte", "magnitud severa", "nivel 3", "fuerte", "severa")):
+        return 3
+    if any(k in desc for k in ("magnitud moderada", "peligro moderado", "nivel 2", "moderada")):
+        return 2
     return 0
 
 
@@ -194,9 +256,82 @@ def parse_iso_local(s: Any) -> dt.datetime | None:
     return None
 
 
+def parse_iso_utc(s: Any) -> dt.datetime | None:
+    if not s:
+        return None
+    try:
+        raw = str(s).strip().replace("Z", "+00:00")
+        parsed = dt.datetime.fromisoformat(raw)
+        if parsed.tzinfo is None:
+            return parsed.replace(tzinfo=dt.timezone.utc)
+        return parsed.astimezone(dt.timezone.utc)
+    except Exception:
+        return None
+
+
 def to_utm17s(geom: Any) -> Any:
     projected = shapely_transform(TO_UTM17S, geom)
     return projected.buffer(0)
+
+
+def project_to_map_svg(lon: float, lat: float) -> tuple[float, float]:
+    x = (lon - MAP_LON_MIN) / (MAP_LON_MAX - MAP_LON_MIN) * MAP_VIEW_W
+    y = (MAP_LAT_MAX - lat) / (MAP_LAT_MAX - MAP_LAT_MIN) * MAP_VIEW_H
+    return round(x, 1), round(y, 1)
+
+
+def ring_to_svg_path(coords: Any) -> str:
+    pts = [project_to_map_svg(c[0], c[1]) for c in coords]
+    dedup: list[tuple[float, float]] = []
+    for p in pts:
+        if not dedup or p != dedup[-1]:
+            dedup.append(p)
+    if len(dedup) < 3:
+        return ""
+    if dedup[0] == dedup[-1]:
+        dedup = dedup[:-1]
+    if len(dedup) < 3:
+        return ""
+    parts = [f"M{dedup[0][0]:.1f} {dedup[0][1]:.1f}"]
+    for x, y in dedup[1:]:
+        parts.append(f"L{x:.1f} {y:.1f}")
+    parts.append("Z")
+    return "".join(parts)
+
+
+def geom_to_svg_path(geom: Any, simplify_tol: float = 0.004) -> str:
+    """Convierte una geometría WGS84 (recortada al viewport Lambayeque) a un SVG path compacto."""
+    if geom is None or geom.is_empty:
+        return ""
+    clipped = geom.buffer(0).intersection(MAP_VIEWPORT_BOX)
+    if clipped.is_empty:
+        return ""
+    simplified = clipped.simplify(simplify_tol, preserve_topology=True)
+    polys: list[Polygon] = []
+    if isinstance(simplified, Polygon):
+        polys = [simplified]
+    elif isinstance(simplified, MultiPolygon):
+        polys = list(simplified.geoms)
+    else:
+        for sub in getattr(simplified, "geoms", []):
+            if isinstance(sub, Polygon):
+                polys.append(sub)
+            elif isinstance(sub, MultiPolygon):
+                polys.extend(sub.geoms)
+
+    out: list[str] = []
+    for p in polys:
+        if p.area < 1e-5:
+            continue
+        ext = ring_to_svg_path(p.exterior.coords)
+        if ext:
+            out.append(ext)
+        for hole in p.interiors:
+            if Polygon(hole).area >= 2e-5:
+                hp = ring_to_svg_path(hole.coords)
+                if hp:
+                    out.append(hp)
+    return " ".join(out)
 
 
 def load_district_geometries() -> dict[str, dict[str, Any]]:
@@ -226,8 +361,10 @@ def load_district_geometries() -> dict[str, dict[str, Any]]:
     return geoms
 
 
-def fetch_aviso_24h(dist_geoms: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]] | None:
-    """[1/4] Aviso 24h desde WFS g_prono_pp_24h:view_aviso24h + metadatos servicios.senamhi.gob.pe."""
+def fetch_aviso_24h(
+    dist_geoms: dict[str, dict[str, Any]],
+) -> tuple[dict[str, dict[str, Any]], dict[str, Any]] | None:
+    """[1/4] Aviso 24h desde WFS g_prono_pp_24h:view_aviso24h + metadatos + mapa SVG."""
     print("[1/4] Consultando WFS + metadatos Aviso 24 horas...")
     try:
         u = (
@@ -262,34 +399,43 @@ def fetch_aviso_24h(dist_geoms: dict[str, dict[str, Any]]) -> dict[str, dict[str
     valid_from_dt = None
     valid_to_dt = None
 
+    # Consultar primero rain-advisories/current de forma aislada
+    cur: dict[str, Any] = {}
     try:
         cur = (http_get_json(f"{SERVICIOS_BASE}/risks/rain-advisories/current", timeout=15).get("data") or {})
-        dls = (http_get_json(f"{SERVICIOS_BASE}/risks/rain-advisories/downloads", timeout=15).get("data") or [])
-        cat = http_get_json(f"{SERVICIOS_BASE}/tiles/avisos/lluvia-24h/catalogo.json", timeout=15)
+    except Exception as exc:
+        print(f"  [WARN] Metadatos current Aviso 24h: {exc}", file=sys.stderr)
 
-        if cur.get("isoDate") == fecha or not fecha:
-            if not fecha and cur.get("isoDate"):
-                fecha = str(cur["isoDate"])
-            aviso_num = cur.get("number")
-            aviso_year = str(cur.get("year") or aviso_year)
-            emitted_dt = parse_iso_local(cur.get("emittedAt"))
-        else:
-            if len(fecha) == 10:
+    if cur and (cur.get("isoDate") == fecha or not fecha):
+        if not fecha and cur.get("isoDate"):
+            fecha = str(cur["isoDate"])
+        aviso_num = cur.get("number")
+        aviso_year = str(cur.get("year") or aviso_year)
+        emitted_dt = parse_iso_local(cur.get("emittedAt"))
+    else:
+        # Solo si hay desfase entre WFS y current, consultar endpoints de respaldo de forma aislada
+        if len(fecha) == 10:
+            try:
+                dls = (http_get_json(f"{SERVICIOS_BASE}/risks/rain-advisories/downloads", timeout=15).get("data") or [])
                 ddmmyyyy = f"{fecha[8:10]}/{fecha[5:7]}/{fecha[0:4]}"
                 match_dl = next((x for x in dls if x.get("date") == ddmmyyyy), None)
                 if match_dl:
                     aviso_num = match_dl.get("number")
-            if aviso_num is None and cur.get("number"):
-                aviso_num = cur.get("number")
+            except Exception as exc:
+                print(f"  [WARN] Metadatos downloads Aviso 24h: {exc}", file=sys.stderr)
+        if aviso_num is None and cur.get("number"):
+            aviso_num = cur.get("number")
+        try:
+            cat = http_get_json(f"{SERVICIOS_BASE}/tiles/avisos/lluvia-24h/catalogo.json", timeout=15)
             cat_act = parse_iso_local(cat.get("actualizado"))
             if cat_act and cat_act.strftime("%Y-%m-%d") == fecha:
                 emitted_dt = cat_act
+        except Exception as exc:
+            print(f"  [WARN] Metadatos catalogo Aviso 24h: {exc}", file=sys.stderr)
 
-        if emitted_dt:
-            valid_from_dt = emitted_dt
-            valid_to_dt = emitted_dt + dt.timedelta(hours=24)
-    except Exception as exc:
-        print(f"  [WARN] Metadatos Aviso 24h: {exc}", file=sys.stderr)
+    if emitted_dt:
+        valid_from_dt = emitted_dt
+        valid_to_dt = emitted_dt + dt.timedelta(hours=24)
 
     aviso_ref = f"Aviso N° {aviso_num}-{aviso_year}" if aviso_num else f"Aviso {fecha or now_pe.strftime('%Y-%m-%d')}"
     if valid_from_dt and valid_to_dt:
@@ -300,7 +446,24 @@ def fetch_aviso_24h(dist_geoms: dict[str, dict[str, Any]]) -> dict[str, dict[str
         emision_texto = fecha
     print(f"  -> {aviso_ref} | {vigencia_texto} ({len(feats)} polígonos WFS)")
 
-    level_geoms_utm = {lvl: to_utm17s(unary_union(geoms)) for lvl, geoms in by_level.items()}
+    level_geoms_wgs84 = {lvl: unary_union(geoms).buffer(0) for lvl, geoms in by_level.items()}
+    level_geoms_utm = {lvl: to_utm17s(g) for lvl, g in level_geoms_wgs84.items()}
+
+    # Construir polígonos SVG del Mapa de Intensidad de Lambayeque (niveles 2, 3, 4)
+    zonas_svg: dict[str, str] = {}
+    for lvl in (2, 3, 4):
+        if lvl in level_geoms_wgs84:
+            path_d = geom_to_svg_path(level_geoms_wgs84[lvl], simplify_tol=0.004)
+            if path_d:
+                zonas_svg[str(lvl)] = path_d
+
+    mapa_aviso_24h = {
+        "viewBox": f"0 0 {int(MAP_VIEW_W)} {int(MAP_VIEW_H)}",
+        "aviso_numero": aviso_ref,
+        "fecha": fecha,
+        "zonas": zonas_svg,
+    }
+    print(f"  -> Mapa SVG Aviso 24h generado (niveles con cobertura en viewport: {sorted(zonas_svg.keys())})")
 
     out: dict[str, dict[str, Any]] = {}
     for ubigeo, info in dist_geoms.items():
@@ -359,19 +522,36 @@ def fetch_aviso_24h(dist_geoms: dict[str, dict[str, Any]]) -> dict[str, dict[str
             "cobertura_territorio": cov,
             "texto_resumen": " · ".join(parts) if parts else "Nivel 1 · Sin peligro (100% del territorio)",
         }
-    return out
+    return out, mapa_aviso_24h
+
+
+def _extract_nowcast_report_lambayeque(forecast_obj: dict[str, Any]) -> dict[str, int]:
+    """Extrae niveles por ubigeo desde `affectedZones` del reporte JSON como respaldo si falla WFS."""
+    by_ubigeo: dict[str, int] = {}
+    for dep in forecast_obj.get("affectedZones") or []:
+        if str(dep.get("id") or "").strip() != "14" and str(dep.get("name") or "").strip().upper() != "LAMBAYEQUE":
+            continue
+        for prov in dep.get("provinces") or []:
+            for dist in prov.get("districts") or []:
+                ub = str(dist.get("id") or "").strip()
+                lvl_obj = dist.get("level") or {}
+                lvl = parse_nivel_int(lvl_obj.get("code") if isinstance(lvl_obj, dict) else lvl_obj)
+                if ub and lvl >= 1:
+                    by_ubigeo[ub] = max(by_ubigeo.get(ub, 0), min(3, lvl))
+    return by_ubigeo
 
 
 def fetch_nowcasting_1h_2h(dist_geoms: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]] | None:
-    """[2/4] Nowcasting corto plazo 1h y 2h (servicios.senamhi.gob.pe + WFS g_nowcasting)."""
+    """[2/4] Nowcasting corto plazo 1h y 2h (servicios.senamhi.gob.pe + WFS g_nowcasting + respaldo JSON)."""
     print("[2/4] Consultando API reporte + WFS Nowcasting 1h y 2h...")
     files_by_key: dict[str, str] = {}
+    fallback_by_key: dict[str, dict[str, int]] = {}
     emission_label = ""
     run_short = ""
     valid_labels: dict[str, dict[str, str]] = {}
 
     try:
-        rep = (http_get_json(f"{SERVICIOS_BASE}/risks/nowcasting/report", timeout=15).get("data") or {})
+        rep = (http_get_json(f"{SERVICIOS_BASE}/risks/nowcasting/report", timeout=18).get("data") or {})
         em_raw = str(rep.get("emissionDate") or "").replace(" horas", "").strip()
         emission_label = em_raw
         if len(em_raw) >= 16:
@@ -384,6 +564,7 @@ def fetch_nowcasting_1h_2h(dist_geoms: dict[str, dict[str, Any]]) -> dict[str, d
             obj = rep.get(field) or {}
             if obj.get("file"):
                 files_by_key[h_key] = str(obj["file"])
+            fallback_by_key[h_key] = _extract_nowcast_report_lambayeque(obj)
             vd = str(obj.get("validDate") or "").replace(" horas", "").strip()
             end_hhmm = vd[11:16] if len(vd) >= 16 else vd
             valid_labels[h_key] = {
@@ -423,6 +604,7 @@ def fetch_nowcasting_1h_2h(dist_geoms: dict[str, dict[str, Any]]) -> dict[str, d
         val_disp = vmeta["end_hhmm"]
         vig_txt = vmeta["vigencia_texto"]
 
+        wfs_ok = False
         feats = []
         if fich:
             u = (
@@ -434,66 +616,102 @@ def fetch_nowcasting_1h_2h(dist_geoms: dict[str, dict[str, Any]]) -> dict[str, d
             try:
                 gj = http_get_json(u, timeout=30)
                 feats = gj.get("features", [])
+                wfs_ok = True
             except Exception as exc:
-                print(f"  [WARN] WFS Nowcasting {h_key} falló: {exc}", file=sys.stderr)
-                return None
+                print(
+                    f"  [WARN] WFS Nowcasting {h_key} falló ({exc}); usando respaldo affectedZones del reporte",
+                    file=sys.stderr,
+                )
 
-        print(f"  Nowcasting {h_key} ({vig_txt}): {len(feats)} polígonos en bbox Lambayeque")
-        by_lvl: dict[int, list[Any]] = {}
-        for f in feats:
-            props = f.get("properties") or {}
-            lvl = parse_nivel_int(props.get("nivel"))
-            if lvl <= 0 or not f.get("geometry"):
-                continue
-            try:
-                by_lvl.setdefault(lvl, []).append(shape(f["geometry"]).buffer(0))
-            except Exception:
-                continue
-
-        lvl_geoms_utm = {lvl: to_utm17s(unary_union(geoms)) for lvl, geoms in by_lvl.items()}
-
-        for ubigeo, info in dist_geoms.items():
-            dgeom = info["geom"]
-            darea = info["area_m2"]
-            remaining = dgeom
-            cov = []
-            for lvl in (3, 2, 1):
-                if lvl not in lvl_geoms_utm or remaining.is_empty:
+        if wfs_ok:
+            print(f"  Nowcasting {h_key} ({vig_txt}): {len(feats)} polígonos en bbox Lambayeque")
+            by_lvl: dict[int, list[Any]] = {}
+            for f in feats:
+                props = f.get("properties") or {}
+                lvl = parse_nivel_int(props.get("nivel"))
+                if lvl <= 0 or not f.get("geometry"):
                     continue
-                inter = remaining.intersection(lvl_geoms_utm[lvl])
-                if not inter.is_empty:
-                    pct = (inter.area / darea) * 100.0
-                    if pct >= 0.5:
-                        cov.append({
-                            "nivel": lvl,
-                            "categoria": NOWCAST_META[lvl]["label"],
-                            "badge": NOWCAST_META[lvl]["badge"],
-                            "porcentaje": round(pct, 1),
-                        })
-                        remaining = remaining.difference(inter)
+                try:
+                    by_lvl.setdefault(lvl, []).append(shape(f["geometry"]).buffer(0))
+                except Exception:
+                    continue
 
-            if cov:
-                max_lvl = max(c["nivel"] for c in cov)
-                cov_tot = round(min(100.0, sum(c["porcentaje"] for c in cov)), 1)
-                parts = [f"{c['categoria']} ({c['porcentaje']:.0f}% del territorio)" for c in cov]
-                texto = " · ".join(parts)
-            else:
-                max_lvl = 0
-                cov_tot = 0.0
-                texto = "Sin lluvias intensas previstas en el distrito"
+            lvl_geoms_utm = {lvl: to_utm17s(unary_union(geoms)) for lvl, geoms in by_lvl.items()}
 
-            results[ubigeo][h_key] = {
-                "aviso_numero": f"Corrida {run_short}" if run_short else "Corrida GOES-19",
-                "corrida_peru": emission_label,
-                "validez_peru": val_disp,
-                "vigencia_texto": vig_txt,
-                "nivel_maximo": max_lvl,
-                "categoria": NOWCAST_META[max_lvl]["label"],
-                "badge": NOWCAST_META[max_lvl]["badge"],
-                "porcentaje_territorio": cov_tot,
-                "cobertura_territorio": cov,
-                "texto_resumen": texto,
-            }
+            for ubigeo, info in dist_geoms.items():
+                dgeom = info["geom"]
+                darea = info["area_m2"]
+                remaining = dgeom
+                cov = []
+                for lvl in (3, 2, 1):
+                    if lvl not in lvl_geoms_utm or remaining.is_empty:
+                        continue
+                    inter = remaining.intersection(lvl_geoms_utm[lvl])
+                    if not inter.is_empty:
+                        pct = (inter.area / darea) * 100.0
+                        if pct >= 0.5:
+                            cov.append({
+                                "nivel": lvl,
+                                "categoria": NOWCAST_META[lvl]["label"],
+                                "badge": NOWCAST_META[lvl]["badge"],
+                                "porcentaje": round(pct, 1),
+                            })
+                            remaining = remaining.difference(inter)
+
+                if cov:
+                    max_lvl = max(c["nivel"] for c in cov)
+                    cov_tot = round(min(100.0, sum(c["porcentaje"] for c in cov)), 1)
+                    parts = [f"{c['categoria']} ({c['porcentaje']:.0f}% del territorio)" for c in cov]
+                    texto = " · ".join(parts)
+                else:
+                    max_lvl = 0
+                    cov_tot = 0.0
+                    texto = "Sin lluvias intensas previstas en el distrito"
+
+                results[ubigeo][h_key] = {
+                    "aviso_numero": f"Corrida {run_short}" if run_short else "Corrida GOES-19",
+                    "corrida_peru": emission_label,
+                    "validez_peru": val_disp,
+                    "vigencia_texto": vig_txt,
+                    "nivel_maximo": max_lvl,
+                    "categoria": NOWCAST_META[max_lvl]["label"],
+                    "badge": NOWCAST_META[max_lvl]["badge"],
+                    "porcentaje_territorio": cov_tot,
+                    "cobertura_territorio": cov,
+                    "texto_resumen": texto,
+                }
+        else:
+            # Respaldo determinístico desde `affectedZones` de servicios.senamhi.gob.pe
+            fb_map = fallback_by_key.get(h_key, {})
+            print(f"  Nowcasting {h_key} respaldo JSON ({vig_txt}): {len(fb_map)} distritos afectados en Lambayeque")
+            for ubigeo in dist_geoms:
+                max_lvl = fb_map.get(ubigeo, 0)
+                if max_lvl > 0:
+                    cov = [{
+                        "nivel": max_lvl,
+                        "categoria": NOWCAST_META[max_lvl]["label"],
+                        "badge": NOWCAST_META[max_lvl]["badge"],
+                        "porcentaje": 100.0,
+                    }]
+                    texto = NOWCAST_META[max_lvl]["label"]
+                    cov_tot = 100.0
+                else:
+                    cov = []
+                    texto = "Sin lluvias intensas previstas en el distrito"
+                    cov_tot = 0.0
+
+                results[ubigeo][h_key] = {
+                    "aviso_numero": f"Corrida {run_short}" if run_short else "Corrida GOES-19",
+                    "corrida_peru": emission_label,
+                    "validez_peru": val_disp,
+                    "vigencia_texto": vig_txt,
+                    "nivel_maximo": max_lvl,
+                    "categoria": NOWCAST_META[max_lvl]["label"],
+                    "badge": NOWCAST_META[max_lvl]["badge"],
+                    "porcentaje_territorio": cov_tot,
+                    "cobertura_territorio": cov,
+                    "texto_resumen": texto,
+                }
 
     return results
 
@@ -507,9 +725,12 @@ def fetch_quebradas(dist_geoms: dict[str, dict[str, Any]]) -> dict[str, dict[str
     vfrom_dt = None
     vto_dt = None
     q_date = ""
+    api_has_warning: bool | None = None
 
     try:
         qcur = (http_get_json(f"{SERVICIOS_BASE}/hydrology/ravines/current", timeout=15).get("data") or {})
+        if "hasWarning" in qcur:
+            api_has_warning = bool(qcur.get("hasWarning"))
         aviso_num = qcur.get("number")
         aviso_year = str(qcur.get("year") or aviso_year)
         q_date = str(qcur.get("date") or "")
@@ -532,12 +753,13 @@ def fetch_quebradas(dist_geoms: dict[str, dict[str, Any]]) -> dict[str, dict[str
 
     feats = gj.get("features", [])
     fecha = q_date
+    wfs_fecha = ""
     by_lvl: dict[int, list[Any]] = {}
     for f in feats:
         props = f.get("properties") or {}
-        if not fecha and props.get("fecha"):
-            fecha = str(props["fecha"]).replace("Z", "")
-        lvl = parse_nivel_int(props.get("nivel"))
+        if not wfs_fecha and props.get("fecha"):
+            wfs_fecha = str(props["fecha"]).replace("Z", "")
+        lvl = parse_quebrada_nivel(props)
         if lvl < 2 or not f.get("geometry"):
             continue
         try:
@@ -545,12 +767,26 @@ def fetch_quebradas(dist_geoms: dict[str, dict[str, Any]]) -> dict[str, dict[str
         except Exception:
             continue
 
+    if not fecha and wfs_fecha:
+        fecha = wfs_fecha
+
+    # Si ravines/current indica sin aviso Y la fecha WFS es antigua (> 1 día atrás), evitar falsos positivos caducos
+    if api_has_warning is False and wfs_fecha:
+        try:
+            wfs_date_obj = dt.date.fromisoformat(wfs_fecha[:10])
+            if (now_pe.date() - wfs_date_obj).days > 1:
+                print(f"  -> WFS Quebradas tiene fecha caduca ({wfs_fecha}) y API indica hasWarning=False; limpiando.")
+                by_lvl = {}
+        except ValueError:
+            pass
+
     aviso_ref = f"Aviso N° {aviso_num}-{aviso_year}" if aviso_num else f"Aviso {fecha or now_pe.strftime('%Y-%m-%d')}"
     if vfrom_dt and vto_dt:
         vigencia_texto = f"Vigente: {fmt_dt_es(vfrom_dt)} → {fmt_dt_es(vto_dt)} (24 h)"
     else:
-        vigencia_texto = f"Emisión diaria SENAMHI ({fecha})"
-    print(f"  -> {aviso_ref} | {vigencia_texto} ({len(feats)} polígonos WFS en Lambayeque)")
+        vigencia_texto = f"Emisión diaria SENAMHI ({fecha or now_pe.strftime('%Y-%m-%d')})"
+    lvl_summary = {k: len(v) for k, v in sorted(by_lvl.items())}
+    print(f"  -> {aviso_ref} | {vigencia_texto} ({len(feats)} polígonos WFS, por nivel: {lvl_summary})")
 
     lvl_geoms_utm = {lvl: to_utm17s(unary_union(geoms)) for lvl, geoms in by_lvl.items()}
 
@@ -604,10 +840,12 @@ def refresh_active_stations(
     refresh_monthly: bool,
 ) -> int:
     """
-    [4/4] Refresca en vivo únicamente las estaciones de referencia de Lambayeque
-    que figuran activas en /stations/reporting (~5-8 llamadas por corrida).
+    [4/4] Refresca en vivo estaciones de referencia de Lambayeque:
+    - Corrida normal (cada 30 min): las 6 estaciones automáticas (`subTypeId == "A"`),
+      sin depender de `/stations/reporting` (que omitía 105138 La Estancia y 106142 El Cholocal).
+    - Corrida completa (cada >= 6 h o REFRESH_MONTHLY=1): las 14 estaciones + acumulado mensual.
     """
-    print("[4/4] Consultando estaciones activas de Lambayeque (/stations/reporting + time-series)...")
+    print("[4/4] Consultando estaciones de Lambayeque (API Interoperabilidad)...")
     ref_stations: dict[str, str] = {}
     for d in distritos:
         est = d.get("estacion_referencia") or {}
@@ -616,25 +854,18 @@ def refresh_active_stations(
         if sid:
             ref_stations[sid] = sub
 
-    rep_json = interop_get_json("/stations/reporting", api_key)
-    rep_ids = {
-        str(row.get("stationId", "")).strip()
-        for row in (rep_json.get("data") or [])
-        if isinstance(row, dict)
-    } if isinstance(rep_json, dict) else set()
-
-    # En corrida normal (cada 30 min): solo las activas en /stations/reporting (~4-6 estaciones automáticas).
-    # En corrida de refresco cada 6 h (refresh_monthly): todas las 14 estaciones (incluyendo convencionales como Cayaltí, Reque, Tocmoche).
     if refresh_monthly:
         target_sids = sorted(ref_stations.keys())
-        print(f"  Modo refresco completo (cada 6 h): consultando las {len(target_sids)} estaciones de referencia + mensual")
+        print(f"  Modo refresco completo (>= 6 h): consultando las {len(target_sids)} estaciones de referencia + mensual")
     else:
-        target_sids = sorted(sid for sid in ref_stations if sid in rep_ids)
-        print(f"  Estaciones de referencia reportando ahora: {len(target_sids)} -> {target_sids}")
+        target_sids = sorted(sid for sid, sub in ref_stations.items() if sub == "A")
+        print(f"  Modo corrida normal: consultando las {len(target_sids)} estaciones automáticas -> {target_sids}")
 
     now_pe = dt.datetime.now(PERU_TZ)
+    cur_year = now_pe.year
     cur_ym = now_pe.strftime("%Y%m")
     cur_month_idx = now_pe.month - 1
+    year_key = f"precipitacion_{cur_year}_mm"
     station_updates: dict[str, dict[str, Any]] = {}
 
     for sid in target_sids:
@@ -699,7 +930,6 @@ def refresh_active_stations(
             "monthly_sum": monthly_sum,
         }
 
-    updated_districts = 0
     for d in distritos:
         est = d.get("estacion_referencia") or {}
         sid = str(est.get("stationId", "")).strip()
@@ -710,10 +940,13 @@ def refresh_active_stations(
             est["detalle_24h"] = upd["detalle_24h"]
             if upd["monthly_sum"] is not None:
                 mensual = est.setdefault("mensual", {})
-                arr = mensual.get("precipitacion_2026_mm")
-                if isinstance(arr, list) and len(arr) > cur_month_idx:
-                    arr[cur_month_idx] = upd["monthly_sum"]
-            updated_districts += 1
+                # Preserva precipitacion_2026_mm intacto y crea precipitacion_2027_mm (etc.) al cambiar de año
+                arr = mensual.get(year_key)
+                if not isinstance(arr, list) or len(arr) < 12:
+                    arr = [None] * 12
+                    mensual[year_key] = arr
+                arr[cur_month_idx] = upd["monthly_sum"]
+                mensual["anio"] = cur_year
 
     return len(station_updates)
 
@@ -759,19 +992,30 @@ def upsert_supabase_snapshot(
         ensure_ascii=False,
     ).encode("utf-8")
 
-    req = urllib.request.Request(
-        url,
-        data=body,
-        headers={
-            "apikey": service_key,
-            "Authorization": f"Bearer {service_key}",
-            "Content-Type": "application/json",
-            "Prefer": "resolution=merge-duplicates,return=minimal",
-        },
-        method="POST",
-    )
-    with urllib.request.urlopen(req, timeout=25) as resp:
-        print(f"[Supabase] UPSERT senamhi_snapshots -> HTTP {resp.status}")
+    last_exc: Exception | None = None
+    for attempt in (1, 2, 3):
+        req = urllib.request.Request(
+            url,
+            data=body,
+            headers={
+                "apikey": service_key,
+                "Authorization": f"Bearer {service_key}",
+                "Content-Type": "application/json",
+                "Prefer": "resolution=merge-duplicates,return=minimal",
+            },
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=25) as resp:
+                print(f"[Supabase] UPSERT senamhi_snapshots -> HTTP {resp.status}")
+                return
+        except Exception as exc:
+            last_exc = exc
+            print(f"[Supabase] Intento {attempt} de UPSERT falló: {exc}", file=sys.stderr)
+            if attempt < 3:
+                time.sleep(2.0 * attempt)
+    assert last_exc is not None
+    raise last_exc
 
 
 def cleanup_old_rate_limits(supabase_url: str, service_key: str) -> None:
@@ -794,22 +1038,22 @@ def cleanup_old_rate_limits(supabase_url: str, service_key: str) -> None:
         print(f"[Supabase] Advertencia en cleanup_old_rate_limits: {exc}", file=sys.stderr)
 
 
+def should_run_full_refresh(payload: dict[str, Any], now_utc: dt.datetime) -> bool:
+    """Determina si corresponde refresco completo (14 estaciones + mensual) sin depender del minuto exacto."""
+    if os.environ.get("REFRESH_MONTHLY", "").strip() == "1":
+        return True
+    last_full = parse_iso_utc(payload.get("ultimo_refresco_completo_utc"))
+    if last_full is None:
+        return True
+    elapsed_hours = (now_utc - last_full).total_seconds() / 3600.0
+    return elapsed_hours >= FULL_REFRESH_INTERVAL_HOURS
+
+
 def main() -> int:
     senamhi_api_key = os.environ.get("SENAMHI_API_KEY", "").strip()
     supabase_url = os.environ.get("SUPABASE_URL", "").strip()
     supabase_service_key = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "").strip()
     dry_run = os.environ.get("DRY_RUN", "").strip() == "1"
-
-    # Refresca el acumulado mensual cada 6 horas (00, 06, 12, 18 UTC en el primer bloque :00-:29) o forzado
-    now_utc = dt.datetime.now(dt.timezone.utc)
-    refresh_monthly = (
-        os.environ.get("REFRESH_MONTHLY", "").strip() == "1"
-        or (now_utc.hour % 6 == 0 and now_utc.minute < 30)
-    )
-
-    global MAX_API_CALLS_PER_RUN
-    if refresh_monthly:
-        MAX_API_CALLS_PER_RUN = 32
 
     if not senamhi_api_key:
         print("[ERROR] Falta SENAMHI_API_KEY.", file=sys.stderr)
@@ -835,10 +1079,20 @@ def main() -> int:
         payload = copy.deepcopy(base_payload)
         distritos = payload.get("distritos", [])
 
+    now_utc = dt.datetime.now(dt.timezone.utc)
+    refresh_monthly = should_run_full_refresh(payload, now_utc)
+
+    global MAX_API_CALLS_PER_RUN
+    if refresh_monthly:
+        MAX_API_CALLS_PER_RUN = 32
+
     dist_geoms = load_district_geometries()
 
     # 1-3: Avisos y pronósticos reales desde IDESEP WFS + servicios.senamhi.gob.pe (0 cuota API)
-    aviso_24h = fetch_aviso_24h(dist_geoms)
+    aviso_24h_res = fetch_aviso_24h(dist_geoms)
+    aviso_24h = aviso_24h_res[0] if aviso_24h_res else None
+    mapa_aviso_24h = aviso_24h_res[1] if aviso_24h_res else None
+
     nowcasting = fetch_nowcasting_1h_2h(dist_geoms)
     quebradas = fetch_quebradas(dist_geoms)
 
@@ -854,28 +1108,47 @@ def main() -> int:
         if quebradas and ub in quebradas:
             avisos["activacion_quebradas"] = quebradas[ub]
 
+    if mapa_aviso_24h:
+        payload["mapa_aviso_24h"] = mapa_aviso_24h
+
     # 4: Estaciones activas en vivo (API Interoperabilidad con presupuesto estricto)
     stations_updated = refresh_active_stations(distritos, senamhi_api_key, refresh_monthly=refresh_monthly)
 
+    ok_parts = sum(1 for x in (aviso_24h, nowcasting, quebradas) if x is not None)
+    if ok_parts == 0 and stations_updated == 0:
+        print(
+            "[ERROR] No se logró actualizar ninguna fuente de SENAMHI; abortando sin sobrescribir actualizado_en.",
+            file=sys.stderr,
+        )
+        return 1
+
     now_peru = dt.datetime.now(PERU_TZ)
     payload["actualizado_en"] = now_peru.strftime("%Y-%m-%d %H:%M:%S")
+    if refresh_monthly and stations_updated >= 6:
+        payload["ultimo_refresco_completo_utc"] = now_utc.isoformat()
 
     if len(payload.get("distritos", [])) != 38:
         print("[ERROR] Validación fallida: el payload no tiene 38 distritos.", file=sys.stderr)
         return 1
 
-    ok_parts = sum(1 for x in (aviso_24h, nowcasting, quebradas) if x is not None)
     status_label = "ok" if ok_parts >= 2 else "partial"
     print(
         f"[RESUMEN] Distritos: 38 | Avisos WFS OK: {ok_parts}/3 (distritos actualizados: {warnings_updated}) | "
-        f"Estaciones activas actualizadas: {stations_updated} (mensual={'SÍ' if refresh_monthly else 'NO'}) | "
+        f"Estaciones actualizadas: {stations_updated} (completo={'SÍ' if refresh_monthly else 'NO'}) | "
         f"Llamadas API cuota: {api_calls_count}/{MAX_API_CALLS_PER_RUN} | "
         f"Cuota restante: {last_rate_limit_remaining or 'n/d'}"
     )
 
     if dry_run:
-        sample = distritos[0]
-        print("[DRY_RUN] Muestra:", sample["distrito"], "| 24h:", sample["avisos"]["lluvias_24h"]["aviso_numero"], sample["avisos"]["lluvias_24h"]["badge"], "| Quebradas:", sample["avisos"]["activacion_quebradas"]["aviso_numero"], sample["avisos"]["activacion_quebradas"]["badge"])
+        sample = next((d for d in distritos if d["distrito"] == "OLMOS"), distritos[0])
+        print(
+            "[DRY_RUN] Muestra:",
+            sample["distrito"],
+            "| 24h:", sample["avisos"]["lluvias_24h"]["aviso_numero"], sample["avisos"]["lluvias_24h"]["badge"],
+            "| 1h:", sample["avisos"]["nowcasting_1h_2h"]["1h"]["categoria"],
+            "| Quebradas:", sample["avisos"]["activacion_quebradas"]["aviso_numero"], sample["avisos"]["activacion_quebradas"]["badge"],
+            "| Estación:", sample["estacion_referencia"]["ultima_actualizacion"], f"{sample['estacion_referencia']['precipitacion_24h_mm']}mm",
+        )
         return 0
 
     upsert_supabase_snapshot(

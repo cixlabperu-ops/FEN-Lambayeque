@@ -2,11 +2,18 @@ name: Sync SENAMHI to Supabase (30 min)
 
 on:
   schedule:
-    # Cada 30 minutos = 48 corridas/día:
-    # - Avisos 24h, Nowcasting 1h/2h y Quebradas vía IDESEP WFS + servicios.senamhi.gob.pe (0 cuota API)
-    # - Estaciones activas vía API Interoperabilidad (~5-8 req/corrida <= 380 / 1,000 cuota diaria)
-    - cron: "*/30 * * * *"
+    # Cada 30 minutos fuera de hora punta (:07 y :37 para reducir congestión en GitHub Actions):
+    # - Avisos 24h, mapa de intensidad, Nowcasting 1h/2h y Quebradas vía IDESEP WFS + servicios.senamhi.gob.pe (0 cuota API)
+    # - 6 estaciones automáticas vía API Interoperabilidad (6 req/corrida <= 288 / 1,000 cuota diaria)
+    # - Refresco completo de 14 estaciones + acumulado mensual automáticamente cuando pasan >= 6 h
+    - cron: "7,37 * * * *"
   workflow_dispatch:
+    inputs:
+      refresh_monthly:
+        description: "Forzar refresco completo (14 estaciones + acumulado mensual)"
+        required: false
+        default: false
+        type: boolean
 
 concurrency:
   group: senamhi-supabase-sync
@@ -15,7 +22,7 @@ concurrency:
 jobs:
   sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     permissions:
       contents: read
 
@@ -28,13 +35,15 @@ jobs:
         with:
           python-version: "3.12"
           cache: "pip"
+          cache-dependency-path: "scripts/requirements-senamhi.txt"
 
       - name: Install lightweight geospatial dependencies (shapely + pyproj)
-        run: pip install --no-cache-dir shapely pyproj
+        run: pip install -r scripts/requirements-senamhi.txt
 
       - name: Run SENAMHI sync & rate-limit cleanup
         env:
           SENAMHI_API_KEY: ${{ secrets.SENAMHI_API_KEY }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          REFRESH_MONTHLY: ${{ inputs.refresh_monthly == true && '1' || '0' }}
         run: python scripts/actualizar_datos_senamhi.py

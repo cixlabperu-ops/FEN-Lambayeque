@@ -4,6 +4,7 @@ import path from "path";
 import { createSupabasePublicServerClient } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
 interface SenamhiPayload {
   actualizado_en: string;
