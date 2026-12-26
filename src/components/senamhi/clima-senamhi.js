@@ -4,7 +4,7 @@ import {
   LAMBAYEQUE_LAND_PATH,
   LAMBAYEQUE_MAP_VIEWBOX,
   LAMBAYEQUE_REF_CITIES,
-} from "./lambayeque-map-paths";
+} from "./lambayeque-map-paths.js";
 
 /**
  * Módulo Clima SENAMHI v2 — 3 pestañas (Resumen · Pronóstico · Estación)
@@ -139,7 +139,7 @@ function buildAviso24hIntensityMapSVG(mapaAviso24h, allDistritos) {
       .filter((k) => typeof zonas[k] === "string" && zonas[k].trim())
       .map(
         (k) =>
-          `<path d="${escapeHtml(zonas[k])}" fill="${COLOR_BY_LVL[Number(k)]}" />`
+          `<path d="${escapeHtml(zonas[k])}" fill="${COLOR_BY_LVL[Number(k)]}" fill-rule="evenodd" />`
       )
       .join("");
     if (outPaths) {
@@ -151,7 +151,7 @@ function buildAviso24hIntensityMapSVG(mapaAviso24h, allDistritos) {
       .filter((k) => typeof zonas[k] === "string" && zonas[k].trim())
       .map(
         (k) =>
-          `<path d="${escapeHtml(zonas[k])}" fill="${COLOR_BY_LVL[Number(k)]}" />`
+          `<path d="${escapeHtml(zonas[k])}" fill="${COLOR_BY_LVL[Number(k)]}" fill-rule="evenodd" />`
       )
       .join("");
     insideZonesSvg = inPaths;

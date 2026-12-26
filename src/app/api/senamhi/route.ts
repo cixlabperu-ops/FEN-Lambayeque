@@ -71,7 +71,7 @@ export async function GET() {
       ) {
         return NextResponse.json(data.payload, {
           headers: {
-            "Cache-Control": "public, s-maxage=300, stale-while-revalidate=1500",
+            "Cache-Control": "public, max-age=0, s-maxage=300, stale-while-revalidate=1500",
             "X-Senamhi-Source": "supabase-snapshot",
           },
         });
@@ -95,7 +95,7 @@ export async function GET() {
 
   return NextResponse.json(fallback, {
     headers: {
-      "Cache-Control": "public, s-maxage=300, stale-while-revalidate=1500",
+      "Cache-Control": "public, max-age=0, s-maxage=300, stale-while-revalidate=1500",
       "X-Senamhi-Source": "local-fallback",
     },
   });
