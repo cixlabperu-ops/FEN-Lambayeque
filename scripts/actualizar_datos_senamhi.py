@@ -416,6 +416,7 @@ def load_district_geometries() -> dict[str, dict[str, Any]]:
 
 def fetch_aviso_24h(
     dist_geoms: dict[str, dict[str, Any]],
+    previous_aviso_sample: dict[str, Any] | None = None,
 ) -> tuple[dict[str, dict[str, Any]], dict[str, Any]] | None:
     """[1/4] Aviso 24h desde WFS g_prono_pp_24h:view_aviso24h + metadatos + mapa SVG."""
     print("[1/4] Consultando WFS + metadatos Aviso 24 horas...")
@@ -452,12 +453,14 @@ def fetch_aviso_24h(
     valid_from_dt = None
     valid_to_dt = None
 
-    # Consultar primero rain-advisories/current de forma aislada
+    # Consultar rain-advisories/current con timeout corto (servicios.senamhi.gob.pe puede bloquear IPs cloud US)
     cur: dict[str, Any] = {}
+    servicios_reachable = False
     try:
-        cur = (http_get_json(f"{SERVICIOS_BASE}/risks/rain-advisories/current", timeout=15).get("data") or {})
+        cur = (http_get_json(f"{SERVICIOS_BASE}/risks/rain-advisories/current", timeout=5, retries=1).get("data") or {})
+        servicios_reachable = True
     except Exception as exc:
-        print(f"  [WARN] Metadatos current Aviso 24h: {exc}", file=sys.stderr)
+        print(f"  [WARN] Metadatos current Aviso 24h no accesibles ({exc}); usando WFS/previo", file=sys.stderr)
 
     if cur and (cur.get("isoDate") == fecha or not fecha):
         if not fecha and cur.get("isoDate"):
@@ -465,11 +468,10 @@ def fetch_aviso_24h(
         aviso_num = cur.get("number")
         aviso_year = str(cur.get("year") or aviso_year)
         emitted_dt = parse_iso_local(cur.get("emittedAt"))
-    else:
-        # Solo si hay desfase entre WFS y current, consultar endpoints de respaldo de forma aislada
+    elif servicios_reachable:
         if len(fecha) == 10:
             try:
-                dls = (http_get_json(f"{SERVICIOS_BASE}/risks/rain-advisories/downloads", timeout=15).get("data") or [])
+                dls = (http_get_json(f"{SERVICIOS_BASE}/risks/rain-advisories/downloads", timeout=6, retries=1).get("data") or [])
                 ddmmyyyy = f"{fecha[8:10]}/{fecha[5:7]}/{fecha[0:4]}"
                 match_dl = next((x for x in dls if x.get("date") == ddmmyyyy), None)
                 if match_dl:
@@ -479,7 +481,7 @@ def fetch_aviso_24h(
         if aviso_num is None and cur.get("number"):
             aviso_num = cur.get("number")
         try:
-            cat = http_get_json(f"{SERVICIOS_BASE}/tiles/avisos/lluvia-24h/catalogo.json", timeout=15)
+            cat = http_get_json(f"{SERVICIOS_BASE}/tiles/avisos/lluvia-24h/catalogo.json", timeout=6, retries=1)
             cat_act = parse_iso_local(cat.get("actualizado"))
             if cat_act and cat_act.strftime("%Y-%m-%d") == fecha:
                 emitted_dt = cat_act
@@ -490,13 +492,45 @@ def fetch_aviso_24h(
         valid_from_dt = emitted_dt
         valid_to_dt = emitted_dt + dt.timedelta(hours=24)
 
-    aviso_ref = f"Aviso N° {aviso_num}-{aviso_year}" if aviso_num else f"Aviso {fecha or now_pe.strftime('%Y-%m-%d')}"
+    # Si servicios.senamhi.gob.pe no respondió pero ya teníamos metadatos oficiales para la misma fecha, preservarlos
+    prev_ok = (
+        isinstance(previous_aviso_sample, dict)
+        and fecha
+        and str(previous_aviso_sample.get("fecha") or "") == fecha
+        and "N°" in str(previous_aviso_sample.get("aviso_numero") or "")
+    )
+    if aviso_num:
+        aviso_ref = f"Aviso N° {aviso_num}-{aviso_year}"
+    elif prev_ok:
+        aviso_ref = str(previous_aviso_sample["aviso_numero"])
+    else:
+        aviso_ref = f"Aviso {fecha or now_pe.strftime('%Y-%m-%d')}"
+
     if valid_from_dt and valid_to_dt:
         vigencia_texto = f"Vigente: {fmt_dt_es(valid_from_dt)} → {fmt_dt_es(valid_to_dt)} (24 h)"
         emision_texto = fmt_dt_es(emitted_dt)
+        vig_inicio_str = fmt_dt_es(valid_from_dt)
+        vig_fin_str = fmt_dt_es(valid_to_dt)
+    elif prev_ok and previous_aviso_sample.get("vigencia_fin"):
+        vigencia_texto = str(previous_aviso_sample.get("vigencia_texto") or f"Emisión {fecha} · Vigencia 24 h")
+        emision_texto = str(previous_aviso_sample.get("fecha_emision") or fecha)
+        vig_inicio_str = str(previous_aviso_sample.get("vigencia_inicio") or "")
+        vig_fin_str = str(previous_aviso_sample.get("vigencia_fin") or "")
     else:
-        vigencia_texto = f"Emisión {fecha} · Vigencia 24 h"
-        emision_texto = fecha
+        # Emisión estándar diaria SENAMHI 24h (12:00 → día siguiente 12:00) si solo tenemos fecha WFS
+        try:
+            f_date = dt.date.fromisoformat(fecha[:10])
+            std_from = dt.datetime(f_date.year, f_date.month, f_date.day, 12, 0)
+            std_to = std_from + dt.timedelta(hours=24)
+            vigencia_texto = f"Vigente: {fmt_dt_es(std_from)} → {fmt_dt_es(std_to)} (24 h)"
+            emision_texto = fmt_dt_es(std_from)
+            vig_inicio_str = fmt_dt_es(std_from)
+            vig_fin_str = fmt_dt_es(std_to)
+        except Exception:
+            vigencia_texto = f"Emisión {fecha} · Vigencia 24 h"
+            emision_texto = fecha
+            vig_inicio_str = ""
+            vig_fin_str = ""
     print(f"  -> {aviso_ref} | {vigencia_texto} ({len(feats)} polígonos WFS)")
 
     level_geoms_wgs84 = {lvl: unary_union(geoms).buffer(0) for lvl, geoms in by_level.items()}
@@ -566,8 +600,8 @@ def fetch_aviso_24h(
             "aviso_numero": aviso_ref,
             "fecha": fecha,
             "fecha_emision": emision_texto,
-            "vigencia_inicio": fmt_dt_es(valid_from_dt) if valid_from_dt else "",
-            "vigencia_fin": fmt_dt_es(valid_to_dt) if valid_to_dt else "",
+            "vigencia_inicio": vig_inicio_str,
+            "vigencia_fin": vig_fin_str,
             "vigencia_texto": vigencia_texto,
             "nivel_maximo": max_lvl,
             "categoria_maxima": AVISO_24H_META[max_lvl]["label"],
@@ -594,9 +628,50 @@ def _extract_nowcast_report_lambayeque(forecast_obj: dict[str, Any]) -> dict[str
     return by_ubigeo
 
 
+def discover_latest_nowcast_from_idesep() -> tuple[dict[str, str], str, str, dict[str, dict[str, str]]] | None:
+    """
+    Descubre directamente en IDESEP WFS (`g_nowcasting:view_nowcasting`) la corrida GOES-19
+    más reciente probando bloques de 10 min hacia atrás sin depender de `servicios.senamhi.gob.pe`.
+    """
+    now_pe = dt.datetime.now(PERU_TZ).replace(tzinfo=None, second=0, microsecond=0)
+    base_min = (now_pe.minute // 10) * 10
+    base_dt = now_pe.replace(minute=base_min)
+
+    for step in range(0, 12):  # Hasta 2 horas atrás en pasos de 10 min
+        em_dt = base_dt - dt.timedelta(minutes=10 * step)
+        v1_dt = em_dt + dt.timedelta(hours=1)
+        v2_dt = em_dt + dt.timedelta(hours=2)
+        em_code = em_dt.strftime("%Y%m%d-%H%M")
+        fich_1h = f"nowcasting_{em_code}_forecast_{v1_dt.strftime('%Y%m%d-%H%M')}_web"
+        fich_2h = f"nowcasting_{em_code}_forecast_{v2_dt.strftime('%Y%m%d-%H%M')}_web"
+        probe_u = (
+            f"{IDESEP_BASE}/g_nowcasting/ows?"
+            "service=WFS&version=1.0.0&request=GetFeature&typeName=g_nowcasting:view_nowcasting"
+            "&outputFormat=application/json&propertyName=fichero&maxFeatures=1"
+            f"&viewparams=fichero:{urllib.parse.quote(fich_1h)}"
+        )
+        try:
+            gj = http_get_json(probe_u, timeout=10, retries=1)
+            if gj.get("features"):
+                start_hhmm = em_dt.strftime("%H:%M")
+                end1 = v1_dt.strftime("%H:%M")
+                end2 = v2_dt.strftime("%H:%M")
+                emission_label = em_dt.strftime("%d/%m/%Y %H:%M")
+                run_short = f"{em_dt.strftime('%d/%m')} · {start_hhmm} h"
+                valid_labels = {
+                    "1h": {"end_hhmm": end1, "vigencia_texto": f"Vigente: {start_hhmm} → {end1} h"},
+                    "2h": {"end_hhmm": end2, "vigencia_texto": f"Vigente: {start_hhmm} → {end2} h"},
+                }
+                print(f"  -> Descubrimiento directo IDESEP OK: corrida {emission_label} | 1h={fich_1h}")
+                return {"1h": fich_1h, "2h": fich_2h}, emission_label, run_short, valid_labels
+        except Exception:
+            continue
+    return None
+
+
 def fetch_nowcasting_1h_2h(dist_geoms: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]] | None:
-    """[2/4] Nowcasting corto plazo 1h y 2h (servicios.senamhi.gob.pe + WFS g_nowcasting + respaldo JSON)."""
-    print("[2/4] Consultando API reporte + WFS Nowcasting 1h y 2h...")
+    """[2/4] Nowcasting corto plazo 1h y 2h (servicios.senamhi.gob.pe o descubrimiento directo IDESEP + WFS)."""
+    print("[2/4] Consultando Nowcasting 1h y 2h (IDESEP WFS / servicios)...")
     files_by_key: dict[str, str] = {}
     fallback_by_key: dict[str, dict[str, int]] = {}
     emission_label = ""
@@ -604,7 +679,7 @@ def fetch_nowcasting_1h_2h(dist_geoms: dict[str, dict[str, Any]]) -> dict[str, d
     valid_labels: dict[str, dict[str, str]] = {}
 
     try:
-        rep = (http_get_json(f"{SERVICIOS_BASE}/risks/nowcasting/report", timeout=18).get("data") or {})
+        rep = (http_get_json(f"{SERVICIOS_BASE}/risks/nowcasting/report", timeout=5, retries=1).get("data") or {})
         em_raw = str(rep.get("emissionDate") or "").replace(" horas", "").strip()
         emission_label = em_raw
         if len(em_raw) >= 16:
@@ -630,8 +705,12 @@ def fetch_nowcasting_1h_2h(dist_geoms: dict[str, dict[str, Any]]) -> dict[str, d
             }
         print(f"  -> Corrida {emission_label} | 1h={files_by_key.get('1h')} | 2h={files_by_key.get('2h')}")
     except Exception as exc:
-        print(f"  [WARN] Reporte Nowcasting falló: {exc}", file=sys.stderr)
-        return None
+        print(f"  [WARN] servicios.senamhi.gob.pe no respondió ({exc}); descubriendo corrida directa en IDESEP...", file=sys.stderr)
+        discovered = discover_latest_nowcast_from_idesep()
+        if not discovered:
+            print("  [WARN] No se encontró corrida GOES-19 vigente en IDESEP.", file=sys.stderr)
+            return None
+        files_by_key, emission_label, run_short, valid_labels = discovered
 
     results: dict[str, dict[str, Any]] = {ub: {} for ub in dist_geoms}
     if not files_by_key:
@@ -781,7 +860,7 @@ def fetch_quebradas(dist_geoms: dict[str, dict[str, Any]]) -> dict[str, dict[str
     api_has_warning: bool | None = None
 
     try:
-        qcur = (http_get_json(f"{SERVICIOS_BASE}/hydrology/ravines/current", timeout=15).get("data") or {})
+        qcur = (http_get_json(f"{SERVICIOS_BASE}/hydrology/ravines/current", timeout=5, retries=1).get("data") or {})
         if "hasWarning" in qcur:
             api_has_warning = bool(qcur.get("hasWarning"))
         aviso_num = qcur.get("number")
@@ -790,7 +869,7 @@ def fetch_quebradas(dist_geoms: dict[str, dict[str, Any]]) -> dict[str, dict[str
         vfrom_dt = parse_iso_local(qcur.get("validFrom"))
         vto_dt = parse_iso_local(qcur.get("validTo"))
     except Exception as exc:
-        print(f"  [WARN] Metadatos Quebradas: {exc}", file=sys.stderr)
+        print(f"  [WARN] Metadatos Quebradas (servicios no accesible): {exc}", file=sys.stderr)
 
     try:
         cql = urllib.parse.quote("nombdep='LAMBAYEQUE'")
@@ -1168,8 +1247,9 @@ def main() -> int:
 
     dist_geoms = load_district_geometries()
 
-    # 1-3: Avisos y pronósticos reales desde IDESEP WFS + servicios.senamhi.gob.pe (0 cuota API)
-    aviso_24h_res = fetch_aviso_24h(dist_geoms)
+    # 1-3: Avisos y pronósticos reales desde IDESEP WFS (+ metadatos opcionales servicios.senamhi.gob.pe, 0 cuota API)
+    prev_a24_sample = ((distritos[0].get("avisos") or {}).get("lluvias_24h")) if distritos else None
+    aviso_24h_res = fetch_aviso_24h(dist_geoms, previous_aviso_sample=prev_a24_sample)
     aviso_24h = aviso_24h_res[0] if aviso_24h_res else None
     mapa_aviso_24h = aviso_24h_res[1] if aviso_24h_res else None
 

@@ -1,23 +1,32 @@
 import "server-only";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
+import { LAMBAYEQUE_DISTRICT_PATHS } from "@/components/senamhi/lambayeque-map-paths.js";
 
-const SERVICIOS_BASE = "https://servicios.senamhi.gob.pe/api";
+const IDESEP_BASE = "https://idesep.senamhi.gob.pe/geoserver";
 const INTEROP_BASE = "https://interoperabilidad.senamhi.gob.pe/api";
 
-const NOWCAST_MIN_INTERVAL_SEC = 300; // 5 min (0 cuota API)
+const NOWCAST_MIN_INTERVAL_SEC = 300; // 5 min (0 cuota API, directo desde IDESEP WFS)
 const STATIONS_MIN_INTERVAL_SEC = 1200; // 20 min (<= 72 * 6 = 432 req/día << 1,000)
 const NOWCAST_LEASE_SEC = 45;
 const STATIONS_LEASE_SEC = 60;
-const FETCH_TIMEOUT_MS = 14000; // Servidores SENAMHI Perú -> US East pueden tardar 6-11 s bajo tormenta
+const FETCH_TIMEOUT_MS = 12000;
 const REAL_24H_MS = 24 * 60 * 60 * 1000;
 const CLOCK_SKEW_TOLERANCE_MS = 15 * 60 * 1000;
+
+// Proyección compartida con lambayeque-map-paths.js (viewBox 0 0 320 320)
+const MAP_VIEW_W = 320.0;
+const MAP_VIEW_H = 320.0;
+const MAP_LON_MIN = -80.82;
+const MAP_LON_MAX = -78.93;
+const MAP_LAT_MIN = -7.27;
+const MAP_LAT_MAX = -5.39;
 
 export const LAMBAYEQUE_AUTO_STATION_IDS = [
   "105138", // LA ESTANCIA (Olmos)
   "106137", // CHICLAYO
   "106140", // VISTA FLORIDA
   "106142", // EL CHOLOCAL (Motupe)
-  "106148", // LAMBAYEQUE (EMA)
+  "106148", // LAMBAYEQUE (EMA + Mochumí)
   "47201542", // TONGORRAPE (Chóchope / Salas)
 ] as const;
 
@@ -47,6 +56,7 @@ export interface SenamhiPayloadLike {
   actualizado_en: string;
   distritos: Array<{
     ubigeo?: string;
+    centroide?: [number, number];
     [key: string]: unknown;
   }>;
   [key: string]: unknown;
@@ -74,6 +84,127 @@ interface StationLivePatch {
   precipitacion_24h_mm: number;
   ultima_actualizacion: string;
   detalle_24h: string;
+}
+
+type Pt2D = [number, number];
+type BBox2D = [number, number, number, number]; // minX, minY, maxX, maxY
+
+interface Ring2D {
+  pts: Pt2D[];
+  bbox: BBox2D;
+}
+
+interface DistrictPoly2D {
+  ubigeo: string;
+  rings: Ring2D[];
+  bbox: BBox2D;
+}
+
+function projectLonLat(lon: number, lat: number): Pt2D {
+  const x = ((lon - MAP_LON_MIN) / (MAP_LON_MAX - MAP_LON_MIN)) * MAP_VIEW_W;
+  const y = ((MAP_LAT_MAX - lat) / (MAP_LAT_MAX - MAP_LAT_MIN)) * MAP_VIEW_H;
+  return [x, y];
+}
+
+function computeBBox(pts: Pt2D[]): BBox2D {
+  let minX = Infinity;
+  let minY = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+  for (const [x, y] of pts) {
+    if (x < minX) minX = x;
+    if (y < minY) minY = y;
+    if (x > maxX) maxX = x;
+    if (y > maxY) maxY = y;
+  }
+  return [minX, minY, maxX, maxY];
+}
+
+function bboxesOverlap(a: BBox2D, b: BBox2D): boolean {
+  return !(a[2] < b[0] || b[2] < a[0] || a[3] < b[1] || b[3] < a[1]);
+}
+
+function pointInRing(px: number, py: number, ring: Pt2D[]): boolean {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const xi = ring[i][0];
+    const yi = ring[i][1];
+    const xj = ring[j][0];
+    const yj = ring[j][1];
+    const intersect =
+      yi > py !== yj > py &&
+      px < ((xj - xi) * (py - yi)) / (yj - yi + 1e-12) + xi;
+    if (intersect) inside = !inside;
+  }
+  return inside;
+}
+
+function ccw(ax: number, ay: number, bx: number, by: number, cx: number, cy: number): boolean {
+  return (cy - ay) * (bx - ax) > (by - ay) * (cx - ax);
+}
+
+function segmentsIntersect(a: Pt2D, b: Pt2D, c: Pt2D, d: Pt2D): boolean {
+  return (
+    ccw(a[0], a[1], c[0], c[1], d[0], d[1]) !==
+      ccw(b[0], b[1], c[0], c[1], d[0], d[1]) &&
+    ccw(a[0], a[1], b[0], b[1], c[0], c[1]) !==
+      ccw(a[0], a[1], b[0], b[1], d[0], d[1])
+  );
+}
+
+function ringsOverlap(a: Ring2D, b: Ring2D): boolean {
+  if (!bboxesOverlap(a.bbox, b.bbox)) return false;
+  // 1. Vértice de A dentro de B
+  for (const [x, y] of a.pts) {
+    if (pointInRing(x, y, b.pts)) return true;
+  }
+  // 2. Vértice de B dentro de A
+  for (const [x, y] of b.pts) {
+    if (pointInRing(x, y, a.pts)) return true;
+  }
+  // 3. Intersección de aristas
+  const na = a.pts.length;
+  const nb = b.pts.length;
+  for (let i = 0; i < na; i++) {
+    const a1 = a.pts[i];
+    const a2 = a.pts[(i + 1) % na];
+    for (let j = 0; j < nb; j++) {
+      const b1 = b.pts[j];
+      const b2 = b.pts[(j + 1) % nb];
+      if (segmentsIntersect(a1, a2, b1, b2)) return true;
+    }
+  }
+  return false;
+}
+
+let cachedDistrictPolys: Map<string, DistrictPoly2D> | null = null;
+
+function getDistrictPolys(): Map<string, DistrictPoly2D> {
+  if (cachedDistrictPolys) return cachedDistrictPolys;
+  const map = new Map<string, DistrictPoly2D>();
+  const rawPaths = LAMBAYEQUE_DISTRICT_PATHS as Record<string, string>;
+
+  for (const [ubigeo, pathStr] of Object.entries(rawPaths)) {
+    const rings: Ring2D[] = [];
+    const subpaths = String(pathStr || "").split("Z");
+    for (const sp of subpaths) {
+      const nums = sp.match(/-?\d+(?:\.\d+)?/g);
+      if (!nums || nums.length < 6) continue;
+      const pts: Pt2D[] = [];
+      for (let i = 0; i + 1 < nums.length; i += 2) {
+        pts.push([Number(nums[i]), Number(nums[i + 1])]);
+      }
+      if (pts.length >= 3) {
+        rings.push({ pts, bbox: computeBBox(pts) });
+      }
+    }
+    if (rings.length > 0) {
+      const allPts = rings.flatMap((r) => r.pts);
+      map.set(ubigeo, { ubigeo, rings, bbox: computeBBox(allPts) });
+    }
+  }
+  cachedDistrictPolys = map;
+  return map;
 }
 
 function formatPeruNow(nowMs: number = Date.now()): string {
@@ -156,7 +287,6 @@ export function parsePeruReadingEpochMs(
     minute = Number(hm[2]);
   }
 
-  // Perú es UTC-5 todo el año (sin horario de verano)
   return Date.UTC(year, month - 1, day, hour + 5, minute, 0, 0);
 }
 
@@ -168,8 +298,7 @@ interface RawTimeSeriesReading {
 
 /**
  * Calcula lluvia acumulada estrictamente dentro de las últimas 24 horas reales
- * respecto a `nowMs` (hora actual de Perú), evitando sumar lecturas viejas si
- * una estación automática tuvo cortes de transmisión.
+ * respecto a `nowMs` (hora actual de Perú).
  */
 export function computeStrict24hAutoPatch(
   readings: RawTimeSeriesReading[],
@@ -213,7 +342,6 @@ export function computeStrict24hAutoPatch(
     };
   }
 
-  // Si la estación no reportó en las últimas 24h reales, no arrastrar lluvia vieja
   const latest = validPts[validPts.length - 1];
   const lastTs = `${latest.date} ${latest.time}`.trim();
   return {
@@ -223,184 +351,217 @@ export function computeStrict24hAutoPatch(
   };
 }
 
-function parseLevelCode(raw: unknown): number {
-  if (typeof raw === "number" && Number.isFinite(raw)) return Math.trunc(raw);
-  if (raw && typeof raw === "object" && "code" in raw) {
-    return parseLevelCode((raw as { code?: unknown }).code);
+function fmtCodePeru(ms: number): string {
+  const d = new Date(ms - 5 * 60 * 60 * 1000);
+  const y = d.getUTCFullYear();
+  const mo = String(d.getUTCMonth() + 1).padStart(2, "0");
+  const day = String(d.getUTCDate()).padStart(2, "0");
+  const h = String(d.getUTCHours()).padStart(2, "0");
+  const mi = String(d.getUTCMinutes()).padStart(2, "0");
+  return `${y}${mo}${day}-${h}${mi}`;
+}
+
+function fmtHhmmPeru(ms: number): string {
+  const d = new Date(ms - 5 * 60 * 60 * 1000);
+  return `${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}`;
+}
+
+function fmtDdMmYyyyHhmmPeru(ms: number): { full: string; ddmm: string; hhmm: string } {
+  const d = new Date(ms - 5 * 60 * 60 * 1000);
+  const dd = String(d.getUTCDate()).padStart(2, "0");
+  const mo = String(d.getUTCMonth() + 1).padStart(2, "0");
+  const y = d.getUTCFullYear();
+  const hhmm = `${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}`;
+  return { full: `${dd}/${mo}/${y} ${hhmm}`, ddmm: `${dd}/${mo}`, hhmm };
+}
+
+interface WfsGeoJsonFeature {
+  properties?: { nivel?: unknown; [k: string]: unknown };
+  geometry?: { type?: string; coordinates?: unknown };
+}
+
+function extractProjectedRings(geom: WfsGeoJsonFeature["geometry"]): Ring2D[] {
+  if (!geom || !geom.coordinates) return [];
+  const rawPolys: number[][][][] =
+    geom.type === "Polygon"
+      ? [geom.coordinates as number[][][]]
+      : geom.type === "MultiPolygon"
+        ? (geom.coordinates as number[][][][])
+        : [];
+  const rings: Ring2D[] = [];
+  for (const poly of rawPolys) {
+    const ext = poly[0];
+    if (!Array.isArray(ext) || ext.length < 3) continue;
+    const pts: Pt2D[] = ext.map(([lon, lat]) => projectLonLat(lon, lat));
+    rings.push({ pts, bbox: computeBBox(pts) });
   }
+  return rings;
+}
+
+function parseLevelInt(raw: unknown): number {
   const m = String(raw ?? "").match(/\d/);
   return m ? Number(m[0]) : 0;
 }
 
-interface NowcastReportForecast {
-  validDate?: string;
-  affectedZones?: Array<{
-    id?: string;
-    name?: string;
-    provinces?: Array<{
-      districts?: Array<{
-        id?: string;
-        level?: unknown;
-        minimumPrecipitation?: number | null;
-        maximumPrecipitation?: number | null;
-      }>;
-    }>;
-  }>;
-}
-
-function extractLambayequeNowcast(
-  forecast: NowcastReportForecast | undefined
-): Map<string, { level: number; minPp: number | null; maxPp: number | null }> {
-  const map = new Map<
-    string,
-    { level: number; minPp: number | null; maxPp: number | null }
-  >();
-  for (const dep of forecast?.affectedZones || []) {
-    const depId = String(dep.id || "").trim();
-    const depName = String(dep.name || "")
-      .trim()
-      .toUpperCase();
-    if (depId !== "14" && depName !== "LAMBAYEQUE") continue;
-
-    for (const prov of dep.provinces || []) {
-      for (const dist of prov.districts || []) {
-        const ub = String(dist.id || "").trim();
-        const lvl = Math.min(3, Math.max(0, parseLevelCode(dist.level)));
-        if (!ub || lvl < 1) continue;
-        const prev = map.get(ub);
-        if (!prev || lvl > prev.level) {
-          map.set(ub, {
-            level: lvl,
-            minPp:
-              typeof dist.minimumPrecipitation === "number"
-                ? dist.minimumPrecipitation
-                : null,
-            maxPp:
-              typeof dist.maximumPrecipitation === "number"
-                ? dist.maximumPrecipitation
-                : null,
-          });
-        }
-      }
-    }
-  }
-  return map;
-}
-
-async function fetchLiveNowcastingByUbigeo(
+/**
+ * Obtiene Nowcasting 1h y 2h directamente desde `idesep.senamhi.gob.pe` (accesible
+ * desde Vercel `iad1`, 0 consumo de cuota) probando en paralelo los bloques recientes
+ * de 10 minutos e intersectando los polígonos reales con los 38 distritos de Lambayeque.
+ */
+async function fetchLiveNowcastingFromIdesep(
   ubigeos: string[]
 ): Promise<Record<string, { "1h": NowcastEntry; "2h": NowcastEntry }> | null> {
   try {
-    const res = await fetch(`${SERVICIOS_BASE}/risks/nowcasting/report`, {
-      headers: {
-        Accept: "application/json",
-        "User-Agent": "FEN-Lambayeque-Live/2.2",
-      },
-      cache: "no-store",
-      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
-    });
-    if (!res.ok) return null;
+    const nowMs = Date.now();
+    const tenMinMs = 10 * 60 * 1000;
+    const floorMs = Math.floor(nowMs / tenMinMs) * tenMinMs;
 
-    const json = (await res.json()) as {
-      data?: {
-        emissionDate?: string;
-        oneHourForecast?: NowcastReportForecast;
-        twoHourForecast?: NowcastReportForecast;
+    // Probar en paralelo los últimos 6 bloques de 10 min (última hora)
+    const candidates = [0, 1, 2, 3, 4, 5].map((step) => {
+      const emMs = floorMs - step * tenMinMs;
+      const v1Ms = emMs + 60 * 60 * 1000;
+      const v2Ms = emMs + 2 * 60 * 60 * 1000;
+      const emCode = fmtCodePeru(emMs);
+      return {
+        emMs,
+        v1Ms,
+        v2Ms,
+        fich1h: `nowcasting_${emCode}_forecast_${fmtCodePeru(v1Ms)}_web`,
+        fich2h: `nowcasting_${emCode}_forecast_${fmtCodePeru(v2Ms)}_web`,
       };
-    };
-    const rep = json?.data;
-    if (!rep || (!rep.oneHourForecast && !rep.twoHourForecast)) return null;
+    });
 
-    const emRaw = String(rep.emissionDate || "")
-      .replace(" horas", "")
-      .trim();
-    const runShort =
-      emRaw.length >= 16 ? `${emRaw.slice(0, 5)} · ${emRaw.slice(11, 16)} h` : "";
-    const startHhmm = emRaw.length >= 16 ? emRaw.slice(11, 16) : "";
+    const probeResults = await Promise.allSettled(
+      candidates.map(async (c) => {
+        const probeUrl =
+          `${IDESEP_BASE}/g_nowcasting/ows?service=WFS&version=1.0.0&request=GetFeature` +
+          `&typeName=g_nowcasting:view_nowcasting&outputFormat=application/json` +
+          `&propertyName=fichero&maxFeatures=1&viewparams=fichero:${encodeURIComponent(c.fich1h)}`;
+        const res = await fetch(probeUrl, {
+          headers: { Accept: "application/json", "User-Agent": "FEN-Lambayeque-Live/2.3" },
+          cache: "no-store",
+          signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+        });
+        if (!res.ok) return null;
+        const gj = (await res.json()) as { features?: unknown[] };
+        return Array.isArray(gj.features) && gj.features.length > 0 ? c : null;
+      })
+    );
 
-    const horizons: Array<{
-      key: "1h" | "2h";
-      obj: NowcastReportForecast | undefined;
-    }> = [
-      { key: "1h", obj: rep.oneHourForecast },
-      { key: "2h", obj: rep.twoHourForecast },
-    ];
-
-    const byHorizon = new Map<
-      "1h" | "2h",
-      {
-        endHhmm: string;
-        vigenciaTexto: string;
-        affected: Map<
-          string,
-          { level: number; minPp: number | null; maxPp: number | null }
-        >;
+    let winner: (typeof candidates)[number] | null = null;
+    for (const r of probeResults) {
+      if (r.status === "fulfilled" && r.value) {
+        winner = r.value;
+        break; // candidates está ordenado del más reciente al más antiguo
       }
-    >();
-
-    for (const h of horizons) {
-      const vd = String(h.obj?.validDate || "")
-        .replace(" horas", "")
-        .trim();
-      const endHhmm = vd.length >= 16 ? vd.slice(11, 16) : vd;
-      const vigenciaTexto =
-        startHhmm && endHhmm
-          ? `Vigente: ${startHhmm} → ${endHhmm} h`
-          : endHhmm
-            ? `Válido hasta ${endHhmm} h`
-            : "Sin corrida satelital vigente";
-      byHorizon.set(h.key, {
-        endHhmm,
-        vigenciaTexto,
-        affected: extractLambayequeNowcast(h.obj),
-      });
     }
 
-    const out: Record<string, { "1h": NowcastEntry; "2h": NowcastEntry }> = {};
-    for (const ub of ubigeos) {
-      const entryPair = {} as { "1h": NowcastEntry; "2h": NowcastEntry };
-      for (const key of ["1h", "2h"] as const) {
-        const hData = byHorizon.get(key)!;
-        const hit = hData.affected.get(ub);
-        const maxLvl = hit ? hit.level : 0;
-        const meta = NOWCAST_META[maxLvl] || NOWCAST_META[0];
-        const ppRange =
-          hit && hit.minPp !== null && hit.maxPp !== null
-            ? ` (${hit.minPp}–${hit.maxPp} mm)`
-            : "";
+    if (!winner) {
+      console.warn("[senamhiLive] No se encontró corrida GOES-19 en los últimos 60 min en IDESEP.");
+      return null;
+    }
 
-        entryPair[key] = {
-          aviso_numero: runShort ? `Corrida ${runShort}` : "Corrida GOES-19",
-          corrida_peru: emRaw,
-          validez_peru: hData.endHhmm,
-          vigencia_texto: hData.vigenciaTexto,
+    // Descargar en paralelo los polígonos reales de 1h y 2h en bbox Lambayeque
+    const fetchHorizon = async (fich: string): Promise<WfsGeoJsonFeature[] | null> => {
+      const url =
+        `${IDESEP_BASE}/g_nowcasting/ows?service=WFS&version=1.0.0&request=GetFeature` +
+        `&typeName=g_nowcasting:view_nowcasting&outputFormat=application/json&srsName=EPSG:4326` +
+        `&bbox=-80.7,-7.3,-79.0,-5.4,EPSG:4326&viewparams=fichero:${encodeURIComponent(fich)}`;
+      const res = await fetch(url, {
+        headers: { Accept: "application/json", "User-Agent": "FEN-Lambayeque-Live/2.3" },
+        cache: "no-store",
+        signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+      });
+      if (!res.ok) return null;
+      const gj = (await res.json()) as { features?: WfsGeoJsonFeature[] };
+      return Array.isArray(gj.features) ? gj.features : [];
+    };
+
+    const [feats1h, feats2h] = await Promise.all([
+      fetchHorizon(winner.fich1h),
+      fetchHorizon(winner.fich2h),
+    ]);
+    if (feats1h === null || feats2h === null) return null;
+
+    const distPolys = getDistrictPolys();
+    const emFmt = fmtDdMmYyyyHhmmPeru(winner.emMs);
+    const end1 = fmtHhmmPeru(winner.v1Ms);
+    const end2 = fmtHhmmPeru(winner.v2Ms);
+    const runShort = `${emFmt.ddmm} · ${emFmt.hhmm} h`;
+
+    const buildForHorizon = (
+      feats: WfsGeoJsonFeature[],
+      endHhmm: string
+    ): Map<string, NowcastEntry> => {
+      const ringsByLvl = new Map<number, Ring2D[]>();
+      for (const f of feats) {
+        const lvl = Math.min(3, Math.max(0, parseLevelInt(f.properties?.nivel)));
+        if (lvl < 1) continue;
+        const rings = extractProjectedRings(f.geometry);
+        if (rings.length === 0) continue;
+        const list = ringsByLvl.get(lvl) || [];
+        list.push(...rings);
+        ringsByLvl.set(lvl, list);
+      }
+
+      const vigTxt = `Vigente: ${emFmt.hhmm} → ${endHhmm} h`;
+      const resMap = new Map<string, NowcastEntry>();
+
+      for (const ub of ubigeos) {
+        const dPoly = distPolys.get(ub);
+        const matchedLvls: number[] = [];
+
+        if (dPoly) {
+          for (const lvl of [3, 2, 1]) {
+            const lvlRings = ringsByLvl.get(lvl);
+            if (!lvlRings) continue;
+            const hits = lvlRings.some(
+              (nr) =>
+                bboxesOverlap(dPoly.bbox, nr.bbox) &&
+                dPoly.rings.some((dr) => ringsOverlap(dr, nr))
+            );
+            if (hits) matchedLvls.push(lvl);
+          }
+        }
+
+        const maxLvl = matchedLvls.length > 0 ? Math.max(...matchedLvls) : 0;
+        const meta = NOWCAST_META[maxLvl] || NOWCAST_META[0];
+        const cov = matchedLvls.map((lvl) => ({
+          nivel: lvl,
+          categoria: NOWCAST_META[lvl].label,
+          badge: NOWCAST_META[lvl].badge,
+          porcentaje: Math.round((100 / matchedLvls.length) * 10) / 10,
+        }));
+
+        resMap.set(ub, {
+          aviso_numero: `Corrida ${runShort}`,
+          corrida_peru: emFmt.full,
+          validez_peru: endHhmm,
+          vigencia_texto: vigTxt,
           nivel_maximo: maxLvl,
           categoria: meta.label,
           badge: meta.badge,
           porcentaje_territorio: maxLvl > 0 ? 100.0 : 0.0,
-          cobertura_territorio:
-            maxLvl > 0
-              ? [
-                  {
-                    nivel: maxLvl,
-                    categoria: meta.label,
-                    badge: meta.badge,
-                    porcentaje: 100.0,
-                  },
-                ]
-              : [],
+          cobertura_territorio: cov,
           texto_resumen:
             maxLvl > 0
-              ? `${meta.label}${ppRange}`
+              ? matchedLvls.map((l) => NOWCAST_META[l].label).join(" · ")
               : "Sin lluvias intensas previstas en el distrito",
-        };
+        });
       }
-      out[ub] = entryPair;
-    }
+      return resMap;
+    };
 
+    const map1h = buildForHorizon(feats1h, end1);
+    const map2h = buildForHorizon(feats2h, end2);
+
+    const out: Record<string, { "1h": NowcastEntry; "2h": NowcastEntry }> = {};
+    for (const ub of ubigeos) {
+      out[ub] = { "1h": map1h.get(ub)!, "2h": map2h.get(ub)! };
+    }
     return out;
   } catch (err) {
-    console.error("[senamhiLive] Error consultando Nowcasting en vivo:", err);
+    console.error("[senamhiLive] Error consultando Nowcasting IDESEP:", err);
     return null;
   }
 }
@@ -417,7 +578,7 @@ async function fetchLiveAutoStations(
           headers: {
             Accept: "application/json",
             apikey: apiKey,
-            "User-Agent": "FEN-Lambayeque-Live/2.2",
+            "User-Agent": "FEN-Lambayeque-Live/2.3",
           },
           cache: "no-store",
           signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
@@ -447,9 +608,9 @@ async function fetchLiveAutoStations(
 }
 
 /**
- * Intenta refrescar Nowcasting (cada 5 min, 0 cuota) y las 6 estaciones automáticas
- * (cada 20 min, <= 432 req/día) usando candados atómicos en PostgreSQL.
- * Ante cualquier fallo o contención devuelve el snapshot existente sin afectar latencia.
+ * Intenta refrescar Nowcasting (cada 5 min desde IDESEP WFS, 0 cuota) y las 6
+ * estaciones automáticas (cada 20 min desde Interoperabilidad, <= 432 req/día)
+ * usando candados atómicos en PostgreSQL.
  */
 export async function maybeRefreshSenamhiLive(
   currentPayload: SenamhiPayloadLike
@@ -489,13 +650,14 @@ export async function maybeRefreshSenamhiLive(
     .filter(Boolean);
 
   const [nowcastPatch, stationsPatch] = await Promise.all([
-    gotNowcastLock ? fetchLiveNowcastingByUbigeo(ubigeos) : Promise.resolve(null),
+    gotNowcastLock
+      ? fetchLiveNowcastingFromIdesep(ubigeos)
+      : Promise.resolve(null),
     gotStationsLock
       ? fetchLiveAutoStations(senamhiApiKey)
       : Promise.resolve(null),
   ]);
 
-  // Liberar con enfriamiento (60s) cualquier candado cuya consulta haya fallado
   const releaseCalls: PromiseLike<unknown>[] = [];
   if (gotNowcastLock && !nowcastPatch) {
     releaseCalls.push(
