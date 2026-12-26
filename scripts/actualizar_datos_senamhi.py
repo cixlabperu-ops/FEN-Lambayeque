@@ -256,6 +256,59 @@ def parse_iso_local(s: Any) -> dt.datetime | None:
     return None
 
 
+def parse_peru_reading_dt(date_str: str, time_str: str) -> dt.datetime | None:
+    """Parsea fecha/hora local Perú (DD/MM/YYYY o YYYY-MM-DD + HH:MM) a datetime con PERU_TZ."""
+    d = str(date_str or "").strip()
+    t = str(time_str or "").strip()
+    if not d:
+        return None
+    base_date: dt.date | None = None
+    for fmt in ("%d/%m/%Y", "%Y-%m-%d"):
+        try:
+            base_date = dt.datetime.strptime(d[:10], fmt).date()
+            break
+        except ValueError:
+            continue
+    if base_date is None:
+        return None
+    hour, minute = 0, 0
+    if t:
+        parts = t.split(":")
+        if len(parts) >= 2 and parts[0].isdigit() and parts[1][:2].isdigit():
+            hour = int(parts[0])
+            minute = int(parts[1][:2])
+    return dt.datetime(base_date.year, base_date.month, base_date.day, hour, minute, tzinfo=PERU_TZ)
+
+
+def migrate_mochumi_to_auto_106148(distritos: list[dict[str, Any]]) -> None:
+    """
+    Asegura que Mochumí (140305) utilice la estación automática LAMBAYEQUE (106148, EMA)
+    en lugar de la convencional 106108 (misma ubicación física, reporte horario + series históricas).
+    """
+    ema_template = None
+    for d in distritos:
+        est = d.get("estacion_referencia") or {}
+        if str(est.get("stationId", "")).strip() == "106148":
+            ema_template = est
+            break
+    if not ema_template:
+        return
+
+    for d in distritos:
+        if str(d.get("ubigeo", "")).strip() != "140305":
+            continue
+        est = d.get("estacion_referencia") or {}
+        if str(est.get("stationId", "")).strip() == "106148":
+            return
+        migrated = copy.deepcopy(ema_template)
+        migrated["distancia_km"] = est.get("distancia_km", 19.2)
+        migrated["distancia_capital_km"] = est.get("distancia_capital_km", 21.3)
+        migrated["capital_distrital"] = est.get("capital_distrital", "MOCHUMI")
+        d["estacion_referencia"] = migrated
+        print("[GEO] Estación de Mochumí (140305) migrada a LAMBAYEQUE automática (106148)")
+        return
+
+
 def parse_iso_utc(s: Any) -> dt.datetime | None:
     if not s:
         return None
@@ -884,16 +937,30 @@ def refresh_active_stations(
                     break
             val = parse_rain_val(raw_v)
             if val is not None:
-                valid_pts.append({"date": str(r.get("date") or ""), "time": str(r.get("time") or ""), "val": val})
+                d_str = str(r.get("date") or "").strip()
+                t_str = str(r.get("time") or "").strip()
+                rdt = parse_peru_reading_dt(d_str, t_str)
+                valid_pts.append({"date": d_str, "time": t_str, "dt": rdt, "val": val})
 
         if not valid_pts:
             continue
 
         if sub == "A":
-            last_24 = valid_pts[-24:]
-            pp_24h = round(sum(x["val"] for x in last_24), 1)
-            last_ts = f"{last_24[-1]['date']} {last_24[-1]['time']}".strip()
-            detalle_24h = f"Últimas 24 h ({len(last_24)}/24 lecturas horarias · corte {last_ts})"
+            # Ventana estricta de las últimas 24 horas reales respecto a la hora actual de Perú
+            window_start = now_pe - dt.timedelta(hours=24)
+            window_end = now_pe + dt.timedelta(minutes=15)
+            dated_pts = [x for x in valid_pts if x["dt"] is not None]
+            dated_pts.sort(key=lambda x: x["dt"])
+            in_24h = [x for x in dated_pts if window_start < x["dt"] <= window_end]
+            if in_24h:
+                pp_24h = round(sum(x["val"] for x in in_24h), 1)
+                last_ts = f"{in_24h[-1]['date']} {in_24h[-1]['time']}".strip()
+                detalle_24h = f"Últimas 24 h ({len(in_24h)}/24 lecturas horarias · corte {last_ts})"
+            else:
+                latest_pt = dated_pts[-1] if dated_pts else valid_pts[-1]
+                pp_24h = 0.0
+                last_ts = f"{latest_pt['date']} {latest_pt['time']}".strip()
+                detalle_24h = f"Sin lecturas en las últimas 24 h (último corte {last_ts})"
         else:
             last_pt = valid_pts[-1]
             pp_24h = round(last_pt["val"], 1)
@@ -978,19 +1045,27 @@ def upsert_supabase_snapshot(
     payload: dict[str, Any],
     calls_used: int,
     status_label: str,
+    stations_refreshed: bool = False,
+    nowcast_refreshed: bool = False,
 ) -> None:
     url = f"{supabase_url.rstrip('/')}/rest/v1/senamhi_snapshots?on_conflict=id"
-    body = json.dumps(
-        {
-            "id": "lambayeque_latest",
-            "actualizado_en": payload["actualizado_en"],
-            "payload": payload,
-            "api_calls_used": calls_used,
-            "source_status": status_label,
-            "updated_at": dt.datetime.now(dt.timezone.utc).isoformat(),
-        },
-        ensure_ascii=False,
-    ).encode("utf-8")
+    now_iso = dt.datetime.now(dt.timezone.utc).isoformat()
+    row_obj: dict[str, Any] = {
+        "id": "lambayeque_latest",
+        "actualizado_en": payload["actualizado_en"],
+        "payload": payload,
+        "api_calls_used": calls_used,
+        "source_status": status_label,
+        "updated_at": now_iso,
+    }
+    if stations_refreshed:
+        row_obj["stations_refreshed_at"] = now_iso
+        row_obj["stations_lock_until"] = None
+    if nowcast_refreshed:
+        row_obj["nowcast_refreshed_at"] = now_iso
+        row_obj["nowcast_lock_until"] = None
+
+    body = json.dumps(row_obj, ensure_ascii=False).encode("utf-8")
 
     last_exc: Exception | None = None
     for attempt in (1, 2, 3):
@@ -1079,6 +1154,11 @@ def main() -> int:
         payload = copy.deepcopy(base_payload)
         distritos = payload.get("distritos", [])
 
+    migrate_mochumi_to_auto_106148(distritos)
+    payload["total_estaciones_referencia"] = len(
+        {str((d.get("estacion_referencia") or {}).get("stationId", "")).strip() for d in distritos} - {""}
+    )
+
     now_utc = dt.datetime.now(dt.timezone.utc)
     refresh_monthly = should_run_full_refresh(payload, now_utc)
 
@@ -1157,6 +1237,8 @@ def main() -> int:
         payload=payload,
         calls_used=api_calls_count,
         status_label=status_label,
+        stations_refreshed=(stations_updated > 0),
+        nowcast_refreshed=(nowcasting is not None),
     )
     cleanup_old_rate_limits(supabase_url, supabase_service_key)
     return 0

@@ -13,7 +13,8 @@ interface SenamhiMonitorProps {
   distrito: string;
 }
 
-const REFRESH_INTERVAL_MS = 30 * 60 * 1000;
+const REFRESH_INTERVAL_MS = 5 * 60 * 1000;
+const VISIBILITY_REFRESH_MIN_GAP_MS = 4 * 60 * 1000;
 
 const DISTRICT_ALIASES: Record<string, string> = {
   "PUERTO ETEN": "ETEN PUERTO",
@@ -46,9 +47,11 @@ export default function SenamhiMonitor({
 
   useEffect(() => {
     let active = true;
+    let lastFetchAt = 0;
     const controller = new AbortController();
 
     async function loadSenamhiData() {
+      lastFetchAt = Date.now();
       if (active && !payload) {
         setIsLoading(true);
       }
@@ -110,10 +113,21 @@ export default function SenamhiMonitor({
     loadSenamhiData();
     const timer = setInterval(loadSenamhiData, REFRESH_INTERVAL_MS);
 
+    const onVisibilityChange = () => {
+      if (
+        document.visibilityState === "visible" &&
+        Date.now() - lastFetchAt >= VISIBILITY_REFRESH_MIN_GAP_MS
+      ) {
+        loadSenamhiData();
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
     return () => {
       active = false;
       controller.abort();
       clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [retryToken]);

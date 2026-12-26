@@ -536,9 +536,32 @@ function getCurrentMonthRainfall(mensual) {
   };
 }
 
-  function renderResumenBody() {
+function formatStationCutoff(ultimaActualizacion, subTypeId) {
+  const raw = String(ultimaActualizacion || "").trim();
+  if (!raw) return "";
+  // Automática: "26/12/2026 16:00" o "2026-12-26 16:00" -> "Corte 26/12 · 16:00"
+  const mDmy = raw.match(/(\d{2})\/(\d{2})\/\d{4}\s+(\d{2}:\d{2})/);
+  if (mDmy) {
+    return `Corte ${mDmy[1]}/${mDmy[2]} · ${mDmy[3]}`;
+  }
+  const mYmdTime = raw.match(/\d{4}-(\d{2})-(\d{2})\s+(\d{2}:\d{2})/);
+  if (mYmdTime) {
+    return `Corte ${mYmdTime[2]}/${mYmdTime[1]} · ${mYmdTime[3]}`;
+  }
+  // Convencional diaria: "2026-12-25" -> "Dato diario 25/12"
+  const mYmd = raw.match(/\d{4}-(\d{2})-(\d{2})/);
+  if (mYmd) {
+    return subTypeId === "A"
+      ? `Corte ${mYmd[2]}/${mYmd[1]}`
+      : `Dato diario ${mYmd[2]}/${mYmd[1]}`;
+  }
+  return `Corte ${raw}`;
+}
+
+function renderResumenBody() {
     const banner = buildActiveSummaryBanner(avisos);
     const currentMonthRain = getCurrentMonthRainfall(mensual);
+    const stationCutoff = formatStationCutoff(est.ultima_actualizacion, est.subTypeId);
 
     return `
       ${
@@ -565,7 +588,14 @@ function getCurrentMonthRainfall(mensual) {
           <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
           <circle cx="12" cy="10" r="3"/>
         </svg>
-        <p class="senamhi-station-name">Estación ${escapeHtml(titleCase(est.nombre))}</p>
+        <div class="senamhi-resumen-station-text">
+          <p class="senamhi-station-name">Estación ${escapeHtml(titleCase(est.nombre))}</p>
+          ${
+            stationCutoff
+              ? `<p class="senamhi-station-cutoff">${escapeHtml(stationCutoff)}</p>`
+              : ""
+          }
+        </div>
       </div>
 
       <div class="senamhi-resumen-metrics">

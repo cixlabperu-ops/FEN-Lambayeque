@@ -2,15 +2,15 @@ import { NextResponse } from "next/server";
 import fs from "fs";
 import path from "path";
 import { createSupabasePublicServerClient } from "@/lib/supabase/server";
+import {
+  maybeRefreshSenamhiLive,
+  type SenamhiPayloadLike,
+} from "@/lib/senamhiLive";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-interface SenamhiPayload {
-  actualizado_en: string;
-  distritos: Array<Record<string, unknown>>;
-  [key: string]: unknown;
-}
+type SenamhiPayload = SenamhiPayloadLike;
 
 let cachedLocalFallback: { mtimeMs: number; data: SenamhiPayload } | null = null;
 
@@ -69,10 +69,26 @@ export async function GET() {
         Array.isArray((data.payload as SenamhiPayload).distritos) &&
         (data.payload as SenamhiPayload).distritos.length > 0
       ) {
-        return NextResponse.json(data.payload, {
+        let finalPayload = data.payload as SenamhiPayload;
+        let liveRefreshed: string[] = [];
+        try {
+          const liveRes = await maybeRefreshSenamhiLive(finalPayload);
+          finalPayload = liveRes.payload;
+          liveRefreshed = liveRes.refreshed;
+        } catch (liveErr) {
+          console.error(
+            "[/api/senamhi] Error en refresco en tiempo real; devolviendo snapshot:",
+            liveErr
+          );
+        }
+
+        return NextResponse.json(finalPayload, {
           headers: {
             "Cache-Control": "public, max-age=0, s-maxage=300, stale-while-revalidate=1500",
-            "X-Senamhi-Source": "supabase-snapshot",
+            "X-Senamhi-Source":
+              liveRefreshed.length > 0
+                ? `supabase-live:${liveRefreshed.join("+")}`
+                : "supabase-snapshot",
           },
         });
       }

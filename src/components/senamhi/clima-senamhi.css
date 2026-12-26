@@ -144,12 +144,29 @@
   line-height: 1.3;
 }
 
-/* Fila Estación + Píldora azul de Lluvia últimas 24h */
+/* Fila Estación + subtítulo discreto de corte + píldoras de lluvia */
 .senamhi-resumen-station-row {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 7px;
   margin-bottom: 11px;
+}
+
+.senamhi-resumen-station-row .senamhi-pin-icon {
+  margin-top: 2px;
+}
+
+.senamhi-resumen-station-text {
+  min-width: 0;
+  flex: 1;
+}
+
+.senamhi-station-cutoff {
+  font-size: 11px;
+  font-weight: 500;
+  color: #475569;
+  margin: 1px 0 0;
+  line-height: 1.25;
 }
 
 .senamhi-resumen-metrics {

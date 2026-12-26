@@ -7,7 +7,7 @@
     "SENAMHI Observatorio Red de Lluvia Acumulada (Valores Normales y El Niño 1997-1998)"
   ],
   "total_distritos": 38,
-  "total_estaciones_referencia": 14,
+  "total_estaciones_referencia": 13,
   "distritos": [
     {
       "ubigeo": "140116",
@@ -36,7 +36,7 @@
               "categoria": "Nivel 2 · Peligro moderado",
               "categoria_corta": "Peligro moderado",
               "badge": "amarillo",
-              "porcentaje": 100.0
+              "porcentaje": 100
             }
           ],
           "texto_resumen": "Nivel 2 · Peligro moderado (100% del territorio)"
@@ -50,7 +50,7 @@
             "nivel_maximo": 0,
             "categoria": "Sin lluvias intensas",
             "badge": "blanco",
-            "porcentaje_territorio": 0.0,
+            "porcentaje_territorio": 0,
             "cobertura_territorio": [],
             "texto_resumen": "Sin lluvias intensas previstas en el distrito"
           },
@@ -62,7 +62,7 @@
             "nivel_maximo": 0,
             "categoria": "Sin lluvias intensas",
             "badge": "blanco",
-            "porcentaje_territorio": 0.0,
+            "porcentaje_territorio": 0,
             "cobertura_territorio": [],
             "texto_resumen": "Sin lluvias intensas previstas en el distrito"
           }
@@ -94,7 +94,7 @@
         "latitud": -6.8808,
         "longitud": -79.547,
         "ultima_actualizacion": "2026-12-12",
-        "precipitacion_24h_mm": 0.0,
+        "precipitacion_24h_mm": 0,
         "detalle_24h": "Acumulado diario 24 h (último registro 2026-12-12)",
         "mensual": {
           "anio": 2026,
@@ -115,12 +115,12 @@
           "precipitacion_2026_mm": [
             17.7,
             25.9,
-            0.0,
+            0,
             6.1,
             2.2,
-            0.0,
-            0.0,
-            0.0,
+            0,
+            0,
+            0,
             0.3,
             5.2,
             29.8,
@@ -131,9 +131,9 @@
             7.3,
             22.1,
             24.4,
-            13.0,
-            4.0,
-            1.0,
+            13,
+            4,
+            1,
             1.6,
             0.3,
             1.2,
@@ -147,13 +147,13 @@
             292.3,
             174.9,
             26.3,
-            0.0,
+            0,
             2.1,
-            0.0,
-            0.0,
+            0,
+            0,
             2.1,
-            0.0,
-            7.0,
+            0,
+            7,
             40.6
           ],
           "referencia_historica": "CAYALTI (000320)"
@@ -187,7 +187,7 @@
               "categoria": "Nivel 2 · Peligro moderado",
               "categoria_corta": "Peligro moderado",
               "badge": "amarillo",
-              "porcentaje": 100.0
+              "porcentaje": 100
             }
           ],
           "texto_resumen": "Nivel 2 · Peligro moderado (100% del territorio)"
@@ -201,7 +201,7 @@
             "nivel_maximo": 0,
             "categoria": "Sin lluvias intensas",
             "badge": "blanco",
-            "porcentaje_territorio": 0.0,
+            "porcentaje_territorio": 0,
             "cobertura_territorio": [],
             "texto_resumen": "Sin lluvias intensas previstas en el distrito"
           },
@@ -213,7 +213,7 @@
             "nivel_maximo": 0,
             "categoria": "Sin lluvias intensas",
             "badge": "blanco",
-            "porcentaje_territorio": 0.0,
+            "porcentaje_territorio": 0,
             "cobertura_territorio": [],
             "texto_resumen": "Sin lluvias intensas previstas en el distrito"
           }
@@ -277,8 +277,8 @@
             42.3,
             13.5,
             14.6,
-            0.0,
-            0.0,
+            0,
+            0,
             12.1,
             71.9,
             502.9,
@@ -301,18 +301,18 @@
           ],
           "tiene_nino_97_98": true,
           "nino_97_98_mensual_mm": [
-            719.0,
-            717.0,
-            788.0,
-            343.0,
-            86.0,
-            5.0,
-            0.0,
-            0.0,
-            2.0,
-            0.0,
-            43.0,
-            491.0
+            719,
+            717,
+            788,
+            343,
+            86,
+            5,
+            0,
+            0,
+            2,
+            0,
+            43,
+            491
           ],
           "referencia_historica": "TOCMOCHE (153103)"
         }
@@ -345,7 +345,7 @@
               "categoria": "Nivel 1 · Sin peligro",
               "categoria_corta": "Sin peligro",
               "badge": "blanco",
-              "porcentaje": 100.0
+              "porcentaje": 100
             }
           ],
           "texto_resumen": "Nivel 1 · Sin peligro (100% del territorio)"
@@ -359,7 +359,7 @@
             "nivel_maximo": 0,
             "categoria": "Sin lluvias intensas",
             "badge": "blanco",
-            "porcentaje_territorio": 0.0,
+            "porcentaje_territorio": 0,
             "cobertura_territorio": [],
             "texto_resumen": "Sin lluvias intensas previstas en el distrito"
           },
@@ -371,7 +371,7 @@
             "nivel_maximo": 0,
             "categoria": "Sin lluvias intensas",
             "badge": "blanco",
-            "porcentaje_territorio": 0.0,
+            "porcentaje_territorio": 0,
             "cobertura_territorio": [],
             "texto_resumen": "Sin lluvias intensas previstas en el distrito"
           }
@@ -391,7 +391,7 @@
       },
       "estacion_referencia": {
         "stationId": "106137",
-        "distancia_km": 3.0,
+        "distancia_km": 3,
         "distancia_capital_km": 2.3,
         "capital_distrital": "CHICLAYO",
         "nombre": "CHICLAYO",
@@ -403,7 +403,7 @@
         "latitud": -6.78611,
         "longitud": -79.85301,
         "ultima_actualizacion": "13/12/2026 12:00",
-        "precipitacion_24h_mm": 0.0,
+        "precipitacion_24h_mm": 0,
         "detalle_24h": "Últimas 24 h (24/24 lecturas horarias · corte 13/12/2026 12:00)",
         "mensual": {
           "anio": 2026,
@@ -430,8 +430,8 @@
             null,
             null,
             null,
-            0.0,
-            0.0,
+            0,
+            0,
             12.2,
             1.6
           ],
@@ -470,7 +470,7 @@
               "categoria": "Nivel 2 · Peligro moderado",
               "categoria_corta": "Peligro moderado",
               "badge": "amarillo",
-              "porcentaje": 100.0
+              "porcentaje": 100
             }
           ],
           "texto_resumen": "Nivel 2 · Peligro moderado (100% del territorio)"
@@ -484,7 +484,7 @@
             "nivel_maximo": 0,
             "categoria": "Sin lluvias intensas",
             "badge": "blanco",
-            "porcentaje_territorio": 0.0,
+            "porcentaje_territorio": 0,
             "cobertura_territorio": [],
             "texto_resumen": "Sin lluvias intensas previstas en el distrito"
           },
@@ -496,7 +496,7 @@
             "nivel_maximo": 0,
             "categoria": "Sin lluvias intensas",
             "badge": "blanco",
-            "porcentaje_territorio": 0.0,
+            "porcentaje_territorio": 0,
             "cobertura_territorio": [],
             "texto_resumen": "Sin lluvias intensas previstas en el distrito"
           }
@@ -560,7 +560,7 @@
             7.8,
             0.1,
             0.2,
-            0.0,
+            0,
             0.4,
             3.3,
             21.8,
@@ -602,7 +602,7 @@
               "categoria": "Nivel 2 · Peligro moderado",
               "categoria_corta": "Peligro moderado",
               "badge": "amarillo",
-              "porcentaje": 100.0
+              "porcentaje": 100
             }
           ],
           "texto_resumen": "Nivel 2 · Peligro moderado (100% del territorio)"
@@ -616,7 +616,7 @@
             "nivel_maximo": 0,
             "categoria": "Sin lluvias intensas",
             "badge": "blanco",
-            "porcentaje_territorio": 0.0,
+            "porcentaje_territorio": 0,
             "cobertura_territorio": [],
             "texto_resumen": "Sin lluvias intensas previstas en el distrito"
           },
@@ -628,7 +628,7 @@
             "nivel_maximo": 0,
             "categoria": "Sin lluvias intensas",
             "badge": "blanco",
-            "porcentaje_territorio": 0.0,
+            "porcentaje_territorio": 0,
             "cobertura_territorio": [],
             "texto_resumen": "Sin lluvias intensas previstas en el distrito"
           }
@@ -660,7 +660,7 @@
         "latitud": -6.80141,
         "longitud": -79.60002,
         "ultima_actualizacion": "2026-12-12",
-        "precipitacion_24h_mm": 0.0,
+        "precipitacion_24h_mm": 0,
         "detalle_24h": "Acumulado diario 24 h (último registro 2026-12-12)",
         "mensual": {
           "anio": 2026,
@@ -686,19 +686,19 @@
             4.4,
             0.3,
             1.2,
-            0.0,
-            0.0,
+            0,
+            0,
             10.5,
-            31.0,
+            31,
             37.2
           ],
           "tiene_normal": true,
           "normal_mensual_mm": [
             7.9,
-            25.0,
+            25,
             39.2,
             8.3,
-            1.0,
+            1,
             0.4,
             0.2,
             0.1,
@@ -740,7 +740,7 @@
               "categoria": "Nivel 1 · Sin peligro",
               "categoria_corta": "Sin peligro",
               "badge": "blanco",
-              "porcentaje": 100.0
+              "porcentaje": 100
             }
           ],
           "texto_resumen": "Nivel 1 · Sin peligro (100% del territorio)"
@@ -754,7 +754,7 @@
             "nivel_maximo": 0,
             "categoria": "Sin lluvias intensas",
             "badge": "blanco",
-            "porcentaje_territorio": 0.0,
+            "porcentaje_territorio": 0,
             "cobertura_territorio": [],
             "texto_resumen": "Sin lluvias intensas previstas en el distrito"
           },
@@ -766,7 +766,7 @@
             "nivel_maximo": 0,
             "categoria": "Sin lluvias intensas",
             "badge": "blanco",
-            "porcentaje_territorio": 0.0,
+            "porcentaje_territorio": 0,
             "cobertura_territorio": [],
             "texto_resumen": "Sin lluvias intensas previstas en el distrito"
           }
@@ -821,10 +821,10 @@
             10.1,
             0.3,
             3.3,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
+            0,
+            0,
+            0,
+            0,
             0.2,
             4.4,
             4.9,
@@ -839,10 +839,10 @@
             0.5,
             0.4,
             0.1,
-            0.0,
+            0,
             0.5,
-            1.0,
-            1.0,
+            1,
+            1,
             1.9
           ],
           "tiene_nino_97_98": true,
@@ -850,13 +850,13 @@
             19.5,
             111.7,
             96.6,
-            5.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
+            5,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
             9.3,
             39.5
           ],
@@ -891,7 +891,7 @@
               "categoria": "Nivel 1 · Sin peligro",
               "categoria_corta": "Sin peligro",
               "badge": "blanco",
-              "porcentaje": 100.0
+              "porcentaje": 100
             }
           ],
           "texto_resumen": "Nivel 1 · Sin peligro (100% del territorio)"
@@ -905,7 +905,7 @@
             "nivel_maximo": 0,
             "categoria": "Sin lluvias intensas",
             "badge": "blanco",
-            "porcentaje_territorio": 0.0,
+            "porcentaje_territorio": 0,
             "cobertura_territorio": [],
             "texto_resumen": "Sin lluvias intensas previstas en el distrito"
           },
@@ -917,7 +917,7 @@
             "nivel_maximo": 0,
             "categoria": "Sin lluvias intensas",
             "badge": "blanco",
-            "porcentaje_territorio": 0.0,
+            "porcentaje_territorio": 0,
             "cobertura_territorio": [],
             "texto_resumen": "Sin lluvias intensas previstas en el distrito"
           }
@@ -972,10 +972,10 @@
             10.1,
             0.3,
             3.3,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
+            0,
+            0,
+            0,
+            0,
             0.2,
             4.4,
             4.9,
@@ -990,10 +990,10 @@
             0.5,
             0.4,
             0.1,
-            0.0,
+            0,
             0.5,
-            1.0,
-            1.0,
+            1,
+            1,
             1.9
           ],
           "tiene_nino_97_98": true,
@@ -1001,13 +1001,13 @@
             19.5,
             111.7,
             96.6,
-            5.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
+            5,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
             9.3,
             39.5
           ],
@@ -1063,7 +1063,7 @@
             "nivel_maximo": 0,
             "categoria": "Sin lluvias intensas",
             "badge": "blanco",
-            "porcentaje_territorio": 0.0,
+            "porcentaje_territorio": 0,
             "cobertura_territorio": [],
             "texto_resumen": "Sin lluvias intensas previstas en el distrito"
           },
@@ -1075,7 +1075,7 @@
             "nivel_maximo": 0,
             "categoria": "Sin lluvias intensas",
             "badge": "blanco",
-            "porcentaje_territorio": 0.0,
+            "porcentaje_territorio": 0,
             "cobertura_territorio": [],
             "texto_resumen": "Sin lluvias intensas previstas en el distrito"
           }
@@ -1095,7 +1095,7 @@
       },
       "estacion_referencia": {
         "stationId": "106140",
-        "distancia_km": 12.0,
+        "distancia_km": 12,
         "distancia_capital_km": 9.9,
         "capital_distrital": "FERREÑAFE",
         "nombre": "VISTA FLORIDA",
@@ -1107,7 +1107,7 @@
         "latitud": -6.72775,
         "longitud": -79.78088,
         "ultima_actualizacion": "13/12/2026 11:00",
-        "precipitacion_24h_mm": 0.0,
+        "precipitacion_24h_mm": 0,
         "detalle_24h": "Últimas 24 h (24/24 lecturas horarias · corte 13/12/2026 11:00)",
         "mensual": {
           "anio": 2026,
@@ -1131,13 +1131,13 @@
             1.9,
             3.7,
             0.9,
-            0.0,
+            0,
             null,
-            0.0,
+            0,
             0.1,
             2.4,
             16.5,
-            18.0
+            18
           ],
           "tiene_normal": false,
           "normal_mensual_mm": null,
@@ -1174,7 +1174,7 @@
               "categoria": "Nivel 2 · Peligro moderado",
               "categoria_corta": "Peligro moderado",
               "badge": "amarillo",
-              "porcentaje": 100.0
+              "porcentaje": 100
             }
           ],
           "texto_resumen": "Nivel 2 · Peligro moderado (100% del territorio)"
@@ -1188,7 +1188,7 @@
             "nivel_maximo": 0,
             "categoria": "Sin lluvias intensas",
             "badge": "blanco",
-            "porcentaje_territorio": 0.0,
+            "porcentaje_territorio": 0,
             "cobertura_territorio": [],
             "texto_resumen": "Sin lluvias intensas previstas en el distrito"
           },
@@ -1200,7 +1200,7 @@
             "nivel_maximo": 0,
             "categoria": "Sin lluvias intensas",
             "badge": "blanco",
-            "porcentaje_territorio": 0.0,
+            "porcentaje_territorio": 0,
             "cobertura_territorio": [],
             "texto_resumen": "Sin lluvias intensas previstas en el distrito"
           }
@@ -1220,7 +1220,7 @@
       },
       "estacion_referencia": {
         "stationId": "106047",
-        "distancia_km": 18.0,
+        "distancia_km": 18,
         "distancia_capital_km": 18.5,
         "capital_distrital": "ILLIMO",
         "nombre": "JAYANCA",
@@ -1232,7 +1232,7 @@
         "latitud": -6.33159,
         "longitud": -79.76869,
         "ultima_actualizacion": "2026-12-12",
-        "precipitacion_24h_mm": 0.0,
+        "precipitacion_24h_mm": 0,
         "detalle_24h": "Acumulado diario 24 h (último registro 2026-12-12)",
         "mensual": {
           "anio": 2026,
@@ -1255,12 +1255,12 @@
             133.2,
             23.2,
             4.7,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
             74.3,
             307.3
           ],
@@ -1268,8 +1268,8 @@
           "normal_mensual_mm": [
             18.5,
             37.6,
-            63.0,
-            28.0,
+            63,
+            28,
             10.7,
             1.6,
             0.2,
@@ -1285,14 +1285,14 @@
             466.3,
             539.1,
             61.5,
-            10.0,
+            10,
             0.4,
-            0.0,
-            0.0,
+            0,
+            0,
             0.7,
-            0.0,
+            0,
             7.4,
-            55.0
+            55
           ],
           "referencia_historica": "JAYANCA (000333)"
         }
@@ -1325,7 +1325,7 @@
               "categoria": "Nivel 2 · Peligro moderado",
               "categoria_corta": "Peligro moderado",
               "badge": "amarillo",
-              "porcentaje": 100.0
+              "porcentaje": 100
             }
           ],
           "texto_resumen": "Nivel 2 · Peligro moderado (100% del territorio)"
@@ -1339,7 +1339,7 @@
             "nivel_maximo": 0,
             "categoria": "Sin lluvias intensas",
             "badge": "blanco",
-            "porcentaje_territorio": 0.0,
+            "porcentaje_territorio": 0,
             "cobertura_territorio": [],
             "texto_resumen": "Sin lluvias intensas previstas en el distrito"
           },
@@ -1351,7 +1351,7 @@
             "nivel_maximo": 0,
             "categoria": "Sin lluvias intensas",
             "badge": "blanco",
-            "porcentaje_territorio": 0.0,
+            "porcentaje_territorio": 0,
             "cobertura_territorio": [],
             "texto_resumen": "Sin lluvias intensas previstas en el distrito"
           }
@@ -1415,8 +1415,8 @@
             42.3,
             13.5,
             14.6,
-            0.0,
-            0.0,
+            0,
+            0,
             12.1,
             71.9,
             502.9,
@@ -1439,18 +1439,18 @@
           ],
           "tiene_nino_97_98": true,
           "nino_97_98_mensual_mm": [
-            719.0,
-            717.0,
-            788.0,
-            343.0,
-            86.0,
-            5.0,
-            0.0,
-            0.0,
-            2.0,
-            0.0,
-            43.0,
-            491.0
+            719,
+            717,
+            788,
+            343,
+            86,
+            5,
+            0,
+            0,
+            2,
+            0,
+            43,
+            491
           ],
           "referencia_historica": "TOCMOCHE (153103)"
         }
@@ -1483,7 +1483,7 @@
               "categoria": "Nivel 2 · Peligro moderado",
               "categoria_corta": "Peligro moderado",
               "badge": "amarillo",
-              "porcentaje": 100.0
+              "porcentaje": 100
             }
           ],
           "texto_resumen": "Nivel 2 · Peligro moderado (100% del territorio)"
@@ -1497,7 +1497,7 @@
             "nivel_maximo": 0,
             "categoria": "Sin lluvias intensas",
             "badge": "blanco",
-            "porcentaje_territorio": 0.0,
+            "porcentaje_territorio": 0,
             "cobertura_territorio": [],
             "texto_resumen": "Sin lluvias intensas previstas en el distrito"
           },
@@ -1509,7 +1509,7 @@
             "nivel_maximo": 0,
             "categoria": "Sin lluvias intensas",
             "badge": "blanco",
-            "porcentaje_territorio": 0.0,
+            "porcentaje_territorio": 0,
             "cobertura_territorio": [],
             "texto_resumen": "Sin lluvias intensas previstas en el distrito"
           }
@@ -1541,7 +1541,7 @@
         "latitud": -6.33159,
         "longitud": -79.76869,
         "ultima_actualizacion": "2026-12-12",
-        "precipitacion_24h_mm": 0.0,
+        "precipitacion_24h_mm": 0,
         "detalle_24h": "Acumulado diario 24 h (último registro 2026-12-12)",
         "mensual": {
           "anio": 2026,
@@ -1564,12 +1564,12 @@
             133.2,
             23.2,
             4.7,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
             74.3,
             307.3
           ],
@@ -1577,8 +1577,8 @@
           "normal_mensual_mm": [
             18.5,
             37.6,
-            63.0,
-            28.0,
+            63,
+            28,
             10.7,
             1.6,
             0.2,
@@ -1594,14 +1594,14 @@
             466.3,
             539.1,
             61.5,
-            10.0,
+            10,
             0.4,
-            0.0,
-            0.0,
+            0,
+            0,
             0.7,
-            0.0,
+            0,
             7.4,
-            55.0
+            55
           ],
           "referencia_historica": "JAYANCA (000333)"
         }
@@ -1634,7 +1634,7 @@
               "categoria": "Nivel 1 · Sin peligro",
               "categoria_corta": "Sin peligro",
               "badge": "blanco",
-              "porcentaje": 100.0
+              "porcentaje": 100
             }
           ],
           "texto_resumen": "Nivel 1 · Sin peligro (100% del territorio)"
@@ -1648,7 +1648,7 @@
             "nivel_maximo": 0,
             "categoria": "Sin lluvias intensas",
             "badge": "blanco",
-            "porcentaje_territorio": 0.0,
+            "porcentaje_territorio": 0,
             "cobertura_territorio": [],
             "texto_resumen": "Sin lluvias intensas previstas en el distrito"
           },
@@ -1660,7 +1660,7 @@
             "nivel_maximo": 0,
             "categoria": "Sin lluvias intensas",
             "badge": "blanco",
-            "porcentaje_territorio": 0.0,
+            "porcentaje_territorio": 0,
             "cobertura_territorio": [],
             "texto_resumen": "Sin lluvias intensas previstas en el distrito"
           }
@@ -1692,7 +1692,7 @@
         "latitud": -6.78611,
         "longitud": -79.85301,
         "ultima_actualizacion": "13/12/2026 12:00",
-        "precipitacion_24h_mm": 0.0,
+        "precipitacion_24h_mm": 0,
         "detalle_24h": "Últimas 24 h (24/24 lecturas horarias · corte 13/12/2026 12:00)",
         "mensual": {
           "anio": 2026,
@@ -1719,8 +1719,8 @@
             null,
             null,
             null,
-            0.0,
-            0.0,
+            0,
+            0,
             12.2,
             1.6
           ],
@@ -1759,7 +1759,7 @@
               "categoria": "Nivel 1 · Sin peligro",
               "categoria_corta": "Sin peligro",
               "badge": "blanco",
-              "porcentaje": 100.0
+              "porcentaje": 100
             }
           ],
           "texto_resumen": "Nivel 1 · Sin peligro (100% del territorio)"
@@ -1773,7 +1773,7 @@
             "nivel_maximo": 0,
             "categoria": "Sin lluvias intensas",
             "badge": "blanco",
-            "porcentaje_territorio": 0.0,
+            "porcentaje_territorio": 0,
             "cobertura_territorio": [],
             "texto_resumen": "Sin lluvias intensas previstas en el distrito"
           },
@@ -1785,7 +1785,7 @@
             "nivel_maximo": 0,
             "categoria": "Sin lluvias intensas",
             "badge": "blanco",
-            "porcentaje_territorio": 0.0,
+            "porcentaje_territorio": 0,
             "cobertura_territorio": [],
             "texto_resumen": "Sin lluvias intensas previstas en el distrito"
           }
@@ -1817,7 +1817,7 @@
         "latitud": -6.78611,
         "longitud": -79.85301,
         "ultima_actualizacion": "13/12/2026 12:00",
-        "precipitacion_24h_mm": 0.0,
+        "precipitacion_24h_mm": 0,
         "detalle_24h": "Últimas 24 h (24/24 lecturas horarias · corte 13/12/2026 12:00)",
         "mensual": {
           "anio": 2026,
@@ -1844,8 +1844,8 @@
             null,
             null,
             null,
-            0.0,
-            0.0,
+            0,
+            0,
             12.2,
             1.6
           ],
@@ -1905,7 +1905,7 @@
             "nivel_maximo": 0,
             "categoria": "Sin lluvias intensas",
             "badge": "blanco",
-            "porcentaje_territorio": 0.0,
+            "porcentaje_territorio": 0,
             "cobertura_territorio": [],
             "texto_resumen": "Sin lluvias intensas previstas en el distrito"
           },
@@ -1917,7 +1917,7 @@
             "nivel_maximo": 0,
             "categoria": "Sin lluvias intensas",
             "badge": "blanco",
-            "porcentaje_territorio": 0.0,
+            "porcentaje_territorio": 0,
             "cobertura_territorio": [],
             "texto_resumen": "Sin lluvias intensas previstas en el distrito"
           }
@@ -1949,7 +1949,7 @@
         "latitud": -7.11887,
         "longitud": -79.56118,
         "ultima_actualizacion": "2026-12-11",
-        "precipitacion_24h_mm": 0.0,
+        "precipitacion_24h_mm": 0,
         "detalle_24h": "Acumulado diario 24 h (último registro 2026-12-11)",
         "mensual": {
           "anio": 2026,
@@ -1971,12 +1971,12 @@
             14.6,
             12.8,
             2.8,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
             2.5,
             13.1,
             21.5
@@ -2016,7 +2016,7 @@
               "categoria": "Nivel 1 · Sin peligro",
               "categoria_corta": "Sin peligro",
               "badge": "blanco",
-              "porcentaje": 100.0
+              "porcentaje": 100
             }
           ],
           "texto_resumen": "Nivel 1 · Sin peligro (100% del territorio)"
@@ -2030,7 +2030,7 @@
             "nivel_maximo": 0,
             "categoria": "Sin lluvias intensas",
             "badge": "blanco",
-            "porcentaje_territorio": 0.0,
+            "porcentaje_territorio": 0,
             "cobertura_territorio": [],
             "texto_resumen": "Sin lluvias intensas previstas en el distrito"
           },
@@ -2042,7 +2042,7 @@
             "nivel_maximo": 0,
             "categoria": "Sin lluvias intensas",
             "badge": "blanco",
-            "porcentaje_territorio": 0.0,
+            "porcentaje_territorio": 0,
             "cobertura_territorio": [],
             "texto_resumen": "Sin lluvias intensas previstas en el distrito"
           }
@@ -2074,7 +2074,7 @@
         "latitud": -6.73438,
         "longitud": -79.90983,
         "ultima_actualizacion": "13/12/2026 12:00",
-        "precipitacion_24h_mm": 0.0,
+        "precipitacion_24h_mm": 0,
         "detalle_24h": "Últimas 24 h (24/24 lecturas horarias · corte 13/12/2026 12:00)",
         "mensual": {
           "anio": 2026,
@@ -2124,17 +2124,17 @@
           "tiene_nino_97_98": true,
           "nino_97_98_mensual_mm": [
             42.1,
-            110.0,
+            110,
             116.2,
             7.2,
-            2.0,
-            0.0,
-            0.0,
-            0.0,
+            2,
+            0,
+            0,
+            0,
             0.1,
             0.8,
             4.4,
-            28.0
+            28
           ],
           "referencia_historica": "LAMBAYEQUE (000301)"
         }
@@ -2188,7 +2188,7 @@
             "nivel_maximo": 0,
             "categoria": "Sin lluvias intensas",
             "badge": "blanco",
-            "porcentaje_territorio": 0.0,
+            "porcentaje_territorio": 0,
             "cobertura_territorio": [],
             "texto_resumen": "Sin lluvias intensas previstas en el distrito"
           },
@@ -2200,7 +2200,7 @@
             "nivel_maximo": 0,
             "categoria": "Sin lluvias intensas",
             "badge": "blanco",
-            "porcentaje_territorio": 0.0,
+            "porcentaje_territorio": 0,
             "cobertura_territorio": [],
             "texto_resumen": "Sin lluvias intensas previstas en el distrito"
           }
@@ -2232,7 +2232,7 @@
         "latitud": -6.72775,
         "longitud": -79.78088,
         "ultima_actualizacion": "13/12/2026 11:00",
-        "precipitacion_24h_mm": 0.0,
+        "precipitacion_24h_mm": 0,
         "detalle_24h": "Últimas 24 h (24/24 lecturas horarias · corte 13/12/2026 11:00)",
         "mensual": {
           "anio": 2026,
@@ -2256,13 +2256,13 @@
             1.9,
             3.7,
             0.9,
-            0.0,
+            0,
             null,
-            0.0,
+            0,
             0.1,
             2.4,
             16.5,
-            18.0
+            18
           ],
           "tiene_normal": false,
           "normal_mensual_mm": null,
@@ -2320,7 +2320,7 @@
             "nivel_maximo": 0,
             "categoria": "Sin lluvias intensas",
             "badge": "blanco",
-            "porcentaje_territorio": 0.0,
+            "porcentaje_territorio": 0,
             "cobertura_territorio": [],
             "texto_resumen": "Sin lluvias intensas previstas en el distrito"
           },
@@ -2332,7 +2332,7 @@
             "nivel_maximo": 0,
             "categoria": "Sin lluvias intensas",
             "badge": "blanco",
-            "porcentaje_territorio": 0.0,
+            "porcentaje_territorio": 0,
             "cobertura_territorio": [],
             "texto_resumen": "Sin lluvias intensas previstas en el distrito"
           }
@@ -2351,21 +2351,21 @@
         }
       },
       "estacion_referencia": {
-        "stationId": "106108",
+        "stationId": "106148",
         "distancia_km": 19.2,
         "distancia_capital_km": 21.3,
         "capital_distrital": "MOCHUMI",
         "nombre": "LAMBAYEQUE",
-        "subTypeId": "C",
-        "tipo": "Convencional",
-        "categoria": "CP",
+        "subTypeId": "A",
+        "tipo": "Automática",
+        "categoria": "EMA",
         "departamento": "Lambayeque",
         "altitud_m": 18,
         "latitud": -6.73438,
-        "longitud": -79.90894,
-        "ultima_actualizacion": "2026-12-12",
-        "precipitacion_24h_mm": 0.0,
-        "detalle_24h": "Acumulado diario 24 h (último registro 2026-12-12)",
+        "longitud": -79.90983,
+        "ultima_actualizacion": "13/12/2026 12:00",
+        "precipitacion_24h_mm": 0,
+        "detalle_24h": "Últimas 24 h (24/24 lecturas horarias · corte 13/12/2026 12:00)",
         "mensual": {
           "anio": 2026,
           "meses": [
@@ -2383,18 +2383,18 @@
             "Dic"
           ],
           "precipitacion_2026_mm": [
-            6.8,
-            27.3,
-            4.5,
-            5.3,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.6,
-            14.0,
-            13.9
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            0.4,
+            11.8,
+            17.4
           ],
           "tiene_normal": true,
           "normal_mensual_mm": [
@@ -2414,17 +2414,17 @@
           "tiene_nino_97_98": true,
           "nino_97_98_mensual_mm": [
             42.1,
-            110.0,
+            110,
             116.2,
             7.2,
-            2.0,
-            0.0,
-            0.0,
-            0.0,
+            2,
+            0,
+            0,
+            0,
             0.1,
             0.8,
             4.4,
-            28.0
+            28
           ],
           "referencia_historica": "LAMBAYEQUE (000301)"
         }
@@ -2457,7 +2457,7 @@
               "categoria": "Nivel 1 · Sin peligro",
               "categoria_corta": "Sin peligro",
               "badge": "blanco",
-              "porcentaje": 100.0
+              "porcentaje": 100
             }
           ],
           "texto_resumen": "Nivel 1 · Sin peligro (100% del territorio)"
@@ -2471,7 +2471,7 @@
             "nivel_maximo": 0,
             "categoria": "Sin lluvias intensas",
             "badge": "blanco",
-            "porcentaje_territorio": 0.0,
+            "porcentaje_territorio": 0,
             "cobertura_territorio": [],
             "texto_resumen": "Sin lluvias intensas previstas en el distrito"
           },
@@ -2483,7 +2483,7 @@
             "nivel_maximo": 0,
             "categoria": "Sin lluvias intensas",
             "badge": "blanco",
-            "porcentaje_territorio": 0.0,
+            "porcentaje_territorio": 0,
             "cobertura_territorio": [],
             "texto_resumen": "Sin lluvias intensas previstas en el distrito"
           }
@@ -2538,10 +2538,10 @@
             10.1,
             0.3,
             3.3,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
+            0,
+            0,
+            0,
+            0,
             0.2,
             4.4,
             4.9,
@@ -2556,10 +2556,10 @@
             0.5,
             0.4,
             0.1,
-            0.0,
+            0,
             0.5,
-            1.0,
-            1.0,
+            1,
+            1,
             1.9
           ],
           "tiene_nino_97_98": true,
@@ -2567,13 +2567,13 @@
             19.5,
             111.7,
             96.6,
-            5.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
+            5,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
             9.3,
             39.5
           ],
@@ -2608,7 +2608,7 @@
               "categoria": "Nivel 2 · Peligro moderado",
               "categoria_corta": "Peligro moderado",
               "badge": "amarillo",
-              "porcentaje": 100.0
+              "porcentaje": 100
             }
           ],
           "texto_resumen": "Nivel 2 · Peligro moderado (100% del territorio)"
@@ -2622,7 +2622,7 @@
             "nivel_maximo": 0,
             "categoria": "Sin lluvias intensas",
             "badge": "blanco",
-            "porcentaje_territorio": 0.0,
+            "porcentaje_territorio": 0,
             "cobertura_territorio": [],
             "texto_resumen": "Sin lluvias intensas previstas en el distrito"
           },
@@ -2634,7 +2634,7 @@
             "nivel_maximo": 0,
             "categoria": "Sin lluvias intensas",
             "badge": "blanco",
-            "porcentaje_territorio": 0.0,
+            "porcentaje_territorio": 0,
             "cobertura_territorio": [],
             "texto_resumen": "Sin lluvias intensas previstas en el distrito"
           }
@@ -2761,7 +2761,7 @@
             "nivel_maximo": 0,
             "categoria": "Sin lluvias intensas",
             "badge": "blanco",
-            "porcentaje_territorio": 0.0,
+            "porcentaje_territorio": 0,
             "cobertura_territorio": [],
             "texto_resumen": "Sin lluvias intensas previstas en el distrito"
           },
@@ -2773,7 +2773,7 @@
             "nivel_maximo": 0,
             "categoria": "Sin lluvias intensas",
             "badge": "blanco",
-            "porcentaje_territorio": 0.0,
+            "porcentaje_territorio": 0,
             "cobertura_territorio": [],
             "texto_resumen": "Sin lluvias intensas previstas en el distrito"
           }
@@ -2805,7 +2805,7 @@
         "latitud": -6.73438,
         "longitud": -79.90983,
         "ultima_actualizacion": "13/12/2026 12:00",
-        "precipitacion_24h_mm": 0.0,
+        "precipitacion_24h_mm": 0,
         "detalle_24h": "Últimas 24 h (24/24 lecturas horarias · corte 13/12/2026 12:00)",
         "mensual": {
           "anio": 2026,
@@ -2855,17 +2855,17 @@
           "tiene_nino_97_98": true,
           "nino_97_98_mensual_mm": [
             42.1,
-            110.0,
+            110,
             116.2,
             7.2,
-            2.0,
-            0.0,
-            0.0,
-            0.0,
+            2,
+            0,
+            0,
+            0,
             0.1,
             0.8,
             4.4,
-            28.0
+            28
           ],
           "referencia_historica": "LAMBAYEQUE (000301)"
         }
@@ -2898,7 +2898,7 @@
               "categoria": "Nivel 2 · Peligro moderado",
               "categoria_corta": "Peligro moderado",
               "badge": "amarillo",
-              "porcentaje": 100.0
+              "porcentaje": 100
             }
           ],
           "texto_resumen": "Nivel 2 · Peligro moderado (100% del territorio)"
@@ -2912,7 +2912,7 @@
             "nivel_maximo": 0,
             "categoria": "Sin lluvias intensas",
             "badge": "blanco",
-            "porcentaje_territorio": 0.0,
+            "porcentaje_territorio": 0,
             "cobertura_territorio": [],
             "texto_resumen": "Sin lluvias intensas previstas en el distrito"
           },
@@ -2924,7 +2924,7 @@
             "nivel_maximo": 0,
             "categoria": "Sin lluvias intensas",
             "badge": "blanco",
-            "porcentaje_territorio": 0.0,
+            "porcentaje_territorio": 0,
             "cobertura_territorio": [],
             "texto_resumen": "Sin lluvias intensas previstas en el distrito"
           }
@@ -2963,7 +2963,7 @@
         "latitud": -6.86394,
         "longitud": -79.32062,
         "ultima_actualizacion": "2026-12-12",
-        "precipitacion_24h_mm": 5.0,
+        "precipitacion_24h_mm": 5,
         "detalle_24h": "Acumulado diario 24 h (último registro 2026-12-12)",
         "mensual": {
           "anio": 2026,
@@ -2987,9 +2987,9 @@
             26.2,
             3.2,
             10.9,
-            0.0,
-            0.0,
-            0.0,
+            0,
+            0,
+            0,
             5.9,
             8.6,
             99.9,
@@ -3002,7 +3002,7 @@
             118.8,
             37.8,
             7.5,
-            3.0,
+            3,
             1.5,
             0.7,
             4.2,
@@ -3014,12 +3014,12 @@
           "nino_97_98_mensual_mm": [
             522.2,
             868.7,
-            1012.0,
+            1012,
             192.5,
             20.6,
             11.3,
-            0.0,
-            0.0,
+            0,
+            0,
             2.4,
             2.6,
             79.8,
@@ -3056,7 +3056,7 @@
               "categoria": "Nivel 3 · Peligro fuerte",
               "categoria_corta": "Peligro fuerte",
               "badge": "naranja",
-              "porcentaje": 21.0
+              "porcentaje": 21
             },
             {
               "nivel": 2,
@@ -3084,7 +3084,7 @@
             "nivel_maximo": 0,
             "categoria": "Sin lluvias intensas",
             "badge": "blanco",
-            "porcentaje_territorio": 0.0,
+            "porcentaje_territorio": 0,
             "cobertura_territorio": [],
             "texto_resumen": "Sin lluvias intensas previstas en el distrito"
           },
@@ -3096,7 +3096,7 @@
             "nivel_maximo": 0,
             "categoria": "Sin lluvias intensas",
             "badge": "blanco",
-            "porcentaje_territorio": 0.0,
+            "porcentaje_territorio": 0,
             "cobertura_territorio": [],
             "texto_resumen": "Sin lluvias intensas previstas en el distrito"
           }
@@ -3135,7 +3135,7 @@
         "latitud": -5.90559,
         "longitud": -79.81241,
         "ultima_actualizacion": "13/12/2026 12:00",
-        "precipitacion_24h_mm": 0.0,
+        "precipitacion_24h_mm": 0,
         "detalle_24h": "Últimas 24 h (24/24 lecturas horarias · corte 13/12/2026 12:00)",
         "mensual": {
           "anio": 2026,
@@ -3202,7 +3202,7 @@
               "categoria": "Nivel 2 · Peligro moderado",
               "categoria_corta": "Peligro moderado",
               "badge": "amarillo",
-              "porcentaje": 100.0
+              "porcentaje": 100
             }
           ],
           "texto_resumen": "Nivel 2 · Peligro moderado (100% del territorio)"
@@ -3216,7 +3216,7 @@
             "nivel_maximo": 0,
             "categoria": "Sin lluvias intensas",
             "badge": "blanco",
-            "porcentaje_territorio": 0.0,
+            "porcentaje_territorio": 0,
             "cobertura_territorio": [],
             "texto_resumen": "Sin lluvias intensas previstas en el distrito"
           },
@@ -3228,7 +3228,7 @@
             "nivel_maximo": 0,
             "categoria": "Sin lluvias intensas",
             "badge": "blanco",
-            "porcentaje_territorio": 0.0,
+            "porcentaje_territorio": 0,
             "cobertura_territorio": [],
             "texto_resumen": "Sin lluvias intensas previstas en el distrito"
           }
@@ -3267,7 +3267,7 @@
         "latitud": -6.86394,
         "longitud": -79.32062,
         "ultima_actualizacion": "2026-12-12",
-        "precipitacion_24h_mm": 5.0,
+        "precipitacion_24h_mm": 5,
         "detalle_24h": "Acumulado diario 24 h (último registro 2026-12-12)",
         "mensual": {
           "anio": 2026,
@@ -3291,9 +3291,9 @@
             26.2,
             3.2,
             10.9,
-            0.0,
-            0.0,
-            0.0,
+            0,
+            0,
+            0,
             5.9,
             8.6,
             99.9,
@@ -3306,7 +3306,7 @@
             118.8,
             37.8,
             7.5,
-            3.0,
+            3,
             1.5,
             0.7,
             4.2,
@@ -3318,12 +3318,12 @@
           "nino_97_98_mensual_mm": [
             522.2,
             868.7,
-            1012.0,
+            1012,
             192.5,
             20.6,
             11.3,
-            0.0,
-            0.0,
+            0,
+            0,
             2.4,
             2.6,
             79.8,
@@ -3360,7 +3360,7 @@
               "categoria": "Nivel 2 · Peligro moderado",
               "categoria_corta": "Peligro moderado",
               "badge": "amarillo",
-              "porcentaje": 100.0
+              "porcentaje": 100
             }
           ],
           "texto_resumen": "Nivel 2 · Peligro moderado (100% del territorio)"
@@ -3374,7 +3374,7 @@
             "nivel_maximo": 0,
             "categoria": "Sin lluvias intensas",
             "badge": "blanco",
-            "porcentaje_territorio": 0.0,
+            "porcentaje_territorio": 0,
             "cobertura_territorio": [],
             "texto_resumen": "Sin lluvias intensas previstas en el distrito"
           },
@@ -3386,7 +3386,7 @@
             "nivel_maximo": 0,
             "categoria": "Sin lluvias intensas",
             "badge": "blanco",
-            "porcentaje_territorio": 0.0,
+            "porcentaje_territorio": 0,
             "cobertura_territorio": [],
             "texto_resumen": "Sin lluvias intensas previstas en el distrito"
           }
@@ -3418,7 +3418,7 @@
         "latitud": -6.33159,
         "longitud": -79.76869,
         "ultima_actualizacion": "2026-12-12",
-        "precipitacion_24h_mm": 0.0,
+        "precipitacion_24h_mm": 0,
         "detalle_24h": "Acumulado diario 24 h (último registro 2026-12-12)",
         "mensual": {
           "anio": 2026,
@@ -3441,12 +3441,12 @@
             133.2,
             23.2,
             4.7,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
             74.3,
             307.3
           ],
@@ -3454,8 +3454,8 @@
           "normal_mensual_mm": [
             18.5,
             37.6,
-            63.0,
-            28.0,
+            63,
+            28,
             10.7,
             1.6,
             0.2,
@@ -3471,14 +3471,14 @@
             466.3,
             539.1,
             61.5,
-            10.0,
+            10,
             0.4,
-            0.0,
-            0.0,
+            0,
+            0,
             0.7,
-            0.0,
+            0,
             7.4,
-            55.0
+            55
           ],
           "referencia_historica": "JAYANCA (000333)"
         }
@@ -3511,7 +3511,7 @@
               "categoria": "Nivel 2 · Peligro moderado",
               "categoria_corta": "Peligro moderado",
               "badge": "amarillo",
-              "porcentaje": 100.0
+              "porcentaje": 100
             }
           ],
           "texto_resumen": "Nivel 2 · Peligro moderado (100% del territorio)"
@@ -3525,7 +3525,7 @@
             "nivel_maximo": 0,
             "categoria": "Sin lluvias intensas",
             "badge": "blanco",
-            "porcentaje_territorio": 0.0,
+            "porcentaje_territorio": 0,
             "cobertura_territorio": [],
             "texto_resumen": "Sin lluvias intensas previstas en el distrito"
           },
@@ -3537,7 +3537,7 @@
             "nivel_maximo": 0,
             "categoria": "Sin lluvias intensas",
             "badge": "blanco",
-            "porcentaje_territorio": 0.0,
+            "porcentaje_territorio": 0,
             "cobertura_territorio": [],
             "texto_resumen": "Sin lluvias intensas previstas en el distrito"
           }
@@ -3569,7 +3569,7 @@
         "latitud": -6.80141,
         "longitud": -79.60002,
         "ultima_actualizacion": "2026-12-12",
-        "precipitacion_24h_mm": 0.0,
+        "precipitacion_24h_mm": 0,
         "detalle_24h": "Acumulado diario 24 h (último registro 2026-12-12)",
         "mensual": {
           "anio": 2026,
@@ -3595,19 +3595,19 @@
             4.4,
             0.3,
             1.2,
-            0.0,
-            0.0,
+            0,
+            0,
             10.5,
-            31.0,
+            31,
             37.2
           ],
           "tiene_normal": true,
           "normal_mensual_mm": [
             7.9,
-            25.0,
+            25,
             39.2,
             8.3,
-            1.0,
+            1,
             0.4,
             0.2,
             0.1,
@@ -3649,7 +3649,7 @@
               "categoria": "Nivel 1 · Sin peligro",
               "categoria_corta": "Sin peligro",
               "badge": "blanco",
-              "porcentaje": 100.0
+              "porcentaje": 100
             }
           ],
           "texto_resumen": "Nivel 1 · Sin peligro (100% del territorio)"
@@ -3663,7 +3663,7 @@
             "nivel_maximo": 0,
             "categoria": "Sin lluvias intensas",
             "badge": "blanco",
-            "porcentaje_territorio": 0.0,
+            "porcentaje_territorio": 0,
             "cobertura_territorio": [],
             "texto_resumen": "Sin lluvias intensas previstas en el distrito"
           },
@@ -3675,7 +3675,7 @@
             "nivel_maximo": 0,
             "categoria": "Sin lluvias intensas",
             "badge": "blanco",
-            "porcentaje_territorio": 0.0,
+            "porcentaje_territorio": 0,
             "cobertura_territorio": [],
             "texto_resumen": "Sin lluvias intensas previstas en el distrito"
           }
@@ -3707,7 +3707,7 @@
         "latitud": -6.72775,
         "longitud": -79.78088,
         "ultima_actualizacion": "13/12/2026 11:00",
-        "precipitacion_24h_mm": 0.0,
+        "precipitacion_24h_mm": 0,
         "detalle_24h": "Últimas 24 h (24/24 lecturas horarias · corte 13/12/2026 11:00)",
         "mensual": {
           "anio": 2026,
@@ -3731,13 +3731,13 @@
             1.9,
             3.7,
             0.9,
-            0.0,
+            0,
             null,
-            0.0,
+            0,
             0.1,
             2.4,
             16.5,
-            18.0
+            18
           ],
           "tiene_normal": false,
           "normal_mensual_mm": null,
@@ -3774,7 +3774,7 @@
               "categoria": "Nivel 1 · Sin peligro",
               "categoria_corta": "Sin peligro",
               "badge": "blanco",
-              "porcentaje": 100.0
+              "porcentaje": 100
             }
           ],
           "texto_resumen": "Nivel 1 · Sin peligro (100% del territorio)"
@@ -3788,7 +3788,7 @@
             "nivel_maximo": 0,
             "categoria": "Sin lluvias intensas",
             "badge": "blanco",
-            "porcentaje_territorio": 0.0,
+            "porcentaje_territorio": 0,
             "cobertura_territorio": [],
             "texto_resumen": "Sin lluvias intensas previstas en el distrito"
           },
@@ -3800,7 +3800,7 @@
             "nivel_maximo": 0,
             "categoria": "Sin lluvias intensas",
             "badge": "blanco",
-            "porcentaje_territorio": 0.0,
+            "porcentaje_territorio": 0,
             "cobertura_territorio": [],
             "texto_resumen": "Sin lluvias intensas previstas en el distrito"
           }
@@ -3832,7 +3832,7 @@
         "latitud": -6.78611,
         "longitud": -79.85301,
         "ultima_actualizacion": "13/12/2026 12:00",
-        "precipitacion_24h_mm": 0.0,
+        "precipitacion_24h_mm": 0,
         "detalle_24h": "Últimas 24 h (24/24 lecturas horarias · corte 13/12/2026 12:00)",
         "mensual": {
           "anio": 2026,
@@ -3859,8 +3859,8 @@
             null,
             null,
             null,
-            0.0,
-            0.0,
+            0,
+            0,
             12.2,
             1.6
           ],
@@ -3899,7 +3899,7 @@
               "categoria": "Nivel 2 · Peligro moderado",
               "categoria_corta": "Peligro moderado",
               "badge": "amarillo",
-              "porcentaje": 100.0
+              "porcentaje": 100
             }
           ],
           "texto_resumen": "Nivel 2 · Peligro moderado (100% del territorio)"
@@ -3913,7 +3913,7 @@
             "nivel_maximo": 0,
             "categoria": "Sin lluvias intensas",
             "badge": "blanco",
-            "porcentaje_territorio": 0.0,
+            "porcentaje_territorio": 0,
             "cobertura_territorio": [],
             "texto_resumen": "Sin lluvias intensas previstas en el distrito"
           },
@@ -3925,7 +3925,7 @@
             "nivel_maximo": 0,
             "categoria": "Sin lluvias intensas",
             "badge": "blanco",
-            "porcentaje_territorio": 0.0,
+            "porcentaje_territorio": 0,
             "cobertura_territorio": [],
             "texto_resumen": "Sin lluvias intensas previstas en el distrito"
           }
@@ -3957,7 +3957,7 @@
         "latitud": -6.33159,
         "longitud": -79.76869,
         "ultima_actualizacion": "2026-12-12",
-        "precipitacion_24h_mm": 0.0,
+        "precipitacion_24h_mm": 0,
         "detalle_24h": "Acumulado diario 24 h (último registro 2026-12-12)",
         "mensual": {
           "anio": 2026,
@@ -3980,12 +3980,12 @@
             133.2,
             23.2,
             4.7,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
             74.3,
             307.3
           ],
@@ -3993,8 +3993,8 @@
           "normal_mensual_mm": [
             18.5,
             37.6,
-            63.0,
-            28.0,
+            63,
+            28,
             10.7,
             1.6,
             0.2,
@@ -4010,14 +4010,14 @@
             466.3,
             539.1,
             61.5,
-            10.0,
+            10,
             0.4,
-            0.0,
-            0.0,
+            0,
+            0,
             0.7,
-            0.0,
+            0,
             7.4,
-            55.0
+            55
           ],
           "referencia_historica": "JAYANCA (000333)"
         }
@@ -4050,7 +4050,7 @@
               "categoria": "Nivel 1 · Sin peligro",
               "categoria_corta": "Sin peligro",
               "badge": "blanco",
-              "porcentaje": 100.0
+              "porcentaje": 100
             }
           ],
           "texto_resumen": "Nivel 1 · Sin peligro (100% del territorio)"
@@ -4064,7 +4064,7 @@
             "nivel_maximo": 0,
             "categoria": "Sin lluvias intensas",
             "badge": "blanco",
-            "porcentaje_territorio": 0.0,
+            "porcentaje_territorio": 0,
             "cobertura_territorio": [],
             "texto_resumen": "Sin lluvias intensas previstas en el distrito"
           },
@@ -4076,7 +4076,7 @@
             "nivel_maximo": 0,
             "categoria": "Sin lluvias intensas",
             "badge": "blanco",
-            "porcentaje_territorio": 0.0,
+            "porcentaje_territorio": 0,
             "cobertura_territorio": [],
             "texto_resumen": "Sin lluvias intensas previstas en el distrito"
           }
@@ -4108,7 +4108,7 @@
         "latitud": -6.72775,
         "longitud": -79.78088,
         "ultima_actualizacion": "13/12/2026 11:00",
-        "precipitacion_24h_mm": 0.0,
+        "precipitacion_24h_mm": 0,
         "detalle_24h": "Últimas 24 h (24/24 lecturas horarias · corte 13/12/2026 11:00)",
         "mensual": {
           "anio": 2026,
@@ -4132,13 +4132,13 @@
             1.9,
             3.7,
             0.9,
-            0.0,
+            0,
             null,
-            0.0,
+            0,
             0.1,
             2.4,
             16.5,
-            18.0
+            18
           ],
           "tiene_normal": false,
           "normal_mensual_mm": null,
@@ -4175,7 +4175,7 @@
               "categoria": "Nivel 2 · Peligro moderado",
               "categoria_corta": "Peligro moderado",
               "badge": "amarillo",
-              "porcentaje": 100.0
+              "porcentaje": 100
             }
           ],
           "texto_resumen": "Nivel 2 · Peligro moderado (100% del territorio)"
@@ -4189,7 +4189,7 @@
             "nivel_maximo": 0,
             "categoria": "Sin lluvias intensas",
             "badge": "blanco",
-            "porcentaje_territorio": 0.0,
+            "porcentaje_territorio": 0,
             "cobertura_territorio": [],
             "texto_resumen": "Sin lluvias intensas previstas en el distrito"
           },
@@ -4201,7 +4201,7 @@
             "nivel_maximo": 0,
             "categoria": "Sin lluvias intensas",
             "badge": "blanco",
-            "porcentaje_territorio": 0.0,
+            "porcentaje_territorio": 0,
             "cobertura_territorio": [],
             "texto_resumen": "Sin lluvias intensas previstas en el distrito"
           }
@@ -4233,7 +4233,7 @@
         "latitud": -6.80141,
         "longitud": -79.60002,
         "ultima_actualizacion": "2026-12-12",
-        "precipitacion_24h_mm": 0.0,
+        "precipitacion_24h_mm": 0,
         "detalle_24h": "Acumulado diario 24 h (último registro 2026-12-12)",
         "mensual": {
           "anio": 2026,
@@ -4259,19 +4259,19 @@
             4.4,
             0.3,
             1.2,
-            0.0,
-            0.0,
+            0,
+            0,
             10.5,
-            31.0,
+            31,
             37.2
           ],
           "tiene_normal": true,
           "normal_mensual_mm": [
             7.9,
-            25.0,
+            25,
             39.2,
             8.3,
-            1.0,
+            1,
             0.4,
             0.2,
             0.1,
@@ -4313,7 +4313,7 @@
               "categoria": "Nivel 1 · Sin peligro",
               "categoria_corta": "Sin peligro",
               "badge": "blanco",
-              "porcentaje": 100.0
+              "porcentaje": 100
             }
           ],
           "texto_resumen": "Nivel 1 · Sin peligro (100% del territorio)"
@@ -4327,7 +4327,7 @@
             "nivel_maximo": 0,
             "categoria": "Sin lluvias intensas",
             "badge": "blanco",
-            "porcentaje_territorio": 0.0,
+            "porcentaje_territorio": 0,
             "cobertura_territorio": [],
             "texto_resumen": "Sin lluvias intensas previstas en el distrito"
           },
@@ -4339,7 +4339,7 @@
             "nivel_maximo": 0,
             "categoria": "Sin lluvias intensas",
             "badge": "blanco",
-            "porcentaje_territorio": 0.0,
+            "porcentaje_territorio": 0,
             "cobertura_territorio": [],
             "texto_resumen": "Sin lluvias intensas previstas en el distrito"
           }
@@ -4371,7 +4371,7 @@
         "latitud": -6.72775,
         "longitud": -79.78088,
         "ultima_actualizacion": "13/12/2026 11:00",
-        "precipitacion_24h_mm": 0.0,
+        "precipitacion_24h_mm": 0,
         "detalle_24h": "Últimas 24 h (24/24 lecturas horarias · corte 13/12/2026 11:00)",
         "mensual": {
           "anio": 2026,
@@ -4395,13 +4395,13 @@
             1.9,
             3.7,
             0.9,
-            0.0,
+            0,
             null,
-            0.0,
+            0,
             0.1,
             2.4,
             16.5,
-            18.0
+            18
           ],
           "tiene_normal": false,
           "normal_mensual_mm": null,
@@ -4438,7 +4438,7 @@
               "categoria": "Nivel 1 · Sin peligro",
               "categoria_corta": "Sin peligro",
               "badge": "blanco",
-              "porcentaje": 100.0
+              "porcentaje": 100
             }
           ],
           "texto_resumen": "Nivel 1 · Sin peligro (100% del territorio)"
@@ -4452,7 +4452,7 @@
             "nivel_maximo": 0,
             "categoria": "Sin lluvias intensas",
             "badge": "blanco",
-            "porcentaje_territorio": 0.0,
+            "porcentaje_territorio": 0,
             "cobertura_territorio": [],
             "texto_resumen": "Sin lluvias intensas previstas en el distrito"
           },
@@ -4464,7 +4464,7 @@
             "nivel_maximo": 0,
             "categoria": "Sin lluvias intensas",
             "badge": "blanco",
-            "porcentaje_territorio": 0.0,
+            "porcentaje_territorio": 0,
             "cobertura_territorio": [],
             "texto_resumen": "Sin lluvias intensas previstas en el distrito"
           }
@@ -4485,7 +4485,7 @@
       "estacion_referencia": {
         "stationId": "106046",
         "distancia_km": 5.2,
-        "distancia_capital_km": 3.0,
+        "distancia_capital_km": 3,
         "capital_distrital": "REQUE",
         "nombre": "REQUE",
         "subTypeId": "C",
@@ -4519,10 +4519,10 @@
             10.1,
             0.3,
             3.3,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
+            0,
+            0,
+            0,
+            0,
             0.2,
             4.4,
             4.9,
@@ -4537,10 +4537,10 @@
             0.5,
             0.4,
             0.1,
-            0.0,
+            0,
             0.5,
-            1.0,
-            1.0,
+            1,
+            1,
             1.9
           ],
           "tiene_nino_97_98": true,
@@ -4548,13 +4548,13 @@
             19.5,
             111.7,
             96.6,
-            5.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
+            5,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
             9.3,
             39.5
           ],
@@ -4589,7 +4589,7 @@
               "categoria": "Nivel 2 · Peligro moderado",
               "categoria_corta": "Peligro moderado",
               "badge": "amarillo",
-              "porcentaje": 100.0
+              "porcentaje": 100
             }
           ],
           "texto_resumen": "Nivel 2 · Peligro moderado (100% del territorio)"
@@ -4603,7 +4603,7 @@
             "nivel_maximo": 0,
             "categoria": "Sin lluvias intensas",
             "badge": "blanco",
-            "porcentaje_territorio": 0.0,
+            "porcentaje_territorio": 0,
             "cobertura_territorio": [],
             "texto_resumen": "Sin lluvias intensas previstas en el distrito"
           },
@@ -4615,7 +4615,7 @@
             "nivel_maximo": 0,
             "categoria": "Sin lluvias intensas",
             "badge": "blanco",
-            "porcentaje_territorio": 0.0,
+            "porcentaje_territorio": 0,
             "cobertura_territorio": [],
             "texto_resumen": "Sin lluvias intensas previstas en el distrito"
           }
@@ -4679,7 +4679,7 @@
             7.8,
             0.1,
             0.2,
-            0.0,
+            0,
             0.4,
             3.3,
             21.8,
@@ -4721,7 +4721,7 @@
               "categoria": "Nivel 1 · Sin peligro",
               "categoria_corta": "Sin peligro",
               "badge": "blanco",
-              "porcentaje": 100.0
+              "porcentaje": 100
             }
           ],
           "texto_resumen": "Nivel 1 · Sin peligro (100% del territorio)"
@@ -4735,7 +4735,7 @@
             "nivel_maximo": 0,
             "categoria": "Sin lluvias intensas",
             "badge": "blanco",
-            "porcentaje_territorio": 0.0,
+            "porcentaje_territorio": 0,
             "cobertura_territorio": [],
             "texto_resumen": "Sin lluvias intensas previstas en el distrito"
           },
@@ -4747,7 +4747,7 @@
             "nivel_maximo": 0,
             "categoria": "Sin lluvias intensas",
             "badge": "blanco",
-            "porcentaje_territorio": 0.0,
+            "porcentaje_territorio": 0,
             "cobertura_territorio": [],
             "texto_resumen": "Sin lluvias intensas previstas en el distrito"
           }
@@ -4779,7 +4779,7 @@
         "latitud": -6.73438,
         "longitud": -79.90983,
         "ultima_actualizacion": "13/12/2026 12:00",
-        "precipitacion_24h_mm": 0.0,
+        "precipitacion_24h_mm": 0,
         "detalle_24h": "Últimas 24 h (24/24 lecturas horarias · corte 13/12/2026 12:00)",
         "mensual": {
           "anio": 2026,
@@ -4829,17 +4829,17 @@
           "tiene_nino_97_98": true,
           "nino_97_98_mensual_mm": [
             42.1,
-            110.0,
+            110,
             116.2,
             7.2,
-            2.0,
-            0.0,
-            0.0,
-            0.0,
+            2,
+            0,
+            0,
+            0,
             0.1,
             0.8,
             4.4,
-            28.0
+            28
           ],
           "referencia_historica": "LAMBAYEQUE (000301)"
         }
@@ -4872,7 +4872,7 @@
               "categoria": "Nivel 1 · Sin peligro",
               "categoria_corta": "Sin peligro",
               "badge": "blanco",
-              "porcentaje": 100.0
+              "porcentaje": 100
             }
           ],
           "texto_resumen": "Nivel 1 · Sin peligro (100% del territorio)"
@@ -4886,7 +4886,7 @@
             "nivel_maximo": 0,
             "categoria": "Sin lluvias intensas",
             "badge": "blanco",
-            "porcentaje_territorio": 0.0,
+            "porcentaje_territorio": 0,
             "cobertura_territorio": [],
             "texto_resumen": "Sin lluvias intensas previstas en el distrito"
           },
@@ -4898,7 +4898,7 @@
             "nivel_maximo": 0,
             "categoria": "Sin lluvias intensas",
             "badge": "blanco",
-            "porcentaje_territorio": 0.0,
+            "porcentaje_territorio": 0,
             "cobertura_territorio": [],
             "texto_resumen": "Sin lluvias intensas previstas en el distrito"
           }
@@ -4953,10 +4953,10 @@
             10.1,
             0.3,
             3.3,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
+            0,
+            0,
+            0,
+            0,
             0.2,
             4.4,
             4.9,
@@ -4971,10 +4971,10 @@
             0.5,
             0.4,
             0.1,
-            0.0,
+            0,
             0.5,
-            1.0,
-            1.0,
+            1,
+            1,
             1.9
           ],
           "tiene_nino_97_98": true,
@@ -4982,13 +4982,13 @@
             19.5,
             111.7,
             96.6,
-            5.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
+            5,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
             9.3,
             39.5
           ],
@@ -5044,7 +5044,7 @@
             "nivel_maximo": 0,
             "categoria": "Sin lluvias intensas",
             "badge": "blanco",
-            "porcentaje_territorio": 0.0,
+            "porcentaje_territorio": 0,
             "cobertura_territorio": [],
             "texto_resumen": "Sin lluvias intensas previstas en el distrito"
           },
@@ -5056,7 +5056,7 @@
             "nivel_maximo": 0,
             "categoria": "Sin lluvias intensas",
             "badge": "blanco",
-            "porcentaje_territorio": 0.0,
+            "porcentaje_territorio": 0,
             "cobertura_territorio": [],
             "texto_resumen": "Sin lluvias intensas previstas en el distrito"
           }
@@ -5088,7 +5088,7 @@
         "latitud": -6.8808,
         "longitud": -79.547,
         "ultima_actualizacion": "2026-12-12",
-        "precipitacion_24h_mm": 0.0,
+        "precipitacion_24h_mm": 0,
         "detalle_24h": "Acumulado diario 24 h (último registro 2026-12-12)",
         "mensual": {
           "anio": 2026,
@@ -5109,12 +5109,12 @@
           "precipitacion_2026_mm": [
             17.7,
             25.9,
-            0.0,
+            0,
             6.1,
             2.2,
-            0.0,
-            0.0,
-            0.0,
+            0,
+            0,
+            0,
             0.3,
             5.2,
             29.8,
@@ -5125,9 +5125,9 @@
             7.3,
             22.1,
             24.4,
-            13.0,
-            4.0,
-            1.0,
+            13,
+            4,
+            1,
             1.6,
             0.3,
             1.2,
@@ -5141,13 +5141,13 @@
             292.3,
             174.9,
             26.3,
-            0.0,
+            0,
             2.1,
-            0.0,
-            0.0,
+            0,
+            0,
             2.1,
-            0.0,
-            7.0,
+            0,
+            7,
             40.6
           ],
           "referencia_historica": "CAYALTI (000320)"
@@ -5202,7 +5202,7 @@
             "nivel_maximo": 0,
             "categoria": "Sin lluvias intensas",
             "badge": "blanco",
-            "porcentaje_territorio": 0.0,
+            "porcentaje_territorio": 0,
             "cobertura_territorio": [],
             "texto_resumen": "Sin lluvias intensas previstas en el distrito"
           },
@@ -5214,7 +5214,7 @@
             "nivel_maximo": 0,
             "categoria": "Sin lluvias intensas",
             "badge": "blanco",
-            "porcentaje_territorio": 0.0,
+            "porcentaje_territorio": 0,
             "cobertura_territorio": [],
             "texto_resumen": "Sin lluvias intensas previstas en el distrito"
           }
@@ -5246,7 +5246,7 @@
         "latitud": -6.72775,
         "longitud": -79.78088,
         "ultima_actualizacion": "13/12/2026 11:00",
-        "precipitacion_24h_mm": 0.0,
+        "precipitacion_24h_mm": 0,
         "detalle_24h": "Últimas 24 h (24/24 lecturas horarias · corte 13/12/2026 11:00)",
         "mensual": {
           "anio": 2026,
@@ -5270,13 +5270,13 @@
             1.9,
             3.7,
             0.9,
-            0.0,
+            0,
             null,
-            0.0,
+            0,
             0.1,
             2.4,
             16.5,
-            18.0
+            18
           ],
           "tiene_normal": false,
           "normal_mensual_mm": null,
@@ -5334,7 +5334,7 @@
             "nivel_maximo": 0,
             "categoria": "Sin lluvias intensas",
             "badge": "blanco",
-            "porcentaje_territorio": 0.0,
+            "porcentaje_territorio": 0,
             "cobertura_territorio": [],
             "texto_resumen": "Sin lluvias intensas previstas en el distrito"
           },
@@ -5346,7 +5346,7 @@
             "nivel_maximo": 0,
             "categoria": "Sin lluvias intensas",
             "badge": "blanco",
-            "porcentaje_territorio": 0.0,
+            "porcentaje_territorio": 0,
             "cobertura_territorio": [],
             "texto_resumen": "Sin lluvias intensas previstas en el distrito"
           }
@@ -5378,7 +5378,7 @@
         "latitud": -6.33159,
         "longitud": -79.76869,
         "ultima_actualizacion": "2026-12-12",
-        "precipitacion_24h_mm": 0.0,
+        "precipitacion_24h_mm": 0,
         "detalle_24h": "Acumulado diario 24 h (último registro 2026-12-12)",
         "mensual": {
           "anio": 2026,
@@ -5401,12 +5401,12 @@
             133.2,
             23.2,
             4.7,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
             74.3,
             307.3
           ],
@@ -5414,8 +5414,8 @@
           "normal_mensual_mm": [
             18.5,
             37.6,
-            63.0,
-            28.0,
+            63,
+            28,
             10.7,
             1.6,
             0.2,
@@ -5431,14 +5431,14 @@
             466.3,
             539.1,
             61.5,
-            10.0,
+            10,
             0.4,
-            0.0,
-            0.0,
+            0,
+            0,
             0.7,
-            0.0,
+            0,
             7.4,
-            55.0
+            55
           ],
           "referencia_historica": "JAYANCA (000333)"
         }
