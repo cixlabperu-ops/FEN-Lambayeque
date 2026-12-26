@@ -6,9 +6,9 @@ const INTEROP_BASE = "https://interoperabilidad.senamhi.gob.pe/api";
 
 const NOWCAST_MIN_INTERVAL_SEC = 300; // 5 min (0 cuota API)
 const STATIONS_MIN_INTERVAL_SEC = 1200; // 20 min (<= 72 * 6 = 432 req/día << 1,000)
-const NOWCAST_LEASE_SEC = 35;
-const STATIONS_LEASE_SEC = 45;
-const FETCH_TIMEOUT_MS = 5500;
+const NOWCAST_LEASE_SEC = 45;
+const STATIONS_LEASE_SEC = 60;
+const FETCH_TIMEOUT_MS = 14000; // Servidores SENAMHI Perú -> US East pueden tardar 6-11 s bajo tormenta
 const REAL_24H_MS = 24 * 60 * 60 * 1000;
 const CLOCK_SKEW_TOLERANCE_MS = 15 * 60 * 1000;
 
@@ -543,6 +543,10 @@ export async function maybeRefreshSenamhiLive(
   const refreshed: string[] = [];
   if (nowcastPatch) refreshed.push("nowcast");
   if (stationsPatch) refreshed.push("stations");
+
+  console.info(
+    `[senamhiLive] Refresco en vivo OK (${refreshed.join("+")}) -> actualizado_en=${(mergedPayload as SenamhiPayloadLike).actualizado_en}`
+  );
 
   return {
     payload: mergedPayload as SenamhiPayloadLike,

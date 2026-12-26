@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import fs from "fs";
 import path from "path";
 import { createSupabasePublicServerClient } from "@/lib/supabase/server";
@@ -9,6 +9,7 @@ import {
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 30;
 
 type SenamhiPayload = SenamhiPayloadLike;
 
@@ -69,26 +70,26 @@ export async function GET() {
         Array.isArray((data.payload as SenamhiPayload).distritos) &&
         (data.payload as SenamhiPayload).distritos.length > 0
       ) {
-        let finalPayload = data.payload as SenamhiPayload;
-        let liveRefreshed: string[] = [];
-        try {
-          const liveRes = await maybeRefreshSenamhiLive(finalPayload);
-          finalPayload = liveRes.payload;
-          liveRefreshed = liveRes.refreshed;
-        } catch (liveErr) {
-          console.error(
-            "[/api/senamhi] Error en refresco en tiempo real; devolviendo snapshot:",
-            liveErr
-          );
-        }
+        const currentPayload = data.payload as SenamhiPayload;
 
-        return NextResponse.json(finalPayload, {
+        // Dispara refresco en segundo plano (after) protegido por candado atómico Postgres:
+        // - Respuesta instantánea al usuario (sin esperar 6-11 s a servidores SENAMHI)
+        // - Nowcasting cada 5 min (0 cuota) y 6 estaciones automáticas cada 20 min (<= 432 req/día)
+        after(async () => {
+          try {
+            await maybeRefreshSenamhiLive(currentPayload);
+          } catch (liveErr) {
+            console.error(
+              "[/api/senamhi] Error en refresco en segundo plano:",
+              liveErr
+            );
+          }
+        });
+
+        return NextResponse.json(currentPayload, {
           headers: {
-            "Cache-Control": "public, max-age=0, s-maxage=300, stale-while-revalidate=1500",
-            "X-Senamhi-Source":
-              liveRefreshed.length > 0
-                ? `supabase-live:${liveRefreshed.join("+")}`
-                : "supabase-snapshot",
+            "Cache-Control": "public, max-age=0, s-maxage=120, stale-while-revalidate=600",
+            "X-Senamhi-Source": "supabase-snapshot",
           },
         });
       }
