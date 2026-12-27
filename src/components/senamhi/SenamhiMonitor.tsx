@@ -156,6 +156,12 @@ export default function SenamhiMonitor({
     } else {
       slotEl.innerHTML = "";
     }
+
+    return () => {
+      document
+        .querySelectorAll(".senamhi-flip-backdrop")
+        .forEach((el) => el.remove());
+    };
   }, [payload, ubigeo, distrito]);
 
   if (isLoading && !payload) {

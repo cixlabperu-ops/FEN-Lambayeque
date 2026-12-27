@@ -392,18 +392,49 @@
 }
 
 .senamhi-map-frame {
+  display: flex;
+  flex-direction: column;
   width: 100%;
-  max-width: 248px;
-  aspect-ratio: 1 / 1;
+  max-width: 256px;
   margin: 0 auto;
+  padding: 0;
   border-radius: 14px;
   overflow: hidden;
-  background: #e6f1f7;
+  background: #ffffff;
   border: 1.5px solid rgba(15, 23, 42, 0.16);
   box-shadow: 0 6px 16px rgba(15, 23, 42, 0.12);
-  pointer-events: none;
   user-select: none;
   -webkit-user-select: none;
+}
+
+.senamhi-map-trigger {
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  font: inherit;
+  text-align: left;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.15s ease;
+}
+
+.senamhi-map-trigger:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px rgba(15, 23, 42, 0.18);
+}
+
+.senamhi-map-trigger:active {
+  transform: scale(0.98);
+}
+
+.senamhi-map-trigger.is-flipped-out {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.senamhi-map-canvas {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  background: #e6f1f7;
+  overflow: hidden;
 }
 
 .senamhi-intensity-svg {
@@ -413,28 +444,34 @@
   pointer-events: none;
 }
 
+/* Franja blanca integrada en la base del mapa para diferenciar la leyenda de cualquier fondo */
 .senamhi-map-legend {
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-wrap: wrap;
-  gap: 14px;
-  margin-top: 2px;
+  flex-wrap: nowrap;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  background: #ffffff;
+  color: #0f172a;
+  border-top: 1px solid rgba(15, 23, 42, 0.08);
 }
 
 .senamhi-map-legend-item {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  font-size: 11.5px;
-  font-weight: 600;
-  color: inherit;
-  line-height: 1.2;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.15;
+  white-space: nowrap;
 }
 
 .senamhi-map-swatch {
-  width: 12px;
-  height: 12px;
+  width: 11px;
+  height: 11px;
   border-radius: 3px;
   border: 1.2px solid rgba(15, 23, 42, 0.72);
   display: inline-block;
@@ -451,6 +488,239 @@
 
 .senamhi-map-swatch--ext {
   background: #ef4444;
+}
+
+/* ==========================================================================
+   Modal de Tarjeta Giratoria 3D (Flip) para Mapa de Intensidad -> Distritos
+   ========================================================================== */
+
+.senamhi-flip-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(15, 23, 42, 0);
+  backdrop-filter: blur(0px);
+  -webkit-backdrop-filter: blur(0px);
+  transition: background-color 0.36s ease, backdrop-filter 0.36s ease, -webkit-backdrop-filter 0.36s ease;
+  font-family: "Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.senamhi-flip-backdrop.is-open {
+  background: rgba(15, 23, 42, 0.38);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.senamhi-flip-stage {
+  width: min(92vw, 410px);
+  height: min(80vh, 520px);
+  perspective: 1400px;
+  -webkit-perspective: 1400px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.senamhi-flip-card {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.senamhi-flip-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 22px;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow: 0 22px 54px rgba(15, 23, 42, 0.3);
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+}
+
+.senamhi-flip-face--front {
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  transform: rotateY(0deg) translateZ(1px);
+}
+
+.senamhi-flip-face--front .senamhi-map-canvas {
+  flex: 1;
+  aspect-ratio: auto;
+}
+
+.senamhi-flip-face--back {
+  background: rgba(255, 255, 255, 0.96);
+  color: #0f172a;
+  display: flex;
+  flex-direction: column;
+  transform: rotateY(180deg) translateZ(1px);
+}
+
+.senamhi-flip-back-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 16px 16px 12px;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+  background: rgba(248, 250, 252, 0.92);
+}
+
+.senamhi-flip-back-head-text {
+  min-width: 0;
+  flex: 1;
+}
+
+.senamhi-flip-back-title {
+  font-size: 15.5px;
+  font-weight: 800;
+  color: #0f172a;
+  margin: 0;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+
+.senamhi-flip-back-sub {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: #475569;
+  margin: 3px 0 0;
+  line-height: 1.3;
+}
+
+.senamhi-flip-close {
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 20px;
+  line-height: 1;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.senamhi-flip-close:hover {
+  background: #f1f5f9;
+}
+
+.senamhi-flip-close:active {
+  transform: scale(0.92);
+}
+
+.senamhi-flip-back-body {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.senamhi-flip-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.senamhi-flip-group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.senamhi-flip-group-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.senamhi-flip-group-count {
+  font-size: 11px;
+  font-weight: 700;
+  color: #475569;
+  background: #f1f5f9;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.senamhi-flip-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.senamhi-flip-chip {
+  display: inline-flex;
+  align-items: center;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  line-height: 1.2;
+  border: 1px solid transparent;
+}
+
+.senamhi-flip-chip--ext {
+  background: #fee2e2;
+  color: #991b1b;
+  border-color: rgba(239, 68, 68, 0.25);
+}
+
+.senamhi-flip-chip--fue {
+  background: #ffedd5;
+  color: #9a3412;
+  border-color: rgba(245, 158, 11, 0.3);
+}
+
+.senamhi-flip-chip--mod {
+  background: #fef9c3;
+  color: #854d0e;
+  border-color: rgba(234, 179, 8, 0.35);
+}
+
+.senamhi-flip-chip.is-current {
+  font-weight: 800;
+  box-shadow: 0 0 0 2px #0f172a;
+}
+
+.senamhi-flip-empty {
+  font-size: 13px;
+  font-weight: 500;
+  color: #475569;
+  text-align: center;
+  padding: 28px 12px;
+}
+
+.senamhi-flip-back-hint {
+  font-size: 11px;
+  font-weight: 500;
+  color: #64748b;
+  text-align: center;
+  margin: 0;
+  padding: 9px 14px 11px;
+  border-top: 1px solid rgba(15, 23, 42, 0.08);
+  background: rgba(248, 250, 252, 0.92);
 }
 
 /* Fila central de Pronóstico corto plazo: selector 1h/2h + categoría + rango mm */

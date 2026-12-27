@@ -567,7 +567,12 @@ def fetch_aviso_24h(
     elif prev_ok:
         aviso_ref = str(previous_aviso_sample["aviso_numero"])
     else:
-        aviso_ref = f"Aviso {fecha or now_pe.strftime('%Y-%m-%d')}"
+        # El Aviso de lluvias 24h del SENAMHI es estrictamente diario (1 por día del año: N° 1 el 01/01 .. N° 361 el 27/12)
+        try:
+            f_date_num = dt.date.fromisoformat((fecha or now_pe.strftime("%Y-%m-%d"))[:10])
+            aviso_ref = f"Aviso N° {f_date_num.timetuple().tm_yday}-{f_date_num.year}"
+        except Exception:
+            aviso_ref = f"Aviso {fecha or now_pe.strftime('%Y-%m-%d')}"
 
     if valid_from_dt and valid_to_dt:
         vigencia_texto = f"Vigente: {fmt_dt_es(valid_from_dt)} → {fmt_dt_es(valid_to_dt)} (24 h)"
@@ -1179,21 +1184,24 @@ def refresh_active_stations(
             continue
 
         if sub == "A":
-            # Ventana estricta de las últimas 24 horas reales respecto a la hora actual de Perú
-            window_start = now_pe - dt.timedelta(hours=24)
-            window_end = now_pe + dt.timedelta(minutes=15)
+            # Ventana pluviométrica oficial SENAMHI/OMM: 7:00 am a 7:00 am del próximo día (24 lecturas horarias: 08:00 -> 07:00)
+            today_7am = now_pe.replace(hour=7, minute=0, second=0, microsecond=0)
+            window_end = today_7am if now_pe >= today_7am else (today_7am - dt.timedelta(days=1))
+            window_start = window_end - dt.timedelta(hours=24)
+            start_ddmm = window_start.strftime("%d/%m")
+            end_ddmm = window_end.strftime("%d/%m")
             dated_pts = [x for x in valid_pts if x["dt"] is not None]
             dated_pts.sort(key=lambda x: x["dt"])
             in_24h = [x for x in dated_pts if window_start < x["dt"] <= window_end]
             if in_24h:
                 pp_24h = round(sum(x["val"] for x in in_24h), 1)
                 last_ts = f"{in_24h[-1]['date']} {in_24h[-1]['time']}".strip()
-                detalle_24h = f"Últimas 24 h ({len(in_24h)}/24 lecturas horarias · corte {last_ts})"
+                detalle_24h = f"7:00 am – 7:00 am ({start_ddmm} → {end_ddmm} · {len(in_24h)}/24 lecturas)"
             else:
                 latest_pt = dated_pts[-1] if dated_pts else valid_pts[-1]
                 pp_24h = 0.0
                 last_ts = f"{latest_pt['date']} {latest_pt['time']}".strip()
-                detalle_24h = f"Sin lecturas en las últimas 24 h (último corte {last_ts})"
+                detalle_24h = f"Sin lecturas en ventana 7:00 am – 7:00 am ({start_ddmm} → {end_ddmm}; último corte {last_ts})"
         else:
             last_pt = valid_pts[-1]
             pp_24h = round(last_pt["val"], 1)

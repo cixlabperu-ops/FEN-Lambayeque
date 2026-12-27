@@ -35,6 +35,73 @@ function titleCase(str) {
     .replace(/(^|\s)\S/g, (l) => l.toUpperCase());
 }
 
+function formatTimeAmPm(hhmmStr) {
+  const m = String(hhmmStr || "").trim().match(/^(\d{1,2}):(\d{2})$/);
+  if (!m) return String(hhmmStr || "").trim();
+  const h24 = parseInt(m[1], 10);
+  const min = m[2];
+  if (!Number.isFinite(h24) || h24 < 0 || h24 > 23) return `${m[1]}:${min}`;
+  const period = h24 >= 12 ? "pm" : "am";
+  const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+  return `${h12}:${min} ${period}`;
+}
+
+function convertTimesToAmPmInText(str) {
+  return String(str || "")
+    .replace(/(\d{1,2}:\d{2})\s*h\b/gi, (_, t) => formatTimeAmPm(t))
+    .replace(/\b(\d{1,2}:\d{2})(?!\s*(?:am|pm)\b)/gi, (_, t) => formatTimeAmPm(t));
+}
+
+function getDayOfYearFromIso(isoStr) {
+  const m = String(isoStr || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!m) return null;
+  const y = Number(m[1]);
+  const mo = Number(m[2]) - 1;
+  const d = Number(m[3]);
+  const start = Date.UTC(y, 0, 1);
+  const cur = Date.UTC(y, mo, d);
+  return Math.floor((cur - start) / 86400000) + 1;
+}
+
+function extractDdMm(fechaStr, fallbackStr = "") {
+  const tryParse = (s) => {
+    const raw = String(s || "").trim();
+    const ymd = raw.match(/(\d{4})-(\d{2})-(\d{2})/);
+    if (ymd) return `${ymd[3]}/${ymd[2]}`;
+    const dmy = raw.match(/(\d{2})\/(\d{2})\/\d{4}/);
+    if (dmy) return `${dmy[1]}/${dmy[2]}`;
+    return "";
+  };
+  return tryParse(fechaStr) || tryParse(fallbackStr);
+}
+
+/**
+ * Formatea siempre el número oficial de aviso + fecha solo día y mes ("dd/mm").
+ * Ej.: ("Aviso N° 361-2026", "2026-12-27") -> "Aviso N° 361 (27/12)"
+ * Ej.: ("Aviso 2026-12-26", "2026-12-26", { deriveDailyNumber: true }) -> "Aviso N° 360 (26/12)"
+ */
+function formatAdvisoryRefWithDdMm(avisoNumero, fechaIso = "", opts = {}) {
+  const { deriveDailyNumber = false } = opts;
+  const rawNumStr = String(avisoNumero || "").trim();
+  const ddmm = extractDdMm(fechaIso, rawNumStr);
+
+  let numMatch = rawNumStr.match(/N[°º]\s*(\d+)/i);
+  let numVal = numMatch ? numMatch[1] : "";
+
+  if (!numVal && deriveDailyNumber) {
+    const isoCandidate = String(fechaIso || "").match(/\d{4}-\d{2}-\d{2}/)?.[0]
+      || rawNumStr.match(/\d{4}-\d{2}-\d{2}/)?.[0]
+      || "";
+    const doy = getDayOfYearFromIso(isoCandidate);
+    if (doy) numVal = String(doy);
+  }
+
+  if (numVal && ddmm) return `Aviso N° ${numVal} (${ddmm})`;
+  if (numVal) return `Aviso N° ${numVal}`;
+  if (ddmm) return `Aviso ${ddmm}`;
+  return rawNumStr.replace(/-\d{4}$/, "").trim();
+}
+
 function formatActShort(actualizadoEn) {
   if (!actualizadoEn) return "Hoy";
   const m = String(actualizadoEn).match(/(\d{4})-(\d{2})-(\d{2})\s+(\d{2}:\d{2})/);
@@ -117,8 +184,10 @@ function getSeasonMonthsFromNov(mensual) {
  * - Si un snapshot antiguo aún no trae `mapaAviso24h`, colorea los 38 distritos como respaldo.
  * - Coloca los 3 puntos de referencia pedidos (Olmos, Ferreñafe, Chiclayo) con su nombre encima.
  */
-function buildAviso24hIntensityMapSVG(mapaAviso24h, allDistritos) {
+function buildAviso24hIntensityMapSVG(mapaAviso24h, allDistritos, idPrefix = "senamhi") {
   const { width, height } = LAMBAYEQUE_MAP_VIEWBOX;
+  const landClipId = `${idPrefix}-land-clip`;
+  const deptClipId = `${idPrefix}-dept-clip`;
   const zonas = (mapaAviso24h && typeof mapaAviso24h === "object" && mapaAviso24h.zonas) || null;
   const hasWfsZones = Boolean(
     zonas && (zonas["2"] || zonas["3"] || zonas["4"])
@@ -143,7 +212,7 @@ function buildAviso24hIntensityMapSVG(mapaAviso24h, allDistritos) {
       )
       .join("");
     if (outPaths) {
-      outsideZonesSvg = `<g clip-path="url(#senamhi-land-clip)" opacity="0.22">${outPaths}</g>`;
+      outsideZonesSvg = `<g clip-path="url(#${landClipId})" opacity="0.22">${outPaths}</g>`;
     }
 
     // Zonas de intensidad vivas recortadas estrictamente al Departamento de Lambayeque
@@ -199,10 +268,10 @@ function buildAviso24hIntensityMapSVG(mapaAviso24h, allDistritos) {
     <svg class="senamhi-intensity-svg" viewBox="0 0 ${width} ${height}" role="img"
          aria-label="Mapa estático de intensidad de lluvias 24 horas en el departamento de Lambayeque">
       <defs>
-        <clipPath id="senamhi-land-clip">
+        <clipPath id="${landClipId}">
           <path d="${LAMBAYEQUE_LAND_PATH}" />
         </clipPath>
-        <clipPath id="senamhi-dept-clip">
+        <clipPath id="${deptClipId}">
           <path d="${LAMBAYEQUE_DEPT_PATH}" />
         </clipPath>
       </defs>
@@ -217,7 +286,7 @@ function buildAviso24hIntensityMapSVG(mapaAviso24h, allDistritos) {
       ${outsideZonesSvg}
 
       <!-- Interior del Departamento de Lambayeque (base blanca = Nivel 1 Sin peligro + niveles 2/3/4) -->
-      <g clip-path="url(#senamhi-dept-clip)">
+      <g clip-path="url(#${deptClipId})">
         <path d="${LAMBAYEQUE_DEPT_PATH}" fill="#f8fafc" />
         ${insideZonesSvg}
         <g fill="none" stroke="rgba(15, 23, 42, 0.13)" stroke-width="0.65">
@@ -292,18 +361,20 @@ function buildActiveSummaryBanner(avisos) {
   if (has24) {
     const shortMap = { 2: "Lluvias moderadas", 3: "Lluvias fuertes", 4: "Lluvias extremas" };
     title = `Alerta Nivel ${a24.nivel_maximo} · ${shortMap[a24.nivel_maximo] || "Lluvias"} (24h)`;
-    if (a24.aviso_numero) subParts.push(a24.aviso_numero);
-    if (a24.vigencia_fin) subParts.push(`Hasta ${a24.vigencia_fin}`);
+    const ref24 = formatAdvisoryRefWithDdMm(a24.aviso_numero, a24.fecha, { deriveDailyNumber: true });
+    if (ref24) subParts.push(ref24);
+    if (a24.vigencia_fin) subParts.push(`Hasta ${convertTimesToAmPmInText(a24.vigencia_fin)}`);
   } else if (hasQbr) {
     title = `Alerta Nivel ${qbr.nivel_maximo} · Activación de quebradas`;
-    if (qbr.aviso_numero) subParts.push(qbr.aviso_numero);
-    if (qbr.vigencia_fin) subParts.push(`Hasta ${qbr.vigencia_fin}`);
+    const refQbr = formatAdvisoryRefWithDdMm(qbr.aviso_numero, qbr.fecha, { deriveDailyNumber: false });
+    if (refQbr) subParts.push(refQbr);
+    if (qbr.vigencia_fin) subParts.push(`Hasta ${convertTimesToAmPmInText(qbr.vigencia_fin)}`);
   } else {
     const topNow = (n1.nivel_maximo || 0) >= (n2.nivel_maximo || 0) ? n1 : n2;
     const win = (n1.nivel_maximo || 0) >= (n2.nivel_maximo || 0) ? "1h" : "2h";
     const topNowMm = formatNowcastMmRange(topNow);
     title = `Aviso corto plazo (${win}) · ${topNow.categoria}`;
-    subParts.push(topNow.vigencia_texto || `Válido hasta ${topNow.validez_peru} h`);
+    subParts.push(convertTimesToAmPmInText(topNow.vigencia_texto || `Válido hasta ${topNow.validez_peru} h`));
     if (topNowMm) subParts.push(`Est. ${topNowMm}`);
     subParts.push("Satélite GOES-19");
   }
@@ -568,16 +639,16 @@ function getCurrentMonthRainfall(mensual) {
 function formatStationCutoff(ultimaActualizacion, subTypeId) {
   const raw = String(ultimaActualizacion || "").trim();
   if (!raw) return "";
-  // Automática: "26/12/2026 16:00" o "2026-12-26 16:00" -> "Corte 26/12 · 16:00"
+  // Automática: ventana oficial 7:00 am - 7:00 am (ej. "27/12/2026 07:00" -> "Corte 27/12 · 7:00 am")
   const mDmy = raw.match(/(\d{2})\/(\d{2})\/\d{4}\s+(\d{2}:\d{2})/);
   if (mDmy) {
-    return `Corte ${mDmy[1]}/${mDmy[2]} · ${mDmy[3]}`;
+    return `Corte ${mDmy[1]}/${mDmy[2]} · ${formatTimeAmPm(mDmy[3])}`;
   }
   const mYmdTime = raw.match(/\d{4}-(\d{2})-(\d{2})\s+(\d{2}:\d{2})/);
   if (mYmdTime) {
-    return `Corte ${mYmdTime[2]}/${mYmdTime[1]} · ${mYmdTime[3]}`;
+    return `Corte ${mYmdTime[2]}/${mYmdTime[1]} · ${formatTimeAmPm(mYmdTime[3])}`;
   }
-  // Convencional diaria: "2026-12-25" -> "Dato diario 25/12"
+  // Convencional diaria (7:00 am - 7:00 am): "2026-12-26" -> "Dato diario 26/12"
   const mYmd = raw.match(/\d{4}-(\d{2})-(\d{2})/);
   if (mYmd) {
     return subTypeId === "A"
@@ -651,20 +722,21 @@ function renderResumenBody() {
     `;
   }
 
-  function formatVigenciaHasta(vigenciaFinStr, avisoNumero) {
-    // Convierte "14 dic · 12:01 h" + "Aviso N° 347-2026" -> "Vigencia hasta mañana 12:01 - Aviso N° 347"
-    const cleanNum = String(avisoNumero || "").replace(/-\d{4}$/, "").trim();
-    const numSuffix = cleanNum ? ` - ${cleanNum}` : "";
+  function formatVigenciaHasta(vigenciaFinStr, avisoNumero, fechaIso = "", opts = {}) {
+    // Convierte "27 dic · 12:00 h" + "Aviso N° 361-2026" + "2026-12-26"
+    // -> "Vigencia hasta hoy 12:00 pm - Aviso N° 361 (26/12)"
+    const formattedRef = formatAdvisoryRefWithDdMm(avisoNumero, fechaIso, opts);
+    const numSuffix = formattedRef ? ` - ${formattedRef}` : "";
     if (!vigenciaFinStr) {
       return `Vigencia 24 h${numSuffix}`;
     }
-    const m = String(vigenciaFinStr).match(/(\d{1,2})\s+([a-záéíóú]+)\s*·\s*(\d{2}:\d{2})/i);
+    const m = String(vigenciaFinStr).match(/(\d{1,2})\s+([a-záéíóú]+)\s*·\s*(\d{1,2}:\d{2})/i);
     if (!m) {
-      return `Vigencia hasta ${vigenciaFinStr}${numSuffix}`;
+      return `Vigencia hasta ${convertTimesToAmPmInText(vigenciaFinStr)}${numSuffix}`;
     }
     const dayNum = parseInt(m[1], 10);
     const monStr = m[2].toLowerCase();
-    const hhmm = m[3];
+    const timeAmPm = formatTimeAmPm(m[3]);
     const monIdxMap = { ene: 0, feb: 1, mar: 2, abr: 3, may: 4, jun: 5, jul: 6, ago: 7, set: 8, sep: 8, oct: 9, nov: 10, dic: 11 };
     const now = new Date();
     const todayD = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -678,7 +750,206 @@ function renderResumenBody() {
       if (diffDays === 0) dayLabel = "hoy";
       else if (diffDays === 1) dayLabel = "mañana";
     }
-    return `Vigencia hasta ${dayLabel} ${hhmm}${numSuffix}`;
+    return `Vigencia hasta ${dayLabel} ${timeAmPm}${numSuffix}`;
+  }
+
+  function buildAffectedDistrictsGroupsHtml() {
+    const list = Array.isArray(allDistritos) && allDistritos.length > 0 ? allDistritos : [distritoData];
+    const currentUb = String(distritoData?.ubigeo || "").trim();
+    const buckets = { 4: [], 3: [], 2: [] };
+
+    for (const d of list) {
+      const lvl = Number(d?.avisos?.lluvias_24h?.nivel_maximo || 1);
+      if (lvl === 4 || lvl === 3 || lvl === 2) {
+        buckets[lvl].push({
+          ubigeo: String(d?.ubigeo || "").trim(),
+          name: titleCase(d?.distrito || ""),
+        });
+      }
+    }
+
+    const groupsMeta = [
+      { lvl: 4, label: "Extrema", cls: "ext" },
+      { lvl: 3, label: "Fuerte", cls: "fue" },
+      { lvl: 2, label: "Moderada", cls: "mod" },
+    ];
+
+    const sections = groupsMeta
+      .map((g) => {
+        const items = buckets[g.lvl].sort((a, b) => a.name.localeCompare(b.name, "es"));
+        if (items.length === 0) return "";
+        const chips = items
+          .map(
+            (item) =>
+              `<span class="senamhi-flip-chip senamhi-flip-chip--${g.cls}${item.ubigeo === currentUb ? " is-current" : ""}">${escapeHtml(item.name)}</span>`
+          )
+          .join("");
+        return `
+          <div class="senamhi-flip-group">
+            <div class="senamhi-flip-group-head">
+              <span class="senamhi-flip-group-title">
+                <span class="senamhi-map-swatch senamhi-map-swatch--${g.cls}" aria-hidden="true"></span>
+                Intensidad ${g.label}
+              </span>
+              <span class="senamhi-flip-group-count">${items.length} ${items.length === 1 ? "distrito" : "distritos"}</span>
+            </div>
+            <div class="senamhi-flip-chips">${chips}</div>
+          </div>
+        `;
+      })
+      .filter(Boolean)
+      .join("");
+
+    if (!sections) {
+      return `
+        <div class="senamhi-flip-empty">
+          Sin distritos con aviso activo de lluvias intensas (24h) en Lambayeque.
+        </div>
+      `;
+    }
+    return sections;
+  }
+
+  function closeExistingFlipModalImmediate() {
+    document.querySelectorAll(".senamhi-flip-backdrop").forEach((el) => el.remove());
+  }
+
+  function openIntensityFlipModal(triggerEl) {
+    if (!triggerEl || typeof document === "undefined") return;
+    closeExistingFlipModalImmediate();
+
+    const a24 = avisos.lluvias_24h;
+    const intensityMapSvg = buildAviso24hIntensityMapSVG(mapaAviso24h, allDistritos, "senamhi-modal");
+    const vig24 = formatVigenciaHasta(a24.vigencia_fin, a24.aviso_numero, a24.fecha, { deriveDailyNumber: true });
+    const groupsHtml = buildAffectedDistrictsGroupsHtml();
+
+    const srcRect = triggerEl.getBoundingClientRect();
+
+    const backdrop = document.createElement("div");
+    backdrop.className = "senamhi-flip-backdrop";
+    backdrop.setAttribute("role", "dialog");
+    backdrop.setAttribute("aria-modal", "true");
+    backdrop.setAttribute("aria-label", "Distritos afectados por nivel de intensidad de lluvias");
+    backdrop.innerHTML = `
+      <div class="senamhi-flip-stage">
+        <div class="senamhi-flip-card">
+          <div class="senamhi-flip-face senamhi-flip-face--front" aria-hidden="true">
+            <div class="senamhi-map-canvas">${intensityMapSvg}</div>
+            <div class="senamhi-map-legend">
+              <span class="senamhi-map-legend-item">
+                <span class="senamhi-map-swatch senamhi-map-swatch--mod" aria-hidden="true"></span>
+                Moderada
+              </span>
+              <span class="senamhi-map-legend-item">
+                <span class="senamhi-map-swatch senamhi-map-swatch--fue" aria-hidden="true"></span>
+                Fuerte
+              </span>
+              <span class="senamhi-map-legend-item">
+                <span class="senamhi-map-swatch senamhi-map-swatch--ext" aria-hidden="true"></span>
+                Extrema
+              </span>
+            </div>
+          </div>
+          <div class="senamhi-flip-face senamhi-flip-face--back">
+            <div class="senamhi-flip-back-header">
+              <div class="senamhi-flip-back-head-text">
+                <h4 class="senamhi-flip-back-title">Distritos afectados por lluvia</h4>
+                <p class="senamhi-flip-back-sub">${escapeHtml(vig24)}</p>
+              </div>
+              <button type="button" class="senamhi-flip-close" aria-label="Cerrar detalle">×</button>
+            </div>
+            <div class="senamhi-flip-back-body">
+              ${groupsHtml}
+            </div>
+            <p class="senamhi-flip-back-hint">Toca fuera de la tarjeta para volver al mapa</p>
+          </div>
+        </div>
+      </div>
+    `;
+
+    document.body.appendChild(backdrop);
+
+    const cardEl = backdrop.querySelector(".senamhi-flip-card");
+    const closeBtn = backdrop.querySelector(".senamhi-flip-close");
+    if (!cardEl) return;
+
+    const dstRect = cardEl.getBoundingClientRect();
+    const dx = (srcRect.left + srcRect.width / 2) - (dstRect.left + dstRect.width / 2);
+    const dy = (srcRect.top + srcRect.height / 2) - (dstRect.top + dstRect.height / 2);
+    const sx = Math.max(0.25, srcRect.width / Math.max(1, dstRect.width));
+    const sy = Math.max(0.25, srcRect.height / Math.max(1, dstRect.height));
+
+    const reducedMotion =
+      typeof window !== "undefined" &&
+      window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    triggerEl.classList.add("is-flipped-out");
+
+    if (reducedMotion) {
+      backdrop.classList.add("is-open");
+      cardEl.style.transform = "translate3d(0px, 0px, 0) scale(1, 1) rotateY(180deg)";
+    } else {
+      cardEl.style.transition = "none";
+      cardEl.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${sx.toFixed(4)}, ${sy.toFixed(4)}) rotateY(0deg)`;
+      void cardEl.offsetWidth;
+      requestAnimationFrame(() => {
+        backdrop.classList.add("is-open");
+        cardEl.style.transition = "transform 560ms cubic-bezier(0.22, 1, 0.36, 1)";
+        cardEl.style.transform = "translate3d(0px, 0px, 0) scale(1, 1) rotateY(180deg)";
+      });
+    }
+
+    let isClosing = false;
+    const onKeyDown = (ev) => {
+      if (ev.key === "Escape") closeModal();
+    };
+    document.addEventListener("keydown", onKeyDown);
+
+    function finishClose() {
+      document.removeEventListener("keydown", onKeyDown);
+      backdrop.remove();
+      triggerEl.classList.remove("is-flipped-out");
+    }
+
+    function closeModal() {
+      if (isClosing) return;
+      isClosing = true;
+
+      if (reducedMotion || !document.body.contains(triggerEl)) {
+        finishClose();
+        return;
+      }
+
+      const latestSrcRect = triggerEl.getBoundingClientRect();
+      const closeDx = (latestSrcRect.left + latestSrcRect.width / 2) - (dstRect.left + dstRect.width / 2);
+      const closeDy = (latestSrcRect.top + latestSrcRect.height / 2) - (dstRect.top + dstRect.height / 2);
+      const closeSx = Math.max(0.25, latestSrcRect.width / Math.max(1, dstRect.width));
+      const closeSy = Math.max(0.25, latestSrcRect.height / Math.max(1, dstRect.height));
+
+      backdrop.classList.remove("is-open");
+      cardEl.style.transition = "transform 460ms cubic-bezier(0.4, 0, 0.2, 1)";
+      cardEl.style.transform = `translate3d(${closeDx.toFixed(1)}px, ${closeDy.toFixed(1)}px, 0) scale(${closeSx.toFixed(4)}, ${closeSy.toFixed(4)}) rotateY(0deg)`;
+
+      let cleaned = false;
+      const safeCleanup = () => {
+        if (cleaned) return;
+        cleaned = true;
+        finishClose();
+      };
+      cardEl.addEventListener("transitionend", safeCleanup, { once: true });
+      setTimeout(safeCleanup, 520);
+    }
+
+    // Cerrar al pulsar fuera de la tarjeta (en el fondo desenfocado)
+    backdrop.addEventListener("click", (ev) => {
+      if (!cardEl.contains(ev.target)) {
+        closeModal();
+      }
+    });
+    if (closeBtn) {
+      closeBtn.addEventListener("click", closeModal);
+    }
   }
 
   function renderAvisosBody() {
@@ -729,39 +1000,49 @@ function renderResumenBody() {
       </svg>
     `;
 
-    const vig24 = formatVigenciaHasta(a24.vigencia_fin, a24.aviso_numero);
-    const vigNow = String(nowc.vigencia_texto || `Válido hasta ${nowc.validez_peru} h`).replace(/^Vigente:\s*/i, "Vigencia ");
+    const vig24 = formatVigenciaHasta(a24.vigencia_fin, a24.aviso_numero, a24.fecha, { deriveDailyNumber: true });
+    const vigNow = convertTimesToAmPmInText(
+      String(nowc.vigencia_texto || `Válido hasta ${nowc.validez_peru} h`).replace(/^Vigente:\s*/i, "Vigencia ")
+    );
     const nowcSource = String(nowc.fuente || "Satélite GOES-19 (SENAMHI)").trim();
     const nowcMmRange = formatNowcastMmRange(nowc);
-    const vigQbr = formatVigenciaHasta(qbr.vigencia_fin, qbr.aviso_numero);
+    const vigQbr = formatVigenciaHasta(qbr.vigencia_fin, qbr.aviso_numero, qbr.fecha, { deriveDailyNumber: false });
     const intensityMapSvg = buildAviso24hIntensityMapSVG(mapaAviso24h, allDistritos);
 
     return `
       <div class="senamhi-avisos-stack">
-        <!-- 1. Lluvias 24 horas + Mapa estático de intensidad departamental -->
+        <!-- 1. Aviso de lluvias hoy + Mapa estático de intensidad departamental interactivo (flip 3D) -->
         <div class="senamhi-aviso-card senamhi-aviso-card--${escapeHtml(color24)}">
-          <h4 class="senamhi-aviso-heading">Lluvias 24 horas</h4>
+          <h4 class="senamhi-aviso-heading">Aviso de lluvias hoy - ${escapeHtml(titleCase(distritoData.distrito))}</h4>
           <div class="senamhi-aviso-center-cat">${escapeHtml(cat24)}</div>
 
           <div class="senamhi-map-block">
-            <p class="senamhi-map-subtitle">Mapa de Intensidad</p>
-            <div class="senamhi-map-frame">
-              ${intensityMapSvg}
-            </div>
-            <div class="senamhi-map-legend" aria-label="Leyenda de niveles de intensidad">
-              <span class="senamhi-map-legend-item">
-                <span class="senamhi-map-swatch senamhi-map-swatch--mod" aria-hidden="true"></span>
-                Moderada
-              </span>
-              <span class="senamhi-map-legend-item">
-                <span class="senamhi-map-swatch senamhi-map-swatch--fue" aria-hidden="true"></span>
-                Fuerte
-              </span>
-              <span class="senamhi-map-legend-item">
-                <span class="senamhi-map-swatch senamhi-map-swatch--ext" aria-hidden="true"></span>
-                Extrema
-              </span>
-            </div>
+            <p class="senamhi-map-subtitle">Mapa de intensidad de lluvias</p>
+            <button
+              type="button"
+              class="senamhi-map-frame senamhi-map-trigger"
+              data-open-map-flip="true"
+              aria-label="Ver detalle de todos los distritos afectados por nivel de intensidad"
+              aria-haspopup="dialog"
+            >
+              <div class="senamhi-map-canvas">
+                ${intensityMapSvg}
+              </div>
+              <div class="senamhi-map-legend" aria-label="Leyenda de niveles de intensidad">
+                <span class="senamhi-map-legend-item">
+                  <span class="senamhi-map-swatch senamhi-map-swatch--mod" aria-hidden="true"></span>
+                  Moderada
+                </span>
+                <span class="senamhi-map-legend-item">
+                  <span class="senamhi-map-swatch senamhi-map-swatch--fue" aria-hidden="true"></span>
+                  Fuerte
+                </span>
+                <span class="senamhi-map-legend-item">
+                  <span class="senamhi-map-swatch senamhi-map-swatch--ext" aria-hidden="true"></span>
+                  Extrema
+                </span>
+              </div>
+            </button>
           </div>
 
           <p class="senamhi-aviso-vigencia">${clockSvg}<span>${escapeHtml(vig24)}</span></p>
@@ -874,10 +1155,6 @@ function renderResumenBody() {
           ${tipHtml}
         </div>
         ${chart.svg}
-        <div class="senamhi-chart-footer">
-          <span>Estación de referencia más cercana</span>
-          <span>${escapeHtml(est.ultima_actualizacion || "")}</span>
-        </div>
       </div>
       ${
         !hasAnyRef
@@ -888,6 +1165,7 @@ function renderResumenBody() {
   }
 
   function paint() {
+    closeExistingFlipModalImmediate();
     let bodyHtml = "";
     if (state.activeTab === "resumen") bodyHtml = renderResumenBody();
     else if (state.activeTab === "avisos") bodyHtml = renderAvisosBody();
@@ -946,6 +1224,14 @@ function renderResumenBody() {
         paint();
       });
     });
+
+    // Click en Mapa de intensidad -> animación de tarjeta 3D flip + detalle de distritos afectados
+    const mapFlipBtn = container.querySelector("[data-open-map-flip]");
+    if (mapFlipBtn) {
+      mapFlipBtn.addEventListener("click", () => {
+        openIntensityFlipModal(mapFlipBtn);
+      });
+    }
 
     // Filtros Normal / Niño 1998 en Estación
     container.querySelectorAll("[data-ref]").forEach((btn) => {

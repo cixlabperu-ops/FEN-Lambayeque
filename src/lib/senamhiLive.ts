@@ -11,7 +11,7 @@ const NOWCAST_LEASE_SEC = 45;
 const STATIONS_LEASE_SEC = 60;
 const FETCH_TIMEOUT_MS = 12000;
 const REAL_24H_MS = 24 * 60 * 60 * 1000;
-const CLOCK_SKEW_TOLERANCE_MS = 15 * 60 * 1000;
+const PERU_OFFSET_MS = 5 * 60 * 60 * 1000;
 const NOWCAST_SOURCE_LABEL = "Satélite GOES-19 (SENAMHI)";
 const NOWCAST_MIN_AREA_PCT = 0.5;
 const DISTRICT_SAMPLE_GRID_BASE = 52;
@@ -337,8 +337,43 @@ interface RawTimeSeriesReading {
 }
 
 /**
- * Calcula lluvia acumulada estrictamente dentro de las últimas 24 horas reales
- * respecto a `nowMs` (hora actual de Perú).
+ * Calcula la ventana meteorológica oficial SENAMHI/OMM de 24 horas (7:00 am → 7:00 am hora Perú, UTC-5)
+ * más reciente ya cerrada respecto a `nowMs`.
+ * - Si son >= 07:00 am hoy: (ayer 07:00, hoy 07:00]  -> lecturas horarias 08:00 (ayer) .. 07:00 (hoy).
+ * - Si son < 07:00 am hoy:  (anteayer 07:00, ayer 07:00] -> ciclo completo anterior.
+ */
+export function getLatest7amWindowPeru(nowMs: number = Date.now()): {
+  windowStartMs: number;
+  windowEndMs: number;
+  startDdMm: string;
+  endDdMm: string;
+  endDateTimeLabel: string;
+} {
+  const peruNow = new Date(nowMs - PERU_OFFSET_MS);
+  const y = peruNow.getUTCFullYear();
+  const mo = peruNow.getUTCMonth();
+  const d = peruNow.getUTCDate();
+  const h = peruNow.getUTCHours();
+
+  // 07:00 hora Perú (UTC-5) equivale a 12:00 UTC
+  const endDay = h >= 7 ? d : d - 1;
+  const windowEndMs = Date.UTC(y, mo, endDay, 12, 0, 0, 0);
+  const windowStartMs = windowEndMs - REAL_24H_MS;
+
+  const startPe = new Date(windowStartMs - PERU_OFFSET_MS);
+  const endPe = new Date(windowEndMs - PERU_OFFSET_MS);
+  const pad2 = (n: number) => String(n).padStart(2, "0");
+
+  const startDdMm = `${pad2(startPe.getUTCDate())}/${pad2(startPe.getUTCMonth() + 1)}`;
+  const endDdMm = `${pad2(endPe.getUTCDate())}/${pad2(endPe.getUTCMonth() + 1)}`;
+  const endDateTimeLabel = `${pad2(endPe.getUTCDate())}/${pad2(endPe.getUTCMonth() + 1)}/${endPe.getUTCFullYear()} 07:00`;
+
+  return { windowStartMs, windowEndMs, startDdMm, endDdMm, endDateTimeLabel };
+}
+
+/**
+ * Calcula lluvia acumulada estrictamente en el día pluviométrico oficial SENAMHI
+ * de 7:00 am a 7:00 am del día siguiente (24 lecturas horarias: 08:00 → 07:00 hora Perú).
  */
 export function computeStrict24hAutoPatch(
   readings: RawTimeSeriesReading[],
@@ -365,8 +400,8 @@ export function computeStrict24hAutoPatch(
   if (validPts.length === 0) return null;
   validPts.sort((a, b) => a.epochMs - b.epochMs);
 
-  const windowStartMs = nowMs - REAL_24H_MS;
-  const windowEndMs = nowMs + CLOCK_SKEW_TOLERANCE_MS;
+  const { windowStartMs, windowEndMs, startDdMm, endDdMm } =
+    getLatest7amWindowPeru(nowMs);
   const in24h = validPts.filter(
     (p) => p.epochMs > windowStartMs && p.epochMs <= windowEndMs
   );
@@ -378,7 +413,7 @@ export function computeStrict24hAutoPatch(
     return {
       precipitacion_24h_mm: Math.round(sum * 10) / 10,
       ultima_actualizacion: lastTs,
-      detalle_24h: `Últimas 24 h (${in24h.length}/24 lecturas horarias · corte ${lastTs})`,
+      detalle_24h: `7:00 am – 7:00 am (${startDdMm} → ${endDdMm} · ${in24h.length}/24 lecturas)`,
     };
   }
 
@@ -387,7 +422,7 @@ export function computeStrict24hAutoPatch(
   return {
     precipitacion_24h_mm: 0.0,
     ultima_actualizacion: lastTs,
-    detalle_24h: `Sin lecturas en las últimas 24 h (último corte ${lastTs})`,
+    detalle_24h: `Sin lecturas en ventana 7:00 am – 7:00 am (${startDdMm} → ${endDdMm}; último corte ${lastTs})`,
   };
 }
 
