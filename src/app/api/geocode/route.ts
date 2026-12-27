@@ -243,17 +243,21 @@ async function searchPhoton(
     const rawName = (p.name || p.street || "").trim();
     if (!rawName) continue;
 
-    const displayName =
-      p.housenumber && p.street && !rawName.includes(p.housenumber)
+    const fullStreet =
+      p.street && p.housenumber
         ? `${p.street} ${p.housenumber}`
-        : rawName;
+        : p.street || "";
+
+    const displayName = p.name
+      ? p.name.trim()
+      : fullStreet || rawName;
 
     const district = findNearestDistrict(lng, lat);
     const meta = classifyOsmPlace(p.osm_key, p.osm_value, p.type);
 
     const subParts: string[] = [meta.category];
-    if (p.street && normalizeText(p.street) !== normalizeText(displayName)) {
-      subParts.push(p.street);
+    if (fullStreet && normalizeText(fullStreet) !== normalizeText(displayName)) {
+      subParts.push(fullStreet);
     } else if (
       p.locality &&
       normalizeText(p.locality) !== normalizeText(displayName) &&
@@ -346,17 +350,21 @@ async function searchNominatim(query: string): Promise<GeocodeResultItem[]> {
     ).trim();
     if (!primaryName) continue;
 
-    const displayName =
-      addr.house_number && addr.road && !primaryName.includes(addr.house_number)
+    const fullRoad =
+      addr.road && addr.house_number
         ? `${addr.road} ${addr.house_number}`
-        : primaryName;
+        : addr.road || "";
+
+    const displayName = row.name?.trim()
+      ? row.name.trim()
+      : fullRoad || primaryName;
 
     const district = findNearestDistrict(lng, lat);
     const meta = classifyOsmPlace(row.class, row.type);
 
     const subParts: string[] = [meta.category];
-    if (addr.road && normalizeText(addr.road) !== normalizeText(displayName)) {
-      subParts.push(addr.road);
+    if (fullRoad && normalizeText(fullRoad) !== normalizeText(displayName)) {
+      subParts.push(fullRoad);
     } else if (
       addr.neighbourhood &&
       normalizeText(addr.neighbourhood) !== normalizeText(displayName) &&
