@@ -163,8 +163,8 @@ export default function ReportDetailCard({
       <div
         className="pointer-events-none fixed inset-x-5 z-35 flex items-center justify-center"
         style={{
-          top: "max(72px, env(safe-area-inset-top) + 56px)",
-          bottom: "calc(max(16px, env(safe-area-inset-bottom) + 10px) + 84px)",
+          top: "max(76px, env(safe-area-inset-top) + 60px)",
+          bottom: "calc(max(16px, env(safe-area-inset-bottom) + 10px) + 88px)",
         }}
       >
         {isDropping ? (
@@ -228,9 +228,9 @@ export default function ReportDetailCard({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.84, y: 12 }}
             transition={{ type: "spring", bounce: 0, duration: 0.36 }}
-            className="pointer-events-auto w-full max-w-[348px]"
+            className="pointer-events-auto w-full max-w-[348px] max-h-full flex flex-col"
           >
-          <div className="liquid-glass-card rounded-[30px] p-3.5">
+          <div className="liquid-glass-card rounded-[30px] p-3.5 flex flex-col max-h-full overflow-hidden">
             {/* PHOTO CAROUSEL (only when report has photos — NO header, NO X, NO arrows) */}
             {hasPhotos && (
               <div
@@ -254,8 +254,11 @@ export default function ReportDetailCard({
                   {photos.map((src, idx) => (
                     <div
                       key={`${report.id}-photo-${idx}`}
-                      style={{ width: `${100 / photos.length}%` }}
-                      className="aspect-[4/3.15] shrink-0 relative"
+                      style={{
+                        width: `${100 / photos.length}%`,
+                        height: "clamp(240px, calc(100dvh - 310px), 400px)",
+                      }}
+                      className="shrink-0 relative"
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img

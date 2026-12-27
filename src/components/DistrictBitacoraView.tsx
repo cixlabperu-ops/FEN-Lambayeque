@@ -406,7 +406,7 @@ export default function DistrictBitacoraView({
                               type="button"
                               onClick={() => onSelectReport(rep)}
                               aria-label={`Ver detalle de inundación ${rep.fechaEvento}`}
-                              className="group relative aspect-[4/3.6] rounded-[22px] overflow-hidden shadow-[0_12px_26px_rgba(120,53,15,0.2)] liquid-press text-left bg-amber-900/10"
+                              className="group relative aspect-[4/4.6] rounded-[22px] overflow-hidden shadow-[0_12px_26px_rgba(120,53,15,0.2)] liquid-press text-left bg-amber-900/10"
                             >
                               {/* eslint-disable-next-line @next/next/no-img-element */}
                               <img
