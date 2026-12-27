@@ -46,7 +46,7 @@ const LAYER_INFO_ITEMS = [
     id: "elementosExpuestos",
     title: "Elementos expuestos",
     summary:
-      "Viviendas agrupadas dentro de cada zona inundable (manzanas), instituciones educativas (azul) y establecimientos de salud (cruz roja).",
+      "Viviendas en zonas inundables (manzanas en verde), instituciones educativas (azul) y establecimientos de salud (cruz roja).",
     source: "CENEPRED — SIGRID (INEI, MINEDU ESCALE, MINSA RENIPRESS)",
     dotStyle: {
       background: "linear-gradient(135deg, #0d9488 0%, #2563eb 52%, #e11d48 100%)",

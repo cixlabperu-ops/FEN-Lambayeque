@@ -290,19 +290,6 @@ function FloodMap({
 
       const origin = window.location.origin;
 
-      // Detect exact glyph font stack used by the loaded basemap style
-      let basemapFont: string[] = ["Noto Sans Regular"];
-      const styleLayers = map.getStyle()?.layers ?? [];
-      for (const lyr of styleLayers) {
-        if (lyr.type === "symbol" && lyr.layout && "text-font" in lyr.layout) {
-          const tf = lyr.layout["text-font"];
-          if (Array.isArray(tf) && tf.length > 0 && typeof tf[0] === "string") {
-            basemapFont = tf as string[];
-            break;
-          }
-        }
-      }
-
       // Register crisp hi-DPI canvas badges for Colegios & Hospitales
       if (!map.hasImage("icon-colegio")) {
         map.addImage("icon-colegio", createBadgeImageData("colegio"), {
@@ -395,7 +382,7 @@ function FloodMap({
         ensureGore2017Layers(map, true);
       }
 
-      // Capa 3: Elementos Expuestos (Manzanas/viviendas agrupadas por zona inundada + Colegios + Hospitales)
+      // Capa 3: Elementos Expuestos (Viviendas en manzanas pintadas de verde + Colegios + Hospitales)
       const expVis = layersRef.current.elementosExpuestos ? "visible" : "none";
 
       map.addSource("manzanas-expuestas-source", {
@@ -407,11 +394,11 @@ function FloodMap({
         id: "exposed-manzanas-fill",
         type: "fill",
         source: "manzanas-expuestas-source",
-        minzoom: 13.5,
+        minzoom: 11.5,
         layout: { visibility: expVis },
         paint: {
           "fill-color": "#0d9488",
-          "fill-opacity": 0.28,
+          "fill-opacity": 0.3,
         },
       });
 
@@ -419,74 +406,12 @@ function FloodMap({
         id: "exposed-manzanas-outline",
         type: "line",
         source: "manzanas-expuestas-source",
-        minzoom: 14,
+        minzoom: 13,
         layout: { visibility: expVis },
         paint: {
           "line-color": "#0f766e",
           "line-width": 0.9,
           "line-opacity": 0.65,
-        },
-      });
-
-      map.addSource("zonas-viviendas-source", {
-        type: "geojson",
-        data: "/data/zonas_viviendas_agrupadas.geojson",
-      });
-
-      map.addLayer({
-        id: "exposed-zones-circles",
-        type: "circle",
-        source: "zonas-viviendas-source",
-        minzoom: 10.5,
-        layout: { visibility: expVis },
-        paint: {
-          "circle-color": [
-            "interpolate",
-            ["linear"],
-            ["get", "viviendas"],
-            20,
-            "#14b8a6",
-            250,
-            "#0d9488",
-            1000,
-            "#0f766e",
-          ],
-          "circle-radius": [
-            "interpolate",
-            ["linear"],
-            ["get", "viviendas"],
-            10,
-            12,
-            150,
-            16,
-            600,
-            20,
-            1800,
-            24,
-          ],
-          "circle-opacity": 0.88,
-          "circle-stroke-width": 2,
-          "circle-stroke-color": "#ffffff",
-        },
-      });
-
-      map.addLayer({
-        id: "exposed-zones-labels",
-        type: "symbol",
-        source: "zonas-viviendas-source",
-        minzoom: 10.5,
-        layout: {
-          visibility: expVis,
-          "text-field": ["get", "badge"],
-          "text-font": basemapFont,
-          "text-size": 11,
-          "text-allow-overlap": false,
-          "text-ignore-placement": false,
-        },
-        paint: {
-          "text-color": "#ffffff",
-          "text-halo-color": "rgba(15, 23, 42, 0.28)",
-          "text-halo-width": 0.6,
         },
       });
 
@@ -569,7 +494,6 @@ function FloodMap({
       const pointLayers = [
         "exposed-hospitales-layer",
         "exposed-colegios-layer",
-        "exposed-zones-circles",
       ].filter((id) => Boolean(map.getLayer(id)));
 
       if (pointLayers.length > 0) {
@@ -604,21 +528,6 @@ function FloodMap({
               alumnos: Number(props.alumnos ?? 0),
               docentes: Number(props.docentes ?? 0),
               origenZona: String(props.origenZona ?? "SIGRID"),
-            });
-            return;
-          }
-          if (layerId === "exposed-zones-circles") {
-            onSelectExposedItemRef.current({
-              kind: "zona",
-              id: String(props.id ?? ""),
-              label: String(props.label ?? "Zona inundable"),
-              origen: String(props.origen ?? "CENEPRED / GORE 2017"),
-              distrito: String(props.distrito ?? "Lambayeque"),
-              viviendas: Number(props.viviendas ?? 0),
-              poblacion: Number(props.poblacion ?? 0),
-              manzanas: Number(props.manzanas ?? 0),
-              colegios: Number(props.colegios ?? 0),
-              hospitales: Number(props.hospitales ?? 0),
             });
             return;
           }
@@ -718,7 +627,6 @@ function FloodMap({
       const hoverLayers = [
         "exposed-hospitales-layer",
         "exposed-colegios-layer",
-        "exposed-zones-circles",
         "gore2017-fill",
         "cenepred-fill",
       ].filter((id) => Boolean(map.getLayer(id)));
@@ -763,8 +671,6 @@ function FloodMap({
     for (const layerId of [
       "exposed-manzanas-fill",
       "exposed-manzanas-outline",
-      "exposed-zones-circles",
-      "exposed-zones-labels",
       "exposed-colegios-layer",
       "exposed-hospitales-layer",
     ]) {
