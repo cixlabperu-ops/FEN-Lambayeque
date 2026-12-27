@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Cloud, Layers, Plus } from "lucide-react";
+import { CloudRain, Layers, Plus } from "lucide-react";
 
 export type AppTab = "map" | "bitacora";
 
@@ -40,17 +40,17 @@ export default function BottomDock({
     >
       <div
         key={splashKey > 0 ? `dock-${splashKey}` : "dock-static"}
-        className={`pointer-events-auto liquid-glass-dock rounded-full h-[64px] p-[6px] grid grid-cols-3 items-center w-full max-w-[292px] ${
+        className={`pointer-events-auto liquid-glass-dock rounded-full h-[68px] p-[5px] grid grid-cols-3 gap-[4px] items-center w-full max-w-[312px] ${
           splashKey > 0 ? "animate-dock-splash" : ""
         }`}
       >
-        {/* Col 1: Capas (mathematically centered inside its own pill cell) */}
+        {/* Col 1: Capas */}
         <button
           type="button"
           onClick={onPressLayers}
           aria-label="Capas del mapa"
           aria-pressed={layersOpen}
-          className="relative h-[52px] w-full rounded-full flex items-center justify-center liquid-press"
+          className="relative h-[58px] w-full rounded-full flex flex-col items-center justify-center gap-[3px] liquid-press"
         >
           {isMapTab && (
             <motion.span
@@ -60,43 +60,52 @@ export default function BottomDock({
             />
           )}
           <Layers
-            className={`relative z-10 w-[23px] h-[23px] transition-colors ${
+            className={`relative z-10 w-[20px] h-[20px] transition-colors ${
               layersOpen ? "text-cyan-700" : "text-slate-950"
             }`}
             strokeWidth={2.2}
           />
-        </button>
-
-        {/* Col 2: Center Add Report (+) prominent cyan circle */}
-        <div className="flex items-center justify-center">
-          <button
-            type="button"
-            onClick={onPressAddReport}
-            aria-label="Agregar reporte de inundación"
-            className={`relative w-[52px] h-[52px] rounded-full liquid-glass-cyan liquid-press flex items-center justify-center ${
-              isReporting ? "ring-4 ring-cyan-300/60" : ""
+          <span
+            className={`relative z-10 text-[10.5px] font-bold leading-none tracking-[-0.01em] transition-colors ${
+              layersOpen ? "text-cyan-800" : "text-slate-900"
             }`}
           >
-            <motion.span
-              animate={{ rotate: isReporting ? 45 : 0 }}
-              transition={APPLE_SPRING}
-              className="flex items-center justify-center"
-            >
-              <Plus
-                className="w-[26px] h-[26px] text-slate-950"
-                strokeWidth={2.6}
-              />
-            </motion.span>
-          </button>
-        </div>
+            Capas
+          </span>
+        </button>
 
-        {/* Col 3: Clima / Bitácora & Elementos en riesgo (mathematically centered) */}
+        {/* Col 2: Reportar (prominent cyan pill) */}
+        <button
+          type="button"
+          onClick={onPressAddReport}
+          aria-label="Reportar inundación"
+          aria-pressed={isReporting}
+          className={`relative h-[58px] w-full rounded-full liquid-glass-cyan liquid-press flex flex-col items-center justify-center gap-[3px] ${
+            isReporting ? "ring-4 ring-cyan-300/60" : ""
+          }`}
+        >
+          <motion.span
+            animate={{ rotate: isReporting ? 45 : 0 }}
+            transition={APPLE_SPRING}
+            className="flex items-center justify-center"
+          >
+            <Plus
+              className="w-[21px] h-[21px] text-slate-950"
+              strokeWidth={2.7}
+            />
+          </motion.span>
+          <span className="text-[10.5px] font-bold leading-none tracking-[-0.01em] text-slate-950">
+            Reportar
+          </span>
+        </button>
+
+        {/* Col 3: Lluvia (Clima SENAMHI & Bitácora) */}
         <button
           type="button"
           onClick={onPressBitacora}
-          aria-label="Resumen del distrito y bitácora de inundaciones"
+          aria-label="Monitoreo de lluvia y bitácora del distrito"
           aria-pressed={isBitacoraTab}
-          className="relative h-[52px] w-full rounded-full flex items-center justify-center liquid-press"
+          className="relative h-[58px] w-full rounded-full flex flex-col items-center justify-center gap-[3px] liquid-press"
         >
           {isBitacoraTab && (
             <motion.span
@@ -105,10 +114,13 @@ export default function BottomDock({
               className="absolute inset-0 rounded-full bg-slate-900/14 border border-white/55 shadow-[inset_0_1px_2px_rgba(255,255,255,0.65)]"
             />
           )}
-          <Cloud
-            className="relative z-10 w-[24px] h-[24px] text-slate-950 fill-slate-950"
-            strokeWidth={1.8}
+          <CloudRain
+            className="relative z-10 w-[20px] h-[20px] text-slate-950"
+            strokeWidth={2.2}
           />
+          <span className="relative z-10 text-[10.5px] font-bold leading-none tracking-[-0.01em] text-slate-900">
+            Lluvia
+          </span>
         </button>
       </div>
     </nav>

@@ -34,9 +34,9 @@ const LAYER_INFO_ITEMS = [
   },
   {
     id: "inundadas2017",
-    title: "Zonas inundadas 2017",
+    title: "Zonas inundadas 2017 (solo Chiclayo)",
     summary:
-      "Zonas de empozamiento persistente en Chiclayo Conurbado registradas el 08/02/2017 (6 días post-evento). Capa referencial histórica.",
+      "Disponible solo para Chiclayo Conurbado. Zonas de empozamiento persistente registradas el 08/02/2017 (6 días post-evento). Capa referencial histórica.",
     source: "Gobierno Regional de Lambayeque — OPDT (2017)",
     dotStyle: {
       background: "linear-gradient(135deg, #06b6d4 0%, #4f46e5 100%)",
@@ -96,9 +96,9 @@ export default function LayersModal({
         transition={APPLE_SPRING}
         style={{
           transformOrigin: "24% 100%",
-          bottom: "calc(max(16px, env(safe-area-inset-bottom) + 10px) + 78px)",
+          bottom: "calc(max(16px, env(safe-area-inset-bottom) + 10px) + 82px)",
           maxHeight:
-            "calc(100dvh - max(14px, env(safe-area-inset-top)) - 74px - max(16px, env(safe-area-inset-bottom) + 10px) - 78px)",
+            "calc(100dvh - max(14px, env(safe-area-inset-top)) - 74px - max(16px, env(safe-area-inset-bottom) + 10px) - 82px)",
         }}
         className="fixed left-5 right-5 z-30 max-w-[336px] mx-auto flex flex-col"
       >
@@ -208,18 +208,18 @@ export default function LayersModal({
                   )}
                 </button>
 
-                {/* 2. Zonas inundadas 2017 */}
+                {/* 2. Zonas inundadas 2017 (solo Chiclayo) */}
                 <button
                   type="button"
                   onClick={() => onToggleLayer("inundadas2017")}
                   aria-pressed={layers.inundadas2017}
-                  className={`w-full h-[42px] px-4 rounded-full flex items-center justify-between text-[14px] font-bold liquid-press transition-all ${
+                  className={`w-full min-h-[48px] py-1.5 px-4 rounded-full flex items-center justify-between text-[14px] font-bold liquid-press transition-all ${
                     layers.inundadas2017
                       ? "liquid-glass-cyan text-slate-950"
                       : "liquid-glass-well text-slate-800 hover:bg-white/75"
                   }`}
                 >
-                  <span className="flex items-center gap-2.5">
+                  <span className="flex items-center gap-2.5 min-w-0">
                     <span
                       className="w-3 h-3 rounded-full border border-white/90 shadow-xs shrink-0"
                       style={{
@@ -227,10 +227,17 @@ export default function LayersModal({
                           "linear-gradient(135deg, #06b6d4 0%, #4f46e5 100%)",
                       }}
                     />
-                    Zonas inundadas 2017
+                    <span className="flex flex-col items-start text-left leading-tight min-w-0">
+                      <span className="text-[14px] font-bold leading-tight">
+                        Zonas inundadas 2017
+                      </span>
+                      <span className="text-[10.5px] font-semibold text-slate-600 leading-tight mt-0.5">
+                        Solo Chiclayo
+                      </span>
+                    </span>
                   </span>
                   {layers.inundadas2017 && (
-                    <Check className="w-4 h-4 text-slate-950" strokeWidth={2.6} />
+                    <Check className="w-4 h-4 text-slate-950 shrink-0" strokeWidth={2.6} />
                   )}
                 </button>
 

@@ -293,7 +293,7 @@
 /* MapLibre compact attribution — collapsed inside its "i" button by default */
 .maplibregl-ctrl-bottom-left {
   z-index: 5;
-  bottom: 84px !important;
+  bottom: 90px !important;
   left: 6px !important;
 }
 
