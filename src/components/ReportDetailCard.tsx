@@ -161,10 +161,10 @@ export default function ReportDetailCard({
 
       {/* Centered Expanding Liquid Glass Card (morphs into a single falling droplet on close in Map view) */}
       <div
-        className="pointer-events-none fixed inset-x-5 z-35 flex items-center justify-center"
+        className="pointer-events-none fixed inset-x-8 z-35 flex items-center justify-center"
         style={{
-          top: "max(76px, env(safe-area-inset-top) + 60px)",
-          bottom: "calc(max(16px, env(safe-area-inset-bottom) + 10px) + 88px)",
+          top: "max(78px, env(safe-area-inset-top) + 62px)",
+          bottom: "calc(max(16px, env(safe-area-inset-bottom) + 10px) + 92px)",
         }}
       >
         {isDropping ? (
@@ -228,9 +228,9 @@ export default function ReportDetailCard({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.84, y: 12 }}
             transition={{ type: "spring", bounce: 0, duration: 0.36 }}
-            className="pointer-events-auto w-full max-w-[348px] max-h-full flex flex-col"
+            className="pointer-events-auto w-full max-w-[306px] max-h-full flex flex-col"
           >
-          <div className="liquid-glass-card rounded-[30px] p-3.5 flex flex-col max-h-full overflow-hidden">
+          <div className="liquid-glass-card rounded-[28px] p-2.5 pb-3 flex flex-col max-h-full overflow-hidden">
             {/* PHOTO CAROUSEL (only when report has photos — NO header, NO X, NO arrows) */}
             {hasPhotos && (
               <div
@@ -239,7 +239,7 @@ export default function ReportDetailCard({
                 onPointerMove={handlePointerMove}
                 onPointerUp={handlePointerUp}
                 onPointerCancel={handlePointerUp}
-                className="relative rounded-[22px] overflow-hidden bg-slate-200 touch-pan-y select-none cursor-grab active:cursor-grabbing"
+                className="relative rounded-[20px] overflow-hidden bg-slate-200 touch-pan-y select-none cursor-grab active:cursor-grabbing"
               >
                 <motion.div
                   animate={{ x: trackX }}
@@ -256,7 +256,7 @@ export default function ReportDetailCard({
                       key={`${report.id}-photo-${idx}`}
                       style={{
                         width: `${100 / photos.length}%`,
-                        height: "clamp(240px, calc(100dvh - 310px), 400px)",
+                        height: "clamp(240px, calc(100dvh - 285px), 395px)",
                       }}
                       className="shrink-0 relative"
                     >
@@ -292,15 +292,15 @@ export default function ReportDetailCard({
               </div>
             )}
 
-            {/* METADATA BLOCK */}
-            <div className={`${hasPhotos ? "mt-3.5" : "py-1"} px-1.5 space-y-1.5`}>
+            {/* METADATA BLOCK (compacto para dejar mayor margen táctil exterior) */}
+            <div className={`${hasPhotos ? "mt-2.5" : "py-0.5"} px-1.5 space-y-1`}>
               {/* Row 1: Date (left) + Water level category with its color (right) */}
               <div className="flex items-center justify-between gap-2">
-                <span className="type-heading text-[16px] font-extrabold text-slate-950">
+                <span className="type-heading text-[15px] font-extrabold text-slate-950">
                   {report.fechaEvento}
                 </span>
                 <span
-                  className={`inline-flex items-center gap-1.5 text-[13px] font-bold px-2.5 py-0.5 rounded-full ${meta.textColorClass}`}
+                  className={`inline-flex items-center gap-1.5 text-[12px] font-bold px-2.5 py-0.5 rounded-full shrink-0 ${meta.textColorClass}`}
                   style={{ backgroundColor: meta.pillBg }}
                 >
                   <span
@@ -311,35 +311,19 @@ export default function ReportDetailCard({
                 </span>
               </div>
 
-              {/* Row 2: Auto-located Distrito afectado (shown when report has photo or as clean context) */}
-              {hasPhotos ? (
-                <>
-                  <p className="text-[14.5px] font-bold text-slate-900 leading-snug pt-0.5">
-                    {report.distritoNombre}
+              {/* Row 2: Distrito (left) + @autor (right) en una sola fila limpia */}
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-[13.5px] font-bold text-slate-900 leading-tight truncate">
+                  {report.distritoNombre}
+                </p>
+                {report.autor && (
+                  <p className="text-[12px] font-medium text-slate-600 leading-tight truncate shrink-0 max-w-[52%]">
+                    {report.autor.startsWith("@")
+                      ? report.autor
+                      : `@${report.autor}`}
                   </p>
-                  {report.autor && (
-                    <p className="text-[13px] font-medium text-slate-600 pt-1">
-                      {report.autor.startsWith("@")
-                        ? report.autor
-                        : `@${report.autor}`}
-                    </p>
-                  )}
-                </>
-              ) : (
-                /* Photo-less report: clean compact metadata (fecha + nivel de agua + distrito) */
-                <div className="flex items-center justify-between pt-0.5">
-                  <p className="text-[13.5px] font-semibold text-slate-700">
-                    {report.distritoNombre}
-                  </p>
-                  {report.autor && (
-                    <p className="text-[12.5px] font-medium text-slate-500">
-                      {report.autor.startsWith("@")
-                        ? report.autor
-                        : `@${report.autor}`}
-                    </p>
-                  )}
-                </div>
-              )}
+                )}
+              </div>
             </div>
           </div>
           </motion.div>
