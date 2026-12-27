@@ -6,14 +6,19 @@ const IDESEP_BASE = "https://idesep.senamhi.gob.pe/geoserver";
 const INTEROP_BASE = "https://interoperabilidad.senamhi.gob.pe/api";
 
 const NOWCAST_MIN_INTERVAL_SEC = 300; // 5 min (0 cuota API, directo desde IDESEP WFS)
+const ADVISORIES_MIN_INTERVAL_SEC = 900; // 15 min (0 cuota API, Aviso 24h + Mapa SVG + Quebradas desde IDESEP WFS)
 const STATIONS_MIN_INTERVAL_SEC = 1200; // 20 min (<= 72 * 7 = 504 req/día << 1,000)
 const NOWCAST_LEASE_SEC = 45;
+const ADVISORIES_LEASE_SEC = 45;
 const STATIONS_LEASE_SEC = 60;
 const FETCH_TIMEOUT_MS = 12000;
+const ADVISORIES_FETCH_TIMEOUT_MS = 16000;
 const REAL_24H_MS = 24 * 60 * 60 * 1000;
 const PERU_OFFSET_MS = 5 * 60 * 60 * 1000;
 const NOWCAST_SOURCE_LABEL = "Satélite GOES-19 (SENAMHI)";
 const NOWCAST_MIN_AREA_PCT = 0.5;
+const AVISO_24H_MIN_AREA_PCT = 0.5;
+const QUEBRADA_MIN_AREA_PCT = 0.1;
 const DISTRICT_SAMPLE_GRID_BASE = 52;
 const DISTRICT_SAMPLE_MIN_INSIDE = 250;
 const DISTRICT_SAMPLE_GRID_MAX = 84;
@@ -35,6 +40,69 @@ export const LAMBAYEQUE_AUTO_STATION_IDS = [
   "106148", // LAMBAYEQUE (EMA · Lambayeque / Mochumí / Mórrope / San José)
   "47201542", // TONGORRAPE (EMA · Chóchope)
 ] as const;
+
+const MONTH_ES: Record<number, string> = {
+  1: "ene",
+  2: "feb",
+  3: "mar",
+  4: "abr",
+  5: "may",
+  6: "jun",
+  7: "jul",
+  8: "ago",
+  9: "set",
+  10: "oct",
+  11: "nov",
+  12: "dic",
+};
+
+const AVISO_24H_META: Record<
+  number,
+  { label: string; short: string; badge: string }
+> = {
+  1: { label: "Nivel 1 · Sin peligro", short: "Sin peligro", badge: "blanco" },
+  2: {
+    label: "Nivel 2 · Peligro moderado",
+    short: "Peligro moderado",
+    badge: "amarillo",
+  },
+  3: {
+    label: "Nivel 3 · Peligro fuerte",
+    short: "Peligro fuerte",
+    badge: "naranja",
+  },
+  4: {
+    label: "Nivel 4 · Peligro extremo",
+    short: "Peligro extremo",
+    badge: "rojo",
+  },
+};
+
+const QUEBRADA_META: Record<
+  number,
+  { label: string; short: string; badge: string }
+> = {
+  0: {
+    label: "Sin aviso de activación",
+    short: "Sin aviso",
+    badge: "blanco",
+  },
+  2: {
+    label: "Nivel 2 · Peligro moderado",
+    short: "Peligro moderado",
+    badge: "amarillo",
+  },
+  3: {
+    label: "Nivel 3 · Peligro fuerte",
+    short: "Peligro fuerte",
+    badge: "naranja",
+  },
+  4: {
+    label: "Nivel 4 · Peligro extremo",
+    short: "Peligro extremo",
+    badge: "rojo",
+  },
+};
 
 const NOWCAST_META: Record<
   number,
@@ -93,6 +161,55 @@ export interface NowcastEntry {
   texto_resumen: string;
 }
 
+export interface Aviso24hCoverageItem {
+  nivel: number;
+  categoria: string;
+  categoria_corta: string;
+  badge: string;
+  porcentaje: number;
+}
+
+export interface Aviso24hEntry {
+  aviso_numero: string;
+  fecha: string;
+  fecha_emision: string;
+  vigencia_inicio: string;
+  vigencia_fin: string;
+  vigencia_texto: string;
+  nivel_maximo: number;
+  categoria_maxima: string;
+  badge: string;
+  cobertura_territorio: Aviso24hCoverageItem[];
+  texto_resumen: string;
+}
+
+export interface MapaAviso24h {
+  viewBox: string;
+  aviso_numero: string;
+  fecha: string;
+  zonas: Record<string, string>;
+}
+
+export interface QuebradaCoverageItem {
+  nivel: number;
+  categoria: string;
+  badge: string;
+  porcentaje: number;
+}
+
+export interface QuebradaEntry {
+  aviso_numero: string;
+  fecha: string;
+  vigencia_inicio: string;
+  vigencia_fin: string;
+  vigencia_texto: string;
+  nivel_maximo: number;
+  categoria: string;
+  badge: string;
+  cobertura_territorio: QuebradaCoverageItem[];
+  texto_resumen: string;
+}
+
 interface StationLivePatch {
   precipitacion_24h_mm: number;
   ultima_actualizacion: string;
@@ -113,6 +230,8 @@ interface PolyWithHoles2D {
   ppMin: number | null;
   ppMax: number | null;
   isUnboundedMax: boolean;
+  areaSvg?: number;
+  centroid?: Pt2D;
 }
 
 interface DistrictPoly2D {
@@ -120,6 +239,7 @@ interface DistrictPoly2D {
   rings: Ring2D[];
   bbox: BBox2D;
   samples: Pt2D[];
+  areaSvg: number;
 }
 
 function projectLonLat(lon: number, lat: number): Pt2D {
@@ -215,6 +335,222 @@ function buildDistrictSamples(rings: Ring2D[], bbox: BBox2D): Pt2D[] {
   return samples;
 }
 
+function shoelaceArea(pts: Pt2D[]): number {
+  const n = pts.length;
+  if (n < 3) return 0;
+  let sum = 0;
+  for (let i = 0, j = n - 1; i < n; j = i++) {
+    sum += pts[j][0] * pts[i][1] - pts[i][0] * pts[j][1];
+  }
+  return Math.abs(sum) * 0.5;
+}
+
+function ringCentroid(pts: Pt2D[]): Pt2D {
+  const n = pts.length;
+  if (n === 0) return [0, 0];
+  let sx = 0;
+  let sy = 0;
+  for (const [x, y] of pts) {
+    sx += x;
+    sy += y;
+  }
+  return [sx / n, sy / n];
+}
+
+function clipRingEdge(
+  pts: Pt2D[],
+  isInside: (p: Pt2D) => boolean,
+  intersect: (a: Pt2D, b: Pt2D) => Pt2D
+): Pt2D[] {
+  const n = pts.length;
+  if (n === 0) return [];
+  const out: Pt2D[] = [];
+  let prev = pts[n - 1];
+  let prevIn = isInside(prev);
+  for (let i = 0; i < n; i++) {
+    const curr = pts[i];
+    const currIn = isInside(curr);
+    if (currIn) {
+      if (!prevIn) out.push(intersect(prev, curr));
+      out.push(curr);
+    } else if (prevIn) {
+      out.push(intersect(prev, curr));
+    }
+    prev = curr;
+    prevIn = currIn;
+  }
+  return out;
+}
+
+/**
+ * Recorta un anillo poligonal 2D al rectángulo [minX, maxX] × [minY, maxY]
+ * mediante Sutherland-Hodgman (ideal para recortar polígonos nacionales al viewport de Lambayeque).
+ */
+export function clipRingToRect(
+  pts: Pt2D[],
+  minX: number,
+  minY: number,
+  maxX: number,
+  maxY: number
+): Pt2D[] {
+  if (pts.length < 3) return [];
+  let res = clipRingEdge(
+    pts,
+    (p) => p[0] >= minX,
+    (a, b) => {
+      const t = (minX - a[0]) / (b[0] - a[0] || 1e-12);
+      return [minX, a[1] + t * (b[1] - a[1])];
+    }
+  );
+  res = clipRingEdge(
+    res,
+    (p) => p[0] <= maxX,
+    (a, b) => {
+      const t = (maxX - a[0]) / (b[0] - a[0] || 1e-12);
+      return [maxX, a[1] + t * (b[1] - a[1])];
+    }
+  );
+  res = clipRingEdge(
+    res,
+    (p) => p[1] >= minY,
+    (a, b) => {
+      const t = (minY - a[1]) / (b[1] - a[1] || 1e-12);
+      return [a[0] + t * (b[0] - a[0]), minY];
+    }
+  );
+  res = clipRingEdge(
+    res,
+    (p) => p[1] <= maxY,
+    (a, b) => {
+      const t = (maxY - a[1]) / (b[1] - a[1] || 1e-12);
+      return [a[0] + t * (b[0] - a[0]), maxY];
+    }
+  );
+  return res.length >= 3 ? res : [];
+}
+
+function pointSegmentDistSq(p: Pt2D, a: Pt2D, b: Pt2D): number {
+  const dx = b[0] - a[0];
+  const dy = b[1] - a[1];
+  const lenSq = dx * dx + dy * dy;
+  if (lenSq === 0) {
+    const px = p[0] - a[0];
+    const py = p[1] - a[1];
+    return px * px + py * py;
+  }
+  const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / lenSq));
+  const projX = a[0] + t * dx;
+  const projY = a[1] + t * dy;
+  const ex = p[0] - projX;
+  const ey = p[1] - projY;
+  return ex * ex + ey * ey;
+}
+
+function simplifyPolylineRdp(pts: Pt2D[], epsSq: number): Pt2D[] {
+  const n = pts.length;
+  if (n <= 2) return pts;
+  const keep = new Uint8Array(n);
+  keep[0] = 1;
+  keep[n - 1] = 1;
+  const stack: Array<[number, number]> = [[0, n - 1]];
+  while (stack.length > 0) {
+    const [start, end] = stack.pop()!;
+    let maxDistSq = -1;
+    let maxIdx = -1;
+    const a = pts[start];
+    const b = pts[end];
+    for (let i = start + 1; i < end; i++) {
+      const dSq = pointSegmentDistSq(pts[i], a, b);
+      if (dSq > maxDistSq) {
+        maxDistSq = dSq;
+        maxIdx = i;
+      }
+    }
+    if (maxDistSq > epsSq && maxIdx > start) {
+      keep[maxIdx] = 1;
+      stack.push([start, maxIdx], [maxIdx, end]);
+    }
+  }
+  const out: Pt2D[] = [];
+  for (let i = 0; i < n; i++) {
+    if (keep[i]) out.push(pts[i]);
+  }
+  return out;
+}
+
+function simplifyClosedRing(pts: Pt2D[], epsilon: number): Pt2D[] {
+  const cleaned: Pt2D[] = [];
+  for (const p of pts) {
+    const last = cleaned[cleaned.length - 1];
+    if (!last || Math.abs(p[0] - last[0]) > 1e-6 || Math.abs(p[1] - last[1]) > 1e-6) {
+      cleaned.push(p);
+    }
+  }
+  if (
+    cleaned.length > 1 &&
+    Math.abs(cleaned[0][0] - cleaned[cleaned.length - 1][0]) <= 1e-6 &&
+    Math.abs(cleaned[0][1] - cleaned[cleaned.length - 1][1]) <= 1e-6
+  ) {
+    cleaned.pop();
+  }
+  if (cleaned.length <= 4) return cleaned;
+
+  // Dividir por el vértice más lejano al primero para aplicar RDP en ambas mitades sin deformar el cierre
+  let farIdx = 1;
+  let farDistSq = -1;
+  const p0 = cleaned[0];
+  for (let i = 1; i < cleaned.length; i++) {
+    const dx = cleaned[i][0] - p0[0];
+    const dy = cleaned[i][1] - p0[1];
+    const dSq = dx * dx + dy * dy;
+    if (dSq > farDistSq) {
+      farDistSq = dSq;
+      farIdx = i;
+    }
+  }
+  const epsSq = epsilon * epsilon;
+  const firstHalf = simplifyPolylineRdp(cleaned.slice(0, farIdx + 1), epsSq);
+  const secondHalf = simplifyPolylineRdp(
+    [...cleaned.slice(farIdx), p0],
+    epsSq
+  );
+  const merged = [...firstHalf.slice(0, -1), ...secondHalf.slice(0, -1)];
+  return merged.length >= 3 ? merged : cleaned;
+}
+
+function ringPtsToSvgPath(pts: Pt2D[]): string {
+  const dedup: Pt2D[] = [];
+  for (const [rx, ry] of pts) {
+    const x = Math.round(rx * 10) / 10;
+    const y = Math.round(ry * 10) / 10;
+    const prev = dedup[dedup.length - 1];
+    if (!prev || prev[0] !== x || prev[1] !== y) {
+      dedup.push([x, y]);
+    }
+  }
+  if (
+    dedup.length > 1 &&
+    dedup[0][0] === dedup[dedup.length - 1][0] &&
+    dedup[0][1] === dedup[dedup.length - 1][1]
+  ) {
+    dedup.pop();
+  }
+  if (dedup.length < 3) return "";
+  const parts = [`M${dedup[0][0].toFixed(1)} ${dedup[0][1].toFixed(1)}`];
+  for (let i = 1; i < dedup.length; i++) {
+    parts.push(`L${dedup[i][0].toFixed(1)} ${dedup[i][1].toFixed(1)}`);
+  }
+  parts.push("Z");
+  return parts.join("");
+}
+
+function pointInDistrict(px: number, py: number, dPoly: DistrictPoly2D): boolean {
+  if (!pointInBBox(px, py, dPoly.bbox)) return false;
+  return dPoly.rings.some(
+    (r) => pointInBBox(px, py, r.bbox) && pointInRing(px, py, r.pts)
+  );
+}
+
 let cachedDistrictPolys: Map<string, DistrictPoly2D> | null = null;
 
 function getDistrictPolys(): Map<string, DistrictPoly2D> {
@@ -240,7 +576,11 @@ function getDistrictPolys(): Map<string, DistrictPoly2D> {
       const allPts = rings.flatMap((r) => r.pts);
       const bbox = computeBBox(allPts);
       const samples = buildDistrictSamples(rings, bbox);
-      map.set(ubigeo, { ubigeo, rings, bbox, samples });
+      const areaSvg = Math.max(
+        0.001,
+        rings.reduce((acc, r) => acc + shoelaceArea(r.pts), 0)
+      );
+      map.set(ubigeo, { ubigeo, rings, bbox, samples, areaSvg });
     }
   }
   cachedDistrictPolys = map;
@@ -519,6 +859,608 @@ function extractProjectedPolysWithHoles(
 function parseLevelInt(raw: unknown): number {
   const m = String(raw ?? "").match(/\d/);
   return m ? Number(m[0]) : 0;
+}
+
+export function parseQuebradaLevel(
+  props: Record<string, unknown> | undefined
+): number {
+  if (!props) return 0;
+  const lvl = parseLevelInt(props.nivel);
+  if (lvl >= 2) return Math.min(4, lvl);
+  const desc = String(props.descripcion ?? "").trim().toLowerCase();
+  if (
+    desc.includes("magnitud extrema") ||
+    desc.includes("peligro extremo") ||
+    desc.includes("nivel 4") ||
+    desc.includes("extrema") ||
+    desc.includes("muy alta")
+  ) {
+    return 4;
+  }
+  if (
+    desc.includes("magnitud fuerte") ||
+    desc.includes("peligro fuerte") ||
+    desc.includes("magnitud severa") ||
+    desc.includes("nivel 3") ||
+    desc.includes("fuerte") ||
+    desc.includes("severa")
+  ) {
+    return 3;
+  }
+  if (
+    desc.includes("magnitud moderada") ||
+    desc.includes("peligro moderado") ||
+    desc.includes("nivel 2") ||
+    desc.includes("moderada")
+  ) {
+    return 2;
+  }
+  return 0;
+}
+
+function fmtDtEsUtc(utcDate: Date, hour: number, minute: number): string {
+  const d = String(utcDate.getUTCDate()).padStart(2, "0");
+  const mo = MONTH_ES[utcDate.getUTCMonth() + 1] || "ene";
+  const hh = String(hour).padStart(2, "0");
+  const mm = String(minute).padStart(2, "0");
+  return `${d} ${mo} · ${hh}:${mm} h`;
+}
+
+function getDayOfYearIso(isoDate: string): { doy: number; year: number } | null {
+  const m = isoDate.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!m) return null;
+  const year = Number(m[1]);
+  const month = Number(m[2]) - 1;
+  const day = Number(m[3]);
+  const start = Date.UTC(year, 0, 1);
+  const cur = Date.UTC(year, month, day);
+  return { doy: Math.floor((cur - start) / 86400000) + 1, year };
+}
+
+function getPeruTodayIso(nowMs: number = Date.now()): string {
+  const d = new Date(nowMs - PERU_OFFSET_MS);
+  const y = d.getUTCFullYear();
+  const mo = String(d.getUTCMonth() + 1).padStart(2, "0");
+  const day = String(d.getUTCDate()).padStart(2, "0");
+  return `${y}-${mo}-${day}`;
+}
+
+function extractClippedPolysWithHoles(
+  geom: WfsGeoJsonFeature["geometry"],
+  clipRect: [number, number, number, number] | null,
+  computeStats: boolean = false
+): PolyWithHoles2D[] {
+  if (!geom || !geom.coordinates) return [];
+  const rawPolys: number[][][][] =
+    geom.type === "Polygon"
+      ? [geom.coordinates as number[][][]]
+      : geom.type === "MultiPolygon"
+        ? (geom.coordinates as number[][][][])
+        : [];
+
+  const polys: PolyWithHoles2D[] = [];
+  for (const poly of rawPolys) {
+    const extRaw = poly[0];
+    if (!Array.isArray(extRaw) || extRaw.length < 3) continue;
+    let extPts: Pt2D[] = extRaw.map(([lon, lat]) => projectLonLat(lon, lat));
+    if (clipRect) {
+      extPts = clipRingToRect(
+        extPts,
+        clipRect[0],
+        clipRect[1],
+        clipRect[2],
+        clipRect[3]
+      );
+      if (extPts.length < 3) continue;
+    }
+
+    const holes: Ring2D[] = [];
+    let holesArea = 0;
+    for (let h = 1; h < poly.length; h++) {
+      const holeRaw = poly[h];
+      if (!Array.isArray(holeRaw) || holeRaw.length < 3) continue;
+      let holePts: Pt2D[] = holeRaw.map(([lon, lat]) => projectLonLat(lon, lat));
+      if (clipRect) {
+        holePts = clipRingToRect(
+          holePts,
+          clipRect[0],
+          clipRect[1],
+          clipRect[2],
+          clipRect[3]
+        );
+        if (holePts.length < 3) continue;
+      }
+      if (computeStats) holesArea += shoelaceArea(holePts);
+      holes.push({ pts: holePts, bbox: computeBBox(holePts) });
+    }
+
+    const item: PolyWithHoles2D = {
+      exterior: { pts: extPts, bbox: computeBBox(extPts) },
+      holes,
+      ppMin: null,
+      ppMax: null,
+      isUnboundedMax: false,
+    };
+    if (computeStats) {
+      item.areaSvg = Math.max(0, shoelaceArea(extPts) - holesArea);
+      item.centroid = ringCentroid(extPts);
+    }
+    polys.push(item);
+  }
+  return polys;
+}
+
+/**
+ * Evalúa Aviso 24h directamente desde features WFS `g_prono_pp_24h:view_aviso24h`:
+ * - Calcula cobertura porcentual por distrito (prioridad 4 > 3 > 2 > 1, umbral >= 0.5%)
+ * - Genera `mapa_aviso_24h` SVG recortado y simplificado al viewport 320×320 de Lambayeque
+ * - Deriva número correlativo oficial (`tm_yday`, ej. Aviso N° 361-2026) o preserva metadatos oficiales previos
+ */
+export function evaluateAviso24h(
+  feats: WfsGeoJsonFeature[],
+  ubigeos: string[],
+  previousSample?: Record<string, unknown> | null,
+  nowMs: number = Date.now()
+): { byUbigeo: Record<string, Aviso24hEntry>; mapa: MapaAviso24h } | null {
+  if (!Array.isArray(feats) || feats.length === 0) return null;
+
+  let fecha = "";
+  const polysByLvl = new Map<number, PolyWithHoles2D[]>();
+  const viewportClip: [number, number, number, number] = [
+    -2,
+    -2,
+    MAP_VIEW_W + 2,
+    MAP_VIEW_H + 2,
+  ];
+
+  for (const f of feats) {
+    const props = f.properties || {};
+    if (!fecha && props.fecha) {
+      fecha = String(props.fecha).replace(/Z$/i, "").slice(0, 10);
+    }
+    const lvl = Math.min(4, Math.max(0, parseLevelInt(props.nivel)));
+    if (lvl < 1 || !f.geometry) continue;
+    const clippedPolys = extractClippedPolysWithHoles(f.geometry, viewportClip);
+    if (clippedPolys.length === 0) continue;
+    const list = polysByLvl.get(lvl) || [];
+    list.push(...clippedPolys);
+    polysByLvl.set(lvl, list);
+  }
+
+  const todayIso = getPeruTodayIso(nowMs);
+  if (!fecha) fecha = todayIso;
+
+  const prevOk =
+    Boolean(previousSample) &&
+    typeof previousSample === "object" &&
+    String(previousSample?.fecha ?? "") === fecha &&
+    String(previousSample?.aviso_numero ?? "").includes("N°");
+
+  let avisoRef: string;
+  if (prevOk) {
+    avisoRef = String(previousSample?.aviso_numero);
+  } else {
+    const doyInfo = getDayOfYearIso(fecha);
+    avisoRef = doyInfo
+      ? `Aviso N° ${doyInfo.doy}-${doyInfo.year}`
+      : `Aviso ${fecha}`;
+  }
+
+  let fechaEmision: string;
+  let vigenciaInicio: string;
+  let vigenciaFin: string;
+  let vigenciaTexto: string;
+
+  if (prevOk && String(previousSample?.vigencia_fin ?? "").trim()) {
+    vigenciaTexto = String(
+      previousSample?.vigencia_texto ?? `Emisión ${fecha} · Vigencia 24 h`
+    );
+    fechaEmision = String(previousSample?.fecha_emision ?? fecha);
+    vigenciaInicio = String(previousSample?.vigencia_inicio ?? "");
+    vigenciaFin = String(previousSample?.vigencia_fin ?? "");
+  } else {
+    const m = fecha.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (m) {
+      const fromUtc = new Date(
+        Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]))
+      );
+      const toUtc = new Date(fromUtc.getTime() + REAL_24H_MS);
+      const fromStr = fmtDtEsUtc(fromUtc, 12, 0);
+      const toStr = fmtDtEsUtc(toUtc, 12, 0);
+      fechaEmision = fromStr;
+      vigenciaInicio = fromStr;
+      vigenciaFin = toStr;
+      vigenciaTexto = `Vigente: ${fromStr} → ${toStr} (24 h)`;
+    } else {
+      fechaEmision = fecha;
+      vigenciaInicio = "";
+      vigenciaFin = "";
+      vigenciaTexto = `Emisión ${fecha} · Vigencia 24 h`;
+    }
+  }
+
+  // Generar polígonos SVG del Mapa de Intensidad de Lambayeque (niveles 2, 3, 4)
+  const zonasSvg: Record<string, string> = {};
+  for (const lvl of [2, 3, 4]) {
+    const polys = polysByLvl.get(lvl);
+    if (!polys || polys.length === 0) continue;
+    const pathParts: string[] = [];
+    for (const p of polys) {
+      if (shoelaceArea(p.exterior.pts) < 0.25) continue;
+      const extSimp = simplifyClosedRing(p.exterior.pts, 0.65);
+      const extD = ringPtsToSvgPath(extSimp);
+      if (!extD) continue;
+      pathParts.push(extD);
+      for (const h of p.holes) {
+        if (shoelaceArea(h.pts) < 0.5) continue;
+        const holeSimp = simplifyClosedRing(h.pts, 0.65);
+        const holeD = ringPtsToSvgPath(holeSimp);
+        if (holeD) pathParts.push(holeD);
+      }
+    }
+    if (pathParts.length > 0) {
+      zonasSvg[String(lvl)] = pathParts.join(" ");
+    }
+  }
+
+  const mapa: MapaAviso24h = {
+    viewBox: `0 0 ${Math.round(MAP_VIEW_W)} ${Math.round(MAP_VIEW_H)}`,
+    aviso_numero: avisoRef,
+    fecha,
+    zonas: zonasSvg,
+  };
+
+  // Evaluar cobertura territorial por distrito (prioridad exclusiva 4 > 3 > 2 > 1)
+  const distPolys = getDistrictPolys();
+  const byUbigeo: Record<string, Aviso24hEntry> = {};
+
+  for (const ub of ubigeos) {
+    const dPoly = distPolys.get(ub);
+    const cov: Aviso24hCoverageItem[] = [];
+
+    if (dPoly && dPoly.samples.length > 0) {
+      const candidateLvls: Array<{ lvl: number; polys: PolyWithHoles2D[] }> = [];
+      for (const lvl of [4, 3, 2, 1]) {
+        const list = polysByLvl.get(lvl);
+        if (!list) continue;
+        const overlapping = list.filter((p) =>
+          bboxesOverlap(dPoly.bbox, p.exterior.bbox)
+        );
+        if (overlapping.length > 0) {
+          candidateLvls.push({ lvl, polys: overlapping });
+        }
+      }
+
+      const countsByLvl = new Map<number, number>();
+      let unmatched = 0;
+
+      if (candidateLvls.length > 0) {
+        for (const [px, py] of dPoly.samples) {
+          let hit = false;
+          for (const { lvl, polys } of candidateLvls) {
+            for (const p of polys) {
+              if (pointInPolyWithHoles(px, py, p)) {
+                countsByLvl.set(lvl, (countsByLvl.get(lvl) || 0) + 1);
+                hit = true;
+                break;
+              }
+            }
+            if (hit) break;
+          }
+          if (!hit) unmatched++;
+        }
+      } else {
+        unmatched = dPoly.samples.length;
+      }
+
+      const totalSamples = dPoly.samples.length;
+      for (const lvl of [4, 3, 2, 1]) {
+        const hits =
+          (countsByLvl.get(lvl) || 0) + (lvl === 1 ? unmatched : 0);
+        if (hits === 0) continue;
+        const pct = (hits / totalSamples) * 100.0;
+        if (pct >= AVISO_24H_MIN_AREA_PCT) {
+          cov.push({
+            nivel: lvl,
+            categoria: AVISO_24H_META[lvl].label,
+            categoria_corta: AVISO_24H_META[lvl].short,
+            badge: AVISO_24H_META[lvl].badge,
+            porcentaje: Math.round(pct * 10) / 10,
+          });
+        }
+      }
+    }
+
+    const totalPct = cov.reduce((acc, c) => acc + c.porcentaje, 0);
+    if (totalPct > 0 && cov.length > 0) {
+      const scale = 100.0 / totalPct;
+      for (const c of cov) {
+        c.porcentaje = Math.round(c.porcentaje * scale * 10) / 10;
+      }
+    }
+
+    const maxLvl = cov.length > 0 ? Math.max(...cov.map((c) => c.nivel)) : 1;
+    const meta = AVISO_24H_META[maxLvl] || AVISO_24H_META[1];
+    const textoResumen =
+      cov.length > 0
+        ? cov
+            .map(
+              (c) =>
+                `${c.categoria} (${Math.round(c.porcentaje)}% del territorio)`
+            )
+            .join(" · ")
+        : "Nivel 1 · Sin peligro (100% del territorio)";
+
+    byUbigeo[ub] = {
+      aviso_numero: avisoRef,
+      fecha,
+      fecha_emision: fechaEmision,
+      vigencia_inicio: vigenciaInicio,
+      vigencia_fin: vigenciaFin,
+      vigencia_texto: vigenciaTexto,
+      nivel_maximo: maxLvl,
+      categoria_maxima: meta.label,
+      badge: meta.badge,
+      cobertura_territorio: cov,
+      texto_resumen: textoResumen,
+    };
+  }
+
+  return { byUbigeo, mapa };
+}
+
+/**
+ * Evalúa Activación de Quebradas directamente desde features WFS `g_acti_quebrada:view_av_activ_qdra`:
+ * - Soporta respaldo textual en `descripcion` (`extrema`->4, `fuerte`/`severa`->3, `moderada`->2)
+ * - Combina malla adaptativa + inclusión exacta de polígonos pequeños (>= 0.1% del distrito)
+ * - Protege contra polígonos caducos (> 1 día respecto a la fecha actual de Perú)
+ */
+export function evaluateQuebradas(
+  feats: WfsGeoJsonFeature[],
+  ubigeos: string[],
+  previousSample?: Record<string, unknown> | null,
+  nowMs: number = Date.now()
+): Record<string, QuebradaEntry> {
+  const todayIso = getPeruTodayIso(nowMs);
+  let wfsFecha = "";
+  const polysByLvl = new Map<number, PolyWithHoles2D[]>();
+
+  for (const f of feats) {
+    const props = (f.properties || {}) as Record<string, unknown>;
+    if (!wfsFecha && props.fecha) {
+      wfsFecha = String(props.fecha).replace(/Z$/i, "").slice(0, 10);
+    }
+    const lvl = parseQuebradaLevel(props);
+    if (lvl < 2 || !f.geometry) continue;
+    const polys = extractClippedPolysWithHoles(f.geometry, null, true);
+    if (polys.length === 0) continue;
+    const list = polysByLvl.get(lvl) || [];
+    list.push(...polys);
+    polysByLvl.set(lvl, list);
+  }
+
+  const fecha = wfsFecha || todayIso;
+
+  // Limpiar polígonos caducos si tienen más de 1 día de antigüedad respecto a hoy (hora Perú)
+  if (wfsFecha) {
+    const mW = wfsFecha.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    const mT = todayIso.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (mW && mT) {
+      const wMs = Date.UTC(Number(mW[1]), Number(mW[2]) - 1, Number(mW[3]));
+      const tMs = Date.UTC(Number(mT[1]), Number(mT[2]) - 1, Number(mT[3]));
+      if (tMs - wMs > REAL_24H_MS) {
+        polysByLvl.clear();
+      }
+    }
+  }
+
+  const prevOk =
+    Boolean(previousSample) &&
+    typeof previousSample === "object" &&
+    String(previousSample?.fecha ?? "") === fecha;
+
+  const avisoRef =
+    prevOk && String(previousSample?.aviso_numero ?? "").includes("N°")
+      ? String(previousSample?.aviso_numero)
+      : `Aviso ${fecha}`;
+  const vigenciaInicio =
+    prevOk && String(previousSample?.vigencia_fin ?? "").trim()
+      ? String(previousSample?.vigencia_inicio ?? "")
+      : "";
+  const vigenciaFin =
+    prevOk && String(previousSample?.vigencia_fin ?? "").trim()
+      ? String(previousSample?.vigencia_fin ?? "")
+      : "";
+  const vigenciaTexto =
+    prevOk && String(previousSample?.vigencia_fin ?? "").trim()
+      ? String(
+          previousSample?.vigencia_texto ??
+            `Emisión diaria SENAMHI (${fecha})`
+        )
+      : `Emisión diaria SENAMHI (${fecha})`;
+
+  const distPolys = getDistrictPolys();
+  const byUbigeo: Record<string, QuebradaEntry> = {};
+
+  for (const ub of ubigeos) {
+    const dPoly = distPolys.get(ub);
+    const cov: QuebradaCoverageItem[] = [];
+
+    if (dPoly && dPoly.samples.length > 0 && polysByLvl.size > 0) {
+      const candidateLvls: Array<{ lvl: number; polys: PolyWithHoles2D[] }> = [];
+      for (const lvl of [4, 3, 2]) {
+        const list = polysByLvl.get(lvl);
+        if (!list) continue;
+        const overlapping = list.filter((p) =>
+          bboxesOverlap(dPoly.bbox, p.exterior.bbox)
+        );
+        if (overlapping.length > 0) {
+          candidateLvls.push({ lvl, polys: overlapping });
+        }
+      }
+
+      if (candidateLvls.length > 0) {
+        const gridCountsByLvl = new Map<number, number>();
+        for (const [px, py] of dPoly.samples) {
+          for (const { lvl, polys } of candidateLvls) {
+            let hit = false;
+            for (const p of polys) {
+              if (pointInPolyWithHoles(px, py, p)) {
+                gridCountsByLvl.set(lvl, (gridCountsByLvl.get(lvl) || 0) + 1);
+                hit = true;
+                break;
+              }
+            }
+            if (hit) break;
+          }
+        }
+
+        const totalSamples = dPoly.samples.length;
+        let remainingPct = 100.0;
+
+        for (const { lvl, polys } of candidateLvls) {
+          if (remainingPct < QUEBRADA_MIN_AREA_PCT) break;
+          const gridPct = ((gridCountsByLvl.get(lvl) || 0) / totalSamples) * 100.0;
+
+          // Complementar con suma exacta de áreas de polígonos pequeños de quebradas dentro del distrito
+          let areaInsideSvg = 0;
+          for (const p of polys) {
+            const pts = p.exterior.pts;
+            if (pts.length < 3 || !p.areaSvg) continue;
+            let insideCount = 0;
+            for (const [vx, vy] of pts) {
+              if (pointInDistrict(vx, vy, dPoly)) insideCount++;
+            }
+            if (insideCount === 0 && p.centroid && pointInDistrict(p.centroid[0], p.centroid[1], dPoly)) {
+              insideCount = Math.max(1, Math.round(pts.length * 0.5));
+            }
+            if (insideCount > 0) {
+              areaInsideSvg += p.areaSvg * (insideCount / pts.length);
+            }
+          }
+          const polyPct = (areaInsideSvg / dPoly.areaSvg) * 100.0;
+          const pct = Math.min(remainingPct, Math.max(gridPct, polyPct));
+
+          if (pct >= QUEBRADA_MIN_AREA_PCT) {
+            const rounded = Math.round(pct * 10) / 10;
+            cov.push({
+              nivel: lvl,
+              categoria: QUEBRADA_META[lvl].label,
+              badge: QUEBRADA_META[lvl].badge,
+              porcentaje: rounded,
+            });
+            remainingPct = Math.max(0, remainingPct - rounded);
+          }
+        }
+      }
+    }
+
+    const maxLvl = cov.length > 0 ? Math.max(...cov.map((c) => c.nivel)) : 0;
+    const meta = QUEBRADA_META[maxLvl] || QUEBRADA_META[0];
+    const textoResumen =
+      cov.length > 0
+        ? cov
+            .map((c) => `${c.categoria} (${c.porcentaje.toFixed(1)}% del distrito)`)
+            .join(" · ")
+        : "Sin aviso de activación de quebradas";
+
+    byUbigeo[ub] = {
+      aviso_numero: avisoRef,
+      fecha,
+      vigencia_inicio: vigenciaInicio,
+      vigencia_fin: vigenciaFin,
+      vigencia_texto: vigenciaTexto,
+      nivel_maximo: maxLvl,
+      categoria: meta.label,
+      badge: meta.badge,
+      cobertura_territorio: cov,
+      texto_resumen: textoResumen,
+    };
+  }
+
+  return byUbigeo;
+}
+
+/**
+ * Descarga en paralelo Aviso 24h (`g_prono_pp_24h:view_aviso24h`) y Activación de Quebradas
+ * (`g_acti_quebrada:view_av_activ_qdra`) directamente desde IDESEP WFS (0 cuota API).
+ */
+async function fetchLiveAdvisoriesFromIdesep(
+  ubigeos: string[],
+  prevAviso24hSample?: Record<string, unknown> | null,
+  prevQuebradasSample?: Record<string, unknown> | null
+): Promise<{
+  aviso24hByUbigeo: Record<string, Aviso24hEntry> | null;
+  mapaAviso24h: MapaAviso24h | null;
+  quebradasByUbigeo: Record<string, QuebradaEntry> | null;
+} | null> {
+  const aviso24hUrl =
+    `${IDESEP_BASE}/g_prono_pp_24h/ows?service=WFS&version=1.0.0&request=GetFeature` +
+    `&typeName=g_prono_pp_24h:view_aviso24h&outputFormat=application/json&srsName=EPSG:4326` +
+    `&bbox=-80.85,-7.30,-78.90,-5.35,EPSG:4326`;
+  const quebradasUrl =
+    `${IDESEP_BASE}/g_acti_quebrada/ows?service=WFS&version=1.0.0&request=GetFeature` +
+    `&typeName=g_acti_quebrada:view_av_activ_qdra&outputFormat=application/json&srsName=EPSG:4326` +
+    `&CQL_FILTER=${encodeURIComponent("nombdep='LAMBAYEQUE'")}`;
+
+  const fetchWfs = async (url: string): Promise<WfsGeoJsonFeature[]> => {
+    const res = await fetch(url, {
+      headers: {
+        Accept: "application/json",
+        "User-Agent": "FEN-Lambayeque-Live/2.4",
+      },
+      cache: "no-store",
+      signal: AbortSignal.timeout(ADVISORIES_FETCH_TIMEOUT_MS),
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const gj = (await res.json()) as { features?: WfsGeoJsonFeature[] };
+    return Array.isArray(gj.features) ? gj.features : [];
+  };
+
+  const [res24h, resQbr] = await Promise.allSettled([
+    fetchWfs(aviso24hUrl),
+    fetchWfs(quebradasUrl),
+  ]);
+
+  let aviso24hByUbigeo: Record<string, Aviso24hEntry> | null = null;
+  let mapaAviso24h: MapaAviso24h | null = null;
+  let quebradasByUbigeo: Record<string, QuebradaEntry> | null = null;
+
+  if (res24h.status === "fulfilled") {
+    const evaluated = evaluateAviso24h(
+      res24h.value,
+      ubigeos,
+      prevAviso24hSample
+    );
+    if (evaluated) {
+      aviso24hByUbigeo = evaluated.byUbigeo;
+      mapaAviso24h = evaluated.mapa;
+    }
+  } else {
+    console.error(
+      "[senamhiLive] Error consultando Aviso 24h IDESEP:",
+      res24h.reason
+    );
+  }
+
+  if (resQbr.status === "fulfilled") {
+    quebradasByUbigeo = evaluateQuebradas(
+      resQbr.value,
+      ubigeos,
+      prevQuebradasSample
+    );
+  } else {
+    console.error(
+      "[senamhiLive] Error consultando Quebradas IDESEP:",
+      resQbr.reason
+    );
+  }
+
+  if (!aviso24hByUbigeo && !quebradasByUbigeo) {
+    return null;
+  }
+
+  return { aviso24hByUbigeo, mapaAviso24h, quebradasByUbigeo };
 }
 
 /**
@@ -840,9 +1782,10 @@ async function fetchLiveAutoStations(
 }
 
 /**
- * Intenta refrescar Nowcasting (cada 5 min desde IDESEP WFS, 0 cuota) y las 6
- * estaciones automáticas (cada 20 min desde Interoperabilidad, <= 432 req/día)
- * usando candados atómicos en PostgreSQL.
+ * Intenta refrescar en tiempo real con candados atómicos en PostgreSQL:
+ * - Nowcasting GOES-19 (cada 5 min desde IDESEP WFS, 0 cuota)
+ * - Aviso 24h + Mapa SVG + Quebradas (cada 15 min desde IDESEP WFS, 0 cuota)
+ * - 7 estaciones automáticas (cada 20 min desde Interoperabilidad, <= 504 req/día)
  */
 export async function maybeRefreshSenamhiLive(
   currentPayload: SenamhiPayloadLike
@@ -854,26 +1797,34 @@ export async function maybeRefreshSenamhiLive(
   const senamhiApiKey = process.env.SENAMHI_API_KEY?.trim() || "";
   const admin = createSupabaseAdminClient();
 
-  const [nowcastLockRes, stationsLockRes] = await Promise.all([
-    admin.rpc("try_acquire_senamhi_refresh_lock", {
-      p_kind: "nowcast",
-      p_min_interval_seconds: NOWCAST_MIN_INTERVAL_SEC,
-      p_lock_lease_seconds: NOWCAST_LEASE_SEC,
-    }),
-    senamhiApiKey
-      ? admin.rpc("try_acquire_senamhi_refresh_lock", {
-          p_kind: "stations",
-          p_min_interval_seconds: STATIONS_MIN_INTERVAL_SEC,
-          p_lock_lease_seconds: STATIONS_LEASE_SEC,
-        })
-      : Promise.resolve({ data: false, error: null }),
-  ]);
+  const [nowcastLockRes, advisoriesLockRes, stationsLockRes] =
+    await Promise.all([
+      admin.rpc("try_acquire_senamhi_refresh_lock", {
+        p_kind: "nowcast",
+        p_min_interval_seconds: NOWCAST_MIN_INTERVAL_SEC,
+        p_lock_lease_seconds: NOWCAST_LEASE_SEC,
+      }),
+      admin.rpc("try_acquire_senamhi_refresh_lock", {
+        p_kind: "advisories",
+        p_min_interval_seconds: ADVISORIES_MIN_INTERVAL_SEC,
+        p_lock_lease_seconds: ADVISORIES_LEASE_SEC,
+      }),
+      senamhiApiKey
+        ? admin.rpc("try_acquire_senamhi_refresh_lock", {
+            p_kind: "stations",
+            p_min_interval_seconds: STATIONS_MIN_INTERVAL_SEC,
+            p_lock_lease_seconds: STATIONS_LEASE_SEC,
+          })
+        : Promise.resolve({ data: false, error: null }),
+    ]);
 
   const gotNowcastLock = !nowcastLockRes.error && nowcastLockRes.data === true;
+  const gotAdvisoriesLock =
+    !advisoriesLockRes.error && advisoriesLockRes.data === true;
   const gotStationsLock =
     !stationsLockRes.error && stationsLockRes.data === true;
 
-  if (!gotNowcastLock && !gotStationsLock) {
+  if (!gotNowcastLock && !gotAdvisoriesLock && !gotStationsLock) {
     return { payload: currentPayload, refreshed: [] };
   }
 
@@ -881,9 +1832,27 @@ export async function maybeRefreshSenamhiLive(
     .map((d) => String(d.ubigeo || "").trim())
     .filter(Boolean);
 
-  const [nowcastPatch, stationsPatch] = await Promise.all([
+  const firstDistAvisos = (currentPayload.distritos[0]?.avisos ?? null) as
+    | Record<string, unknown>
+    | null;
+  const prevAviso24hSample =
+    (firstDistAvisos?.lluvias_24h as Record<string, unknown> | undefined) ??
+    null;
+  const prevQuebradasSample =
+    (firstDistAvisos?.activacion_quebradas as
+      | Record<string, unknown>
+      | undefined) ?? null;
+
+  const [nowcastPatch, advisoriesPatch, stationsPatch] = await Promise.all([
     gotNowcastLock
       ? fetchLiveNowcastingFromIdesep(ubigeos)
+      : Promise.resolve(null),
+    gotAdvisoriesLock
+      ? fetchLiveAdvisoriesFromIdesep(
+          ubigeos,
+          prevAviso24hSample,
+          prevQuebradasSample
+        )
       : Promise.resolve(null),
     gotStationsLock
       ? fetchLiveAutoStations(senamhiApiKey)
@@ -895,6 +1864,14 @@ export async function maybeRefreshSenamhiLive(
     releaseCalls.push(
       admin.rpc("release_senamhi_refresh_lock", {
         p_kind: "nowcast",
+        p_cooldown_seconds: 60,
+      })
+    );
+  }
+  if (gotAdvisoriesLock && !advisoriesPatch) {
+    releaseCalls.push(
+      admin.rpc("release_senamhi_refresh_lock", {
+        p_kind: "advisories",
         p_cooldown_seconds: 60,
       })
     );
@@ -911,7 +1888,7 @@ export async function maybeRefreshSenamhiLive(
     await Promise.allSettled(releaseCalls);
   }
 
-  if (!nowcastPatch && !stationsPatch) {
+  if (!nowcastPatch && !advisoriesPatch && !stationsPatch) {
     return { payload: currentPayload, refreshed: [] };
   }
 
@@ -921,6 +1898,9 @@ export async function maybeRefreshSenamhiLive(
       p_nowcast_by_ubigeo: nowcastPatch,
       p_stations_by_id: stationsPatch,
       p_actualizado_en: formatPeruNow(),
+      p_aviso_24h_by_ubigeo: advisoriesPatch?.aviso24hByUbigeo ?? null,
+      p_mapa_aviso_24h: advisoriesPatch?.mapaAviso24h ?? null,
+      p_quebradas_by_ubigeo: advisoriesPatch?.quebradasByUbigeo ?? null,
     }
   );
 
@@ -936,6 +1916,8 @@ export async function maybeRefreshSenamhiLive(
 
   const refreshed: string[] = [];
   if (nowcastPatch) refreshed.push("nowcast");
+  if (advisoriesPatch?.aviso24hByUbigeo) refreshed.push("aviso24h");
+  if (advisoriesPatch?.quebradasByUbigeo) refreshed.push("quebradas");
   if (stationsPatch) refreshed.push("stations");
 
   console.info(

@@ -74,7 +74,8 @@ export async function GET() {
 
         // Dispara refresco en segundo plano (after) protegido por candado atómico Postgres:
         // - Respuesta instantánea al usuario (sin esperar 6-11 s a servidores SENAMHI)
-        // - Nowcasting cada 5 min (0 cuota) y 6 estaciones automáticas cada 20 min (<= 432 req/día)
+        // - Nowcasting cada 5 min (0 cuota), Aviso 24h + Mapa SVG + Quebradas cada 15 min (0 cuota)
+        //   y 7 estaciones automáticas cada 20 min (<= 504 req/día)
         after(async () => {
           try {
             await maybeRefreshSenamhiLive(currentPayload);

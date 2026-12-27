@@ -1288,6 +1288,7 @@ def upsert_supabase_snapshot(
     status_label: str,
     stations_refreshed: bool = False,
     nowcast_refreshed: bool = False,
+    advisories_refreshed: bool = False,
 ) -> None:
     url = f"{supabase_url.rstrip('/')}/rest/v1/senamhi_snapshots?on_conflict=id"
     now_iso = dt.datetime.now(dt.timezone.utc).isoformat()
@@ -1305,6 +1306,9 @@ def upsert_supabase_snapshot(
     if nowcast_refreshed:
         row_obj["nowcast_refreshed_at"] = now_iso
         row_obj["nowcast_lock_until"] = None
+    if advisories_refreshed:
+        row_obj["advisories_refreshed_at"] = now_iso
+        row_obj["advisories_lock_until"] = None
 
     body = json.dumps(row_obj, ensure_ascii=False).encode("utf-8")
 
@@ -1481,6 +1485,7 @@ def main() -> int:
         status_label=status_label,
         stations_refreshed=(stations_updated > 0),
         nowcast_refreshed=(nowcasting is not None),
+        advisories_refreshed=(aviso_24h is not None or quebradas is not None),
     )
     cleanup_old_rate_limits(supabase_url, supabase_service_key)
     return 0

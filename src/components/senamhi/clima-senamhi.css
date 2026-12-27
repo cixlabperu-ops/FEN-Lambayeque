@@ -175,42 +175,6 @@
   gap: 10px;
 }
 
-.senamhi-rain-pill--card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  min-width: 0;
-  width: 100%;
-  min-height: 82px;
-  padding: 13px 10px;
-  gap: 5px;
-  border-radius: 18px;
-}
-
-.senamhi-rain-pill--card .senamhi-rain-pill-label {
-  font-size: 11px;
-  line-height: 1.25;
-  text-align: center;
-}
-
-.senamhi-rain-pill--card .senamhi-rain-pill-val {
-  font-size: 19px;
-  margin-top: 0;
-  gap: 5px;
-}
-
-.senamhi-rain-pill--card .senamhi-rain-pill-val svg {
-  width: 15px;
-  height: 15px;
-}
-
-.senamhi-rain-pill--monthly {
-  background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
-  box-shadow: 0 6px 14px rgba(2, 132, 199, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-}
-
 .senamhi-station-bar {
   display: flex;
   align-items: center;
@@ -265,11 +229,11 @@
   background: linear-gradient(135deg, #4b9bff 0%, #2563eb 100%);
   color: #ffffff;
   border-radius: 16px;
-  padding: 7px 13px;
+  padding: 8px 12px;
   box-shadow: 0 6px 14px rgba(37, 99, 235, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35);
   text-align: center;
   flex-shrink: 0;
-  min-width: 106px;
+  min-width: 112px;
 }
 
 .senamhi-rain-pill-label {
@@ -277,7 +241,7 @@
   font-weight: 600;
   opacity: 0.92;
   letter-spacing: 0.01em;
-  line-height: 1.1;
+  line-height: 1.15;
 }
 
 .senamhi-rain-pill-val {
@@ -289,6 +253,87 @@
   font-weight: 900;
   margin-top: 2px;
   letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.senamhi-rain-pill-compact-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  font-size: 8.6px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: rgba(255, 255, 255, 0.84);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.senamhi-rain-pill.senamhi-rain-pill--card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+  min-width: 0;
+  width: 100%;
+  min-height: 124px;
+  padding: 15px 10px 13px;
+  gap: 8px;
+  border-radius: 20px;
+}
+
+.senamhi-rain-pill--card .senamhi-rain-pill-label {
+  font-size: 11px;
+  line-height: 1.25;
+  text-align: center;
+  opacity: 0.94;
+}
+
+.senamhi-rain-pill--card .senamhi-rain-pill-val {
+  flex: 1;
+  font-size: 20px;
+  margin-top: 0;
+  gap: 5px;
+  padding: 2px 0;
+}
+
+.senamhi-rain-pill--card .senamhi-rain-pill-val svg {
+  width: 15px;
+  height: 15px;
+}
+
+.senamhi-rain-pill-meta {
+  width: 100%;
+  min-height: 31px;
+  padding-top: 7px;
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.senamhi-rain-pill-meta-main {
+  font-size: 9.8px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: rgba(255, 255, 255, 0.88);
+  letter-spacing: 0.005em;
+  white-space: nowrap;
+}
+
+.senamhi-rain-pill-meta-sub {
+  font-size: 9.2px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: rgba(255, 255, 255, 0.72);
+  white-space: nowrap;
 }
 
 /* Sub-tarjetas en pestaña AVISOS — diseño minimalista de color sólido */

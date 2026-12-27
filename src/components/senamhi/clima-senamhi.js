@@ -632,8 +632,69 @@ function getCurrentMonthRainfall(mensual) {
   const hasVal = typeof rawVal === "number" && !Number.isNaN(rawVal);
   return {
     monthName,
+    year,
     valText: hasVal ? `${rawVal.toFixed(1)} mm` : "0.0 mm",
   };
+}
+
+function formatDdMmFromUtcDate(utcDate) {
+  const dd = String(utcDate.getUTCDate()).padStart(2, "0");
+  const mo = String(utcDate.getUTCMonth() + 1).padStart(2, "0");
+  return `${dd}/${mo}`;
+}
+
+/**
+ * Extrae el intervalo pluviométrico oficial SENAMHI (7:00 am – 7:00 am) y los días
+ * de referencia (ej. "26/12 → 27/12") tanto para estaciones automáticas como convencionales.
+ */
+function formatRain24hWindow(est) {
+  const hoursLabel = "7:00 am – 7:00 am";
+  const detalle = String(est?.detalle_24h || "").trim();
+  const ultAct = String(est?.ultima_actualizacion || "").trim();
+  const subTypeId = String(est?.subTypeId || "").trim().toUpperCase();
+
+  // 1) Rango explícito ya calculado en detalle_24h (ej. "(26/12 → 27/12 · 24/24 lecturas)")
+  const mRange = detalle.match(/\((\d{2}\/\d{2})\s*(?:→|->|–|-)\s*(\d{2}\/\d{2})/);
+  if (mRange) {
+    return {
+      hoursLabel,
+      daysLabel: `${mRange[1]} → ${mRange[2]}`,
+    };
+  }
+
+  // 2) Timestamp DD/MM/YYYY [HH:MM] (cierre del ciclo a las 7:00 am de esa fecha)
+  const mDmy = ultAct.match(/(\d{2})\/(\d{2})\/(\d{4})/);
+  if (mDmy) {
+    const endUtc = new Date(Date.UTC(Number(mDmy[3]), Number(mDmy[2]) - 1, Number(mDmy[1])));
+    const startUtc = new Date(endUtc.getTime() - 86400000);
+    return {
+      hoursLabel,
+      daysLabel: `${formatDdMmFromUtcDate(startUtc)} → ${formatDdMmFromUtcDate(endUtc)}`,
+    };
+  }
+
+  // 3) Fecha ISO YYYY-MM-DD:
+  //    - En convencionales (subTypeId === "C") o fechas sin hora, la fecha registrada representa el
+  //      inicio del día pluviométrico 7:00 am -> 7:00 am del día siguiente (ej. 2026-12-26 => 26/12 → 27/12).
+  //    - En automáticas con fecha ISO + hora, representa el cierre del ciclo (día anterior -> fecha).
+  const mYmd = ultAct.match(/(\d{4})-(\d{2})-(\d{2})/);
+  if (mYmd) {
+    const baseUtc = new Date(Date.UTC(Number(mYmd[1]), Number(mYmd[2]) - 1, Number(mYmd[3])));
+    if (subTypeId === "C" || !/\d{1,2}:\d{2}/.test(ultAct)) {
+      const nextUtc = new Date(baseUtc.getTime() + 86400000);
+      return {
+        hoursLabel,
+        daysLabel: `${formatDdMmFromUtcDate(baseUtc)} → ${formatDdMmFromUtcDate(nextUtc)}`,
+      };
+    }
+    const prevUtc = new Date(baseUtc.getTime() - 86400000);
+    return {
+      hoursLabel,
+      daysLabel: `${formatDdMmFromUtcDate(prevUtc)} → ${formatDdMmFromUtcDate(baseUtc)}`,
+    };
+  }
+
+  return { hoursLabel, daysLabel: "" };
 }
 
 function formatStationCutoff(ultimaActualizacion, subTypeId) {
@@ -662,6 +723,7 @@ function renderResumenBody() {
     const banner = buildActiveSummaryBanner(avisos);
     const currentMonthRain = getCurrentMonthRainfall(mensual);
     const stationCutoff = formatStationCutoff(est.ultima_actualizacion, est.subTypeId);
+    const rain24hWindow = formatRain24hWindow(est);
 
     return `
       ${
@@ -707,15 +769,27 @@ function renderResumenBody() {
             </svg>
             ${Number(est.precipitacion_24h_mm).toFixed(1)} mm
           </div>
+          <div class="senamhi-rain-pill-meta" aria-label="Intervalo oficial de medición 24 horas">
+            <span class="senamhi-rain-pill-meta-main">${escapeHtml(rain24hWindow.hoursLabel)}</span>
+            ${
+              rain24hWindow.daysLabel
+                ? `<span class="senamhi-rain-pill-meta-sub">${escapeHtml(rain24hWindow.daysLabel)}</span>`
+                : ""
+            }
+          </div>
         </div>
 
         <div class="senamhi-rain-pill senamhi-rain-pill--card senamhi-rain-pill--monthly">
-          <div class="senamhi-rain-pill-label">Lluvia mensual (${escapeHtml(currentMonthRain.monthName)})</div>
+          <div class="senamhi-rain-pill-label">Lluvia mensual</div>
           <div class="senamhi-rain-pill-val">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
             </svg>
             ${escapeHtml(currentMonthRain.valText)}
+          </div>
+          <div class="senamhi-rain-pill-meta">
+            <span class="senamhi-rain-pill-meta-main">${escapeHtml(currentMonthRain.monthName)} ${escapeHtml(String(currentMonthRain.year))}</span>
+            <span class="senamhi-rain-pill-meta-sub">Acumulado del mes</span>
           </div>
         </div>
       </div>
@@ -1090,6 +1164,7 @@ function renderResumenBody() {
     const hasNino = Boolean(mensual.tiene_nino_97_98);
     const hasAnyRef = hasNorm || hasNino;
     const activeRefCount = (hasNorm && state.showNormal ? 1 : 0) + (hasNino && state.showNino ? 1 : 0);
+    const rain24hWindow = formatRain24hWindow(est);
 
     const chart = buildSeasonBarsSVG(seasonItems, {
       showNormal: hasNorm && state.showNormal,
@@ -1116,6 +1191,14 @@ function renderResumenBody() {
         <div class="senamhi-rain-pill">
           <div class="senamhi-rain-pill-label">Lluvia últimas 24h</div>
           <div class="senamhi-rain-pill-val">${Number(est.precipitacion_24h_mm).toFixed(1)} mm</div>
+          <div class="senamhi-rain-pill-compact-meta">
+            <span>${escapeHtml(rain24hWindow.hoursLabel)}</span>
+            ${
+              rain24hWindow.daysLabel
+                ? `<span>${escapeHtml(rain24hWindow.daysLabel)}</span>`
+                : ""
+            }
+          </div>
         </div>
       </div>
 
