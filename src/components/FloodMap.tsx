@@ -112,18 +112,25 @@ export interface FlyToTarget {
   id: number;
 }
 
+export interface SearchPinTarget {
+  name: string;
+  coordinates: [number, number];
+}
+
 interface FloodMapProps {
   layers: LayerVisibility;
   reports: CitizenReport[];
   selectedReportId: string | null;
   flyToTarget: FlyToTarget | null;
   userLocation: [number, number] | null;
+  searchPin?: SearchPinTarget | null;
   trackCenterLive?: boolean;
   onSelectReport: (report: CitizenReport) => void;
   onSelectExposedItem: (item: ExposedFeatureDetail) => void;
   onCenterChange: (coords: [number, number]) => void;
   onDraggingChange: (isDragging: boolean) => void;
   onMapClickBackground: () => void;
+  onDismissSearchPin?: () => void;
 }
 
 const INITIAL_CENTER: [number, number] = [-79.8409, -6.7714];
@@ -211,18 +218,21 @@ function FloodMap({
   selectedReportId,
   flyToTarget,
   userLocation,
+  searchPin = null,
   trackCenterLive = false,
   onSelectReport,
   onSelectExposedItem,
   onCenterChange,
   onDraggingChange,
   onMapClickBackground,
+  onDismissSearchPin,
 }: FloodMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const styleLoadedRef = useRef(false);
   const reportMarkersRef = useRef<maplibregl.Marker[]>([]);
   const userMarkerRef = useRef<maplibregl.Marker | null>(null);
+  const searchMarkerRef = useRef<maplibregl.Marker | null>(null);
   const layersRef = useRef(layers);
   const trackCenterLiveRef = useRef(trackCenterLive);
 
@@ -231,6 +241,7 @@ function FloodMap({
   const onCenterChangeRef = useRef(onCenterChange);
   const onDraggingChangeRef = useRef(onDraggingChange);
   const onMapClickBackgroundRef = useRef(onMapClickBackground);
+  const onDismissSearchPinRef = useRef(onDismissSearchPin);
 
   useEffect(() => {
     layersRef.current = layers;
@@ -240,6 +251,7 @@ function FloodMap({
     onCenterChangeRef.current = onCenterChange;
     onDraggingChangeRef.current = onDraggingChange;
     onMapClickBackgroundRef.current = onMapClickBackground;
+    onDismissSearchPinRef.current = onDismissSearchPin;
   }, [
     layers,
     trackCenterLive,
@@ -248,6 +260,7 @@ function FloodMap({
     onCenterChange,
     onDraggingChange,
     onMapClickBackground,
+    onDismissSearchPin,
   ]);
 
   useEffect(() => {
@@ -642,6 +655,8 @@ function FloodMap({
       reportMarkersRef.current = [];
       userMarkerRef.current?.remove();
       userMarkerRef.current = null;
+      searchMarkerRef.current?.remove();
+      searchMarkerRef.current = null;
       styleLoadedRef.current = false;
       map.remove();
       mapRef.current = null;
@@ -818,6 +833,87 @@ function FloodMap({
       .setLngLat(userLocation)
       .addTo(map);
   }, [userLocation]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    searchMarkerRef.current?.remove();
+    searchMarkerRef.current = null;
+
+    if (!searchPin) return;
+
+    const wrap = document.createElement("div");
+    wrap.style.display = "flex";
+    wrap.style.flexDirection = "column";
+    wrap.style.alignItems = "center";
+    wrap.style.gap = "4px";
+    wrap.style.pointerEvents = "auto";
+
+    const pill = document.createElement("div");
+    pill.style.display = "inline-flex";
+    pill.style.alignItems = "center";
+    pill.style.gap = "6px";
+    pill.style.maxWidth = "220px";
+    pill.style.padding = "4px 8px 4px 10px";
+    pill.style.borderRadius = "9999px";
+    pill.style.background = "rgba(15, 23, 42, 0.9)";
+    pill.style.color = "#ffffff";
+    pill.style.fontSize = "11.5px";
+    pill.style.fontWeight = "600";
+    pill.style.boxShadow = "0 6px 18px rgba(15, 23, 42, 0.28)";
+    pill.style.border = "1px solid rgba(255, 255, 255, 0.25)";
+
+    const label = document.createElement("span");
+    label.textContent = searchPin.name;
+    label.style.overflow = "hidden";
+    label.style.textOverflow = "ellipsis";
+    label.style.whiteSpace = "nowrap";
+
+    const closeBtn = document.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.textContent = "×";
+    closeBtn.setAttribute("aria-label", "Quitar marcador de búsqueda");
+    closeBtn.style.background = "rgba(255, 255, 255, 0.16)";
+    closeBtn.style.color = "#ffffff";
+    closeBtn.style.border = "none";
+    closeBtn.style.borderRadius = "9999px";
+    closeBtn.style.width = "18px";
+    closeBtn.style.height = "18px";
+    closeBtn.style.fontSize = "13px";
+    closeBtn.style.lineHeight = "1";
+    closeBtn.style.cursor = "pointer";
+    closeBtn.style.display = "inline-flex";
+    closeBtn.style.alignItems = "center";
+    closeBtn.style.justifyContent = "center";
+    closeBtn.style.flexShrink = "0";
+    closeBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      onDismissSearchPinRef.current?.();
+    });
+
+    pill.appendChild(label);
+    pill.appendChild(closeBtn);
+
+    const pinDot = document.createElement("span");
+    pinDot.style.width = "14px";
+    pinDot.style.height = "14px";
+    pinDot.style.borderRadius = "9999px";
+    pinDot.style.backgroundColor = "#0f172a";
+    pinDot.style.border = "3px solid #a1fcff";
+    pinDot.style.boxShadow = "0 3px 10px rgba(15, 23, 42, 0.35)";
+
+    wrap.appendChild(pill);
+    wrap.appendChild(pinDot);
+
+    searchMarkerRef.current = new maplibregl.Marker({
+      element: wrap,
+      anchor: "bottom",
+      offset: [0, 7],
+    })
+      .setLngLat(searchPin.coordinates)
+      .addTo(map);
+  }, [searchPin]);
 
   useEffect(() => {
     const map = mapRef.current;

@@ -15,7 +15,11 @@ import {
   filterReportsByMapRange,
   findNearestDistrict,
 } from "@/data/mockGeoData";
-import type { FlyToTarget, LayerVisibility } from "@/components/FloodMap";
+import type {
+  FlyToTarget,
+  LayerVisibility,
+  SearchPinTarget,
+} from "@/components/FloodMap";
 import DistrictSearchBar from "@/components/DistrictSearchBar";
 import BottomDock, { AppTab } from "@/components/BottomDock";
 import LayersModal from "@/components/LayersModal";
@@ -119,6 +123,7 @@ export default function HomePage() {
   const [isMapDragging, setIsMapDragging] = useState(false);
 
   const [flyToTarget, setFlyToTarget] = useState<FlyToTarget | null>(null);
+  const [searchPin, setSearchPin] = useState<SearchPinTarget | null>(null);
   const [userLocation, setUserLocation] = useState<[number, number] | null>(
     null
   );
@@ -147,6 +152,7 @@ export default function HomePage() {
     setSelectedDistrict(district);
     setSelectedReport(null);
     setSelectedExposedItem(null);
+    setSearchPin(null);
     setFlyToTarget({
       coordinates: district.coordinates,
       zoom: district.zoom,
@@ -157,10 +163,14 @@ export default function HomePage() {
   const handleSelectStreet = useCallback((street: StreetSearchItem) => {
     const parent =
       DISTRICTS_LAMBAYEQUE.find((d) => d.id === street.districtId) ??
-      CHICLAYO_DEFAULT;
+      findNearestDistrict(street.coordinates[0], street.coordinates[1]);
     setSelectedDistrict(parent);
     setSelectedReport(null);
     setSelectedExposedItem(null);
+    setSearchPin({
+      name: street.name,
+      coordinates: street.coordinates,
+    });
     setFlyToTarget({
       coordinates: street.coordinates,
       zoom: street.zoom,
@@ -401,12 +411,14 @@ export default function HomePage() {
           selectedReportId={selectedReport?.id ?? null}
           flyToTarget={flyToTarget}
           userLocation={userLocation}
+          searchPin={reportStep === "idle" ? searchPin : null}
           trackCenterLive={reportStep === "picking"}
           onSelectReport={handleSelectReportFromMap}
           onSelectExposedItem={handleSelectExposedFromMap}
           onCenterChange={setMapCenter}
           onDraggingChange={setIsMapDragging}
           onMapClickBackground={handleMapBackgroundClick}
+          onDismissSearchPin={() => setSearchPin(null)}
         />
       </MapErrorBoundary>
 
@@ -429,6 +441,7 @@ export default function HomePage() {
                   selectedDistrict={selectedDistrict}
                   onSelectDistrict={handleSelectDistrict}
                   onSelectStreet={handleSelectStreet}
+                  onClearSearch={() => setSearchPin(null)}
                 />
               </div>
             </motion.header>

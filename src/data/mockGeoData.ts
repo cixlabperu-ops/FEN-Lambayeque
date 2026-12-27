@@ -27,6 +27,7 @@ export interface StreetSearchItem {
   districtName: string;
   coordinates: [number, number];
   zoom: number;
+  subtitle?: string;
 }
 
 /**
