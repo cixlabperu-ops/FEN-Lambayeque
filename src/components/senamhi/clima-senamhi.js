@@ -235,6 +235,31 @@ function buildAviso24hIntensityMapSVG(mapaAviso24h, allDistritos) {
 }
 
 /**
+ * Formatea el rango estimado de precipitación (pp_min_mm / pp_max_mm) del Nowcasting GOES-19.
+ * Ej.: (0.8, 2) -> "0.8–2 mm", (2, 5) -> "2–5 mm", (30, null/999) -> "> 30 mm".
+ */
+function formatNowcastMmRange(nowc) {
+  if (!nowc || Number(nowc.nivel_maximo || 0) < 1) return "";
+  const rawMin = nowc.pp_min_mm;
+  const rawMax = nowc.pp_max_mm;
+  const hasMin = typeof rawMin === "number" && Number.isFinite(rawMin) && rawMin >= 0;
+  const hasMax = typeof rawMax === "number" && Number.isFinite(rawMax) && rawMax > 0 && rawMax < 900;
+  const fmt = (n) => (Number.isInteger(n) ? String(n) : n.toFixed(1).replace(/\.0$/, ""));
+
+  if (hasMin && hasMax) {
+    if (Math.abs(rawMin - rawMax) < 0.05) return `~${fmt(rawMax)} mm`;
+    return `${fmt(rawMin)}–${fmt(rawMax)} mm`;
+  }
+  if (hasMin && !hasMax && rawMin > 0) {
+    return `> ${fmt(rawMin)} mm`;
+  }
+  if (!hasMin && hasMax) {
+    return `hasta ${fmt(rawMax)} mm`;
+  }
+  return "";
+}
+
+/**
  * Determina si existe al menos un aviso activo para el distrito (para el banner de Resumen).
  */
 function buildActiveSummaryBanner(avisos) {
@@ -276,8 +301,11 @@ function buildActiveSummaryBanner(avisos) {
   } else {
     const topNow = (n1.nivel_maximo || 0) >= (n2.nivel_maximo || 0) ? n1 : n2;
     const win = (n1.nivel_maximo || 0) >= (n2.nivel_maximo || 0) ? "1h" : "2h";
+    const topNowMm = formatNowcastMmRange(topNow);
     title = `Aviso corto plazo (${win}) · ${topNow.categoria}`;
     subParts.push(topNow.vigencia_texto || `Válido hasta ${topNow.validez_peru} h`);
+    if (topNowMm) subParts.push(`Est. ${topNowMm}`);
+    subParts.push("Satélite GOES-19");
   }
 
   if (hasQbr && has24) {
@@ -288,7 +316,8 @@ function buildActiveSummaryBanner(avisos) {
 
   if (hasNow && (has24 || hasQbr)) {
     const topNow = (n1.nivel_maximo || 0) >= (n2.nivel_maximo || 0) ? n1 : n2;
-    subParts.push(`Corto plazo: ${topNow.categoria}`);
+    const topNowMm = formatNowcastMmRange(topNow);
+    subParts.push(`Corto plazo (GOES-19): ${topNow.categoria}${topNowMm ? ` · ${topNowMm}` : ""}`);
   }
 
   return {
@@ -691,8 +720,19 @@ function renderResumenBody() {
       </svg>
     `;
 
+    const satSvg = `
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M13 7 9 3 5 7l4 4" />
+        <path d="m17 11 4 4-4 4-4-4" />
+        <path d="m8 12 4 4 6-6-4-4Z" />
+        <path d="M4 15a5 5 0 0 0 5 5" />
+      </svg>
+    `;
+
     const vig24 = formatVigenciaHasta(a24.vigencia_fin, a24.aviso_numero);
     const vigNow = String(nowc.vigencia_texto || `Válido hasta ${nowc.validez_peru} h`).replace(/^Vigente:\s*/i, "Vigencia ");
+    const nowcSource = String(nowc.fuente || "Satélite GOES-19 (SENAMHI)").trim();
+    const nowcMmRange = formatNowcastMmRange(nowc);
     const vigQbr = formatVigenciaHasta(qbr.vigencia_fin, qbr.aviso_numero);
     const intensityMapSvg = buildAviso24hIntensityMapSVG(mapaAviso24h, allDistritos);
 
@@ -729,13 +769,23 @@ function renderResumenBody() {
 
         <!-- 2. Pronóstico lluvias a corto plazo 1h / 2h -->
         <div class="senamhi-aviso-card senamhi-aviso-card--${escapeHtml(colorNow)}">
-          <h4 class="senamhi-aviso-heading">Pronóstico lluvias a corto plazo</h4>
+          <div class="senamhi-aviso-title-group">
+            <h4 class="senamhi-aviso-heading">Pronóstico lluvias a corto plazo</h4>
+            <p class="senamhi-aviso-source">${satSvg}<span>${escapeHtml(nowcSource)}</span></p>
+          </div>
           <div class="senamhi-nowcast-mid">
             <div class="senamhi-mini-toggle" role="tablist" aria-label="Ventana de 1 o 2 horas">
               <button type="button" class="senamhi-mini-btn ${state.nowcastWindow === "1h" ? "active" : ""}" data-nowcast="1h">1h</button>
               <button type="button" class="senamhi-mini-btn ${state.nowcastWindow === "2h" ? "active" : ""}" data-nowcast="2h">2h</button>
             </div>
-            <div class="senamhi-nowcast-cat">${escapeHtml(catNow)}</div>
+            <div class="senamhi-nowcast-status">
+              <div class="senamhi-nowcast-cat">${escapeHtml(catNow)}</div>
+              ${
+                nowcMmRange
+                  ? `<div class="senamhi-nowcast-mm">Estimado: ${escapeHtml(nowcMmRange)}</div>`
+                  : ""
+              }
+            </div>
           </div>
           <p class="senamhi-aviso-vigencia">${clockSvg}<span>${escapeHtml(vigNow)}</span></p>
         </div>

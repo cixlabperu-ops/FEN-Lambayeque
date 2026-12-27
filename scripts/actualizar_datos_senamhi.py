@@ -80,6 +80,8 @@ AVISO_24H_META = {
     4: {"label": "Nivel 4 · Peligro extremo", "short": "Peligro extremo", "badge": "rojo"},
 }
 
+NOWCAST_SOURCE_LABEL = "Satélite GOES-19 (SENAMHI)"
+
 NOWCAST_META = {
     0: {"label": "Sin lluvias intensas", "short": "Sin aviso", "badge": "blanco"},
     1: {"label": "Lluvia moderada (Nivel 1)", "short": "Lluvia moderada", "badge": "amarillo"},
@@ -280,33 +282,94 @@ def parse_peru_reading_dt(date_str: str, time_str: str) -> dt.datetime | None:
     return dt.datetime(base_date.year, base_date.month, base_date.day, hour, minute, tzinfo=PERU_TZ)
 
 
-def migrate_mochumi_to_auto_106148(distritos: list[dict[str, Any]]) -> None:
+def apply_station_migrations(distritos: list[dict[str, Any]]) -> None:
     """
-    Asegura que Mochumí (140305) utilice la estación automática LAMBAYEQUE (106148, EMA)
-    en lugar de la convencional 106108 (misma ubicación física, reporte horario + series históricas).
+    Aplica y garantiza las asignaciones curadas de estaciones automáticas en Lambayeque:
+    1. Mochumí (140305): LAMBAYEQUE automática (106148, EMA) en lugar de 106108.
+    2. Reque (140113), Etén (140103), Etén Puerto (140104), Monsefú (140108) y
+       Santa Rosa (140114): REQUE automática (106147, EMA) en las mismas coordenadas
+       que 106046, preservando las series históricas Normal + Niño 97–98.
+    3. Motupe (140307): normaliza nombre/coordenadas oficiales de 106142 -> MOTUPE (EAMA).
+    4. Salas (140310): migra de 47201542 (Tongorrape) a MOTUPE automática (106142, EAMA).
     """
-    ema_template = None
-    for d in distritos:
-        est = d.get("estacion_referencia") or {}
-        if str(est.get("stationId", "")).strip() == "106148":
-            ema_template = est
-            break
-    if not ema_template:
-        return
+    # 1. Mochumí -> 106148 LAMBAYEQUE automática
+    ema_lambayeque = next(
+        (
+            d.get("estacion_referencia")
+            for d in distritos
+            if str((d.get("estacion_referencia") or {}).get("stationId", "")).strip() == "106148"
+        ),
+        None,
+    )
+    if ema_lambayeque:
+        for d in distritos:
+            if str(d.get("ubigeo", "")).strip() != "140305":
+                continue
+            est = d.get("estacion_referencia") or {}
+            if str(est.get("stationId", "")).strip() != "106148":
+                migrated = copy.deepcopy(ema_lambayeque)
+                migrated["distancia_km"] = est.get("distancia_km", 19.2)
+                migrated["distancia_capital_km"] = est.get("distancia_capital_km", 21.3)
+                migrated["capital_distrital"] = est.get("capital_distrital", "MOCHUMI")
+                d["estacion_referencia"] = migrated
+                print("[GEO] Estación de Mochumí (140305) migrada a LAMBAYEQUE automática (106148)")
 
+    # 2. Reque + Etén + Etén Puerto + Monsefú + Santa Rosa -> 106147 REQUE automática
+    reque_ubigeos = {"140103", "140104", "140108", "140113", "140114"}
+    reque_migrated_count = 0
     for d in distritos:
-        if str(d.get("ubigeo", "")).strip() != "140305":
+        ub = str(d.get("ubigeo", "")).strip()
+        if ub not in reque_ubigeos:
             continue
         est = d.get("estacion_referencia") or {}
-        if str(est.get("stationId", "")).strip() == "106148":
-            return
-        migrated = copy.deepcopy(ema_template)
-        migrated["distancia_km"] = est.get("distancia_km", 19.2)
-        migrated["distancia_capital_km"] = est.get("distancia_capital_km", 21.3)
-        migrated["capital_distrital"] = est.get("capital_distrital", "MOCHUMI")
-        d["estacion_referencia"] = migrated
-        print("[GEO] Estación de Mochumí (140305) migrada a LAMBAYEQUE automática (106148)")
-        return
+        if str(est.get("stationId", "")).strip() != "106147" or est.get("subTypeId") != "A":
+            est["stationId"] = "106147"
+            est["nombre"] = "REQUE"
+            est["tipo"] = "Automática"
+            est["subTypeId"] = "A"
+            est["categoria"] = "EMA"
+            est["latitud"] = -6.88613
+            est["longitud"] = -79.8355
+            est["altitud_m"] = 13
+            d["estacion_referencia"] = est
+            reque_migrated_count += 1
+    if reque_migrated_count > 0:
+        print(f"[GEO] {reque_migrated_count} distritos de la zona Reque migrados a REQUE automática (106147)")
+
+    # 3. Normalizar 106142 -> MOTUPE (EAMA, coordenadas oficiales -6.16236, -79.7129, 132 m)
+    motupe_template = None
+    for d in distritos:
+        est = d.get("estacion_referencia") or {}
+        if str(est.get("stationId", "")).strip() == "106142":
+            if est.get("nombre") != "MOTUPE" or est.get("latitud") != -6.16236:
+                est["nombre"] = "MOTUPE"
+                est["tipo"] = "Automática"
+                est["subTypeId"] = "A"
+                est["categoria"] = "EAMA"
+                est["latitud"] = -6.16236
+                est["longitud"] = -79.7129
+                est["altitud_m"] = 132
+                if str(d.get("ubigeo", "")).strip() == "140307":
+                    est["distancia_km"] = 0.9
+                    est["distancia_capital_km"] = 1.1
+                d["estacion_referencia"] = est
+                print(f"[GEO] Estación 106142 normalizada a MOTUPE oficial en {d.get('distrito')}")
+            if motupe_template is None:
+                motupe_template = est
+
+    # 4. Salas (140310) -> 106142 MOTUPE automática (17.4 km de la capital)
+    if motupe_template:
+        for d in distritos:
+            if str(d.get("ubigeo", "")).strip() != "140310":
+                continue
+            est = d.get("estacion_referencia") or {}
+            if str(est.get("stationId", "")).strip() != "106142":
+                migrated = copy.deepcopy(motupe_template)
+                migrated["distancia_km"] = 19.4
+                migrated["distancia_capital_km"] = 17.4
+                migrated["capital_distrital"] = est.get("capital_distrital", "SALAS")
+                d["estacion_referencia"] = migrated
+                print("[GEO] Estación de Salas (140310) migrada a MOTUPE automática (106142)")
 
 
 def parse_iso_utc(s: Any) -> dt.datetime | None:
@@ -612,9 +675,24 @@ def fetch_aviso_24h(
     return out, mapa_aviso_24h
 
 
-def _extract_nowcast_report_lambayeque(forecast_obj: dict[str, Any]) -> dict[str, int]:
-    """Extrae niveles por ubigeo desde `affectedZones` del reporte JSON como respaldo si falla WFS."""
-    by_ubigeo: dict[str, int] = {}
+def parse_precip_bound(val: Any, is_max: bool = False) -> tuple[float | None, bool]:
+    """Parsea ppmin/ppmax del WFS Nowcasting. En Nivel 3, ppmax >= 900 (ej. 999) indica límite abierto (> ppmin)."""
+    if val is None or val == "":
+        return None, False
+    try:
+        num = float(val)
+    except (TypeError, ValueError):
+        return None, False
+    if num < 0:
+        return None, False
+    if is_max and num >= 900.0:
+        return None, True
+    return round(num, 1), False
+
+
+def _extract_nowcast_report_lambayeque(forecast_obj: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """Extrae niveles y rangos de precipitación por ubigeo desde `affectedZones` como respaldo si falla WFS."""
+    by_ubigeo: dict[str, dict[str, Any]] = {}
     for dep in forecast_obj.get("affectedZones") or []:
         if str(dep.get("id") or "").strip() != "14" and str(dep.get("name") or "").strip().upper() != "LAMBAYEQUE":
             continue
@@ -623,8 +701,26 @@ def _extract_nowcast_report_lambayeque(forecast_obj: dict[str, Any]) -> dict[str
                 ub = str(dist.get("id") or "").strip()
                 lvl_obj = dist.get("level") or {}
                 lvl = parse_nivel_int(lvl_obj.get("code") if isinstance(lvl_obj, dict) else lvl_obj)
-                if ub and lvl >= 1:
-                    by_ubigeo[ub] = max(by_ubigeo.get(ub, 0), min(3, lvl))
+                if not ub or lvl < 1:
+                    continue
+                lvl_clamped = min(3, lvl)
+                pmin, _ = parse_precip_bound(dist.get("minimumPrecipitation"), is_max=False)
+                pmax, unbounded = parse_precip_bound(dist.get("maximumPrecipitation"), is_max=True)
+                cur = by_ubigeo.setdefault(
+                    ub,
+                    {"nivel": 0, "pp_min": None, "pp_max": None, "unbounded": False, "by_lvl": {}},
+                )
+                cur["nivel"] = max(cur["nivel"], lvl_clamped)
+                lst = cur["by_lvl"].setdefault(lvl_clamped, {"pp_min": None, "pp_max": None, "unbounded": False})
+                if pmin is not None:
+                    lst["pp_min"] = pmin if lst["pp_min"] is None else min(lst["pp_min"], pmin)
+                    cur["pp_min"] = pmin if cur["pp_min"] is None else min(cur["pp_min"], pmin)
+                if unbounded:
+                    lst["unbounded"] = True
+                    cur["unbounded"] = True
+                elif pmax is not None:
+                    lst["pp_max"] = pmax if lst["pp_max"] is None else max(lst["pp_max"], pmax)
+                    cur["pp_max"] = pmax if cur["pp_max"] is None else max(cur["pp_max"], pmax)
     return by_ubigeo
 
 
@@ -673,7 +769,7 @@ def fetch_nowcasting_1h_2h(dist_geoms: dict[str, dict[str, Any]]) -> dict[str, d
     """[2/4] Nowcasting corto plazo 1h y 2h (servicios.senamhi.gob.pe o descubrimiento directo IDESEP + WFS)."""
     print("[2/4] Consultando Nowcasting 1h y 2h (IDESEP WFS / servicios)...")
     files_by_key: dict[str, str] = {}
-    fallback_by_key: dict[str, dict[str, int]] = {}
+    fallback_by_key: dict[str, dict[str, dict[str, Any]]] = {}
     emission_label = ""
     run_short = ""
     valid_labels: dict[str, dict[str, str]] = {}
@@ -718,6 +814,7 @@ def fetch_nowcasting_1h_2h(dist_geoms: dict[str, dict[str, Any]]) -> dict[str, d
             for h_key in ("1h", "2h"):
                 results[ub][h_key] = {
                     "aviso_numero": "Corrida GOES-19",
+                    "fuente": NOWCAST_SOURCE_LABEL,
                     "corrida_peru": emission_label,
                     "validez_peru": "",
                     "vigencia_texto": "Sin corrida satelital vigente",
@@ -725,6 +822,8 @@ def fetch_nowcasting_1h_2h(dist_geoms: dict[str, dict[str, Any]]) -> dict[str, d
                     "categoria": NOWCAST_META[0]["label"],
                     "badge": "blanco",
                     "porcentaje_territorio": 0.0,
+                    "pp_min_mm": None,
+                    "pp_max_mm": None,
                     "cobertura_territorio": [],
                     "texto_resumen": "Sin lluvias intensas previstas en el distrito",
                 }
@@ -757,24 +856,36 @@ def fetch_nowcasting_1h_2h(dist_geoms: dict[str, dict[str, Any]]) -> dict[str, d
 
         if wfs_ok:
             print(f"  Nowcasting {h_key} ({vig_txt}): {len(feats)} polígonos en bbox Lambayeque")
-            by_lvl: dict[int, list[Any]] = {}
+            by_lvl: dict[int, list[dict[str, Any]]] = {}
             for f in feats:
                 props = f.get("properties") or {}
-                lvl = parse_nivel_int(props.get("nivel"))
+                lvl = min(3, parse_nivel_int(props.get("nivel")))
                 if lvl <= 0 or not f.get("geometry"):
                     continue
                 try:
-                    by_lvl.setdefault(lvl, []).append(shape(f["geometry"]).buffer(0))
+                    g_utm = to_utm17s(shape(f["geometry"]).buffer(0))
+                    pmin, _ = parse_precip_bound(props.get("ppmin"), is_max=False)
+                    pmax, unbounded = parse_precip_bound(props.get("ppmax"), is_max=True)
+                    by_lvl.setdefault(lvl, []).append({
+                        "geom": g_utm,
+                        "pp_min": pmin,
+                        "pp_max": pmax,
+                        "unbounded": unbounded,
+                    })
                 except Exception:
                     continue
 
-            lvl_geoms_utm = {lvl: to_utm17s(unary_union(geoms)) for lvl, geoms in by_lvl.items()}
+            lvl_geoms_utm = {
+                lvl: unary_union([item["geom"] for item in items]).buffer(0)
+                for lvl, items in by_lvl.items()
+            }
 
             for ubigeo, info in dist_geoms.items():
                 dgeom = info["geom"]
                 darea = info["area_m2"]
                 remaining = dgeom
                 cov = []
+                unbounded_by_lvl: dict[int, bool] = {}
                 for lvl in (3, 2, 1):
                     if lvl not in lvl_geoms_utm or remaining.is_empty:
                         continue
@@ -782,26 +893,52 @@ def fetch_nowcasting_1h_2h(dist_geoms: dict[str, dict[str, Any]]) -> dict[str, d
                     if not inter.is_empty:
                         pct = (inter.area / darea) * 100.0
                         if pct >= 0.5:
+                            lvl_mins: list[float] = []
+                            lvl_maxs: list[float] = []
+                            lvl_unbounded = False
+                            for item in by_lvl.get(lvl, []):
+                                if item["geom"].intersects(inter):
+                                    if item["pp_min"] is not None:
+                                        lvl_mins.append(item["pp_min"])
+                                    if item["unbounded"]:
+                                        lvl_unbounded = True
+                                    elif item["pp_max"] is not None:
+                                        lvl_maxs.append(item["pp_max"])
+                            unbounded_by_lvl[lvl] = lvl_unbounded
                             cov.append({
                                 "nivel": lvl,
                                 "categoria": NOWCAST_META[lvl]["label"],
                                 "badge": NOWCAST_META[lvl]["badge"],
                                 "porcentaje": round(pct, 1),
+                                "pp_min_mm": min(lvl_mins) if lvl_mins else None,
+                                "pp_max_mm": None if lvl_unbounded else (max(lvl_maxs) if lvl_maxs else None),
                             })
                             remaining = remaining.difference(inter)
 
                 if cov:
                     max_lvl = max(c["nivel"] for c in cov)
                     cov_tot = round(min(100.0, sum(c["porcentaje"] for c in cov)), 1)
+                    top_cov = next((c for c in cov if c["nivel"] == max_lvl), cov[0])
+                    if unbounded_by_lvl.get(max_lvl):
+                        pp_min_mm = top_cov.get("pp_min_mm")
+                        pp_max_mm = None
+                    else:
+                        mins = [c["pp_min_mm"] for c in cov if c.get("pp_min_mm") is not None]
+                        maxs = [c["pp_max_mm"] for c in cov if c.get("pp_max_mm") is not None]
+                        pp_min_mm = min(mins) if mins else None
+                        pp_max_mm = max(maxs) if maxs else None
                     parts = [f"{c['categoria']} ({c['porcentaje']:.0f}% del territorio)" for c in cov]
                     texto = " · ".join(parts)
                 else:
                     max_lvl = 0
                     cov_tot = 0.0
+                    pp_min_mm = None
+                    pp_max_mm = None
                     texto = "Sin lluvias intensas previstas en el distrito"
 
                 results[ubigeo][h_key] = {
                     "aviso_numero": f"Corrida {run_short}" if run_short else "Corrida GOES-19",
+                    "fuente": NOWCAST_SOURCE_LABEL,
                     "corrida_peru": emission_label,
                     "validez_peru": val_disp,
                     "vigencia_texto": vig_txt,
@@ -809,6 +946,8 @@ def fetch_nowcasting_1h_2h(dist_geoms: dict[str, dict[str, Any]]) -> dict[str, d
                     "categoria": NOWCAST_META[max_lvl]["label"],
                     "badge": NOWCAST_META[max_lvl]["badge"],
                     "porcentaje_territorio": cov_tot,
+                    "pp_min_mm": pp_min_mm,
+                    "pp_max_mm": pp_max_mm,
                     "cobertura_territorio": cov,
                     "texto_resumen": texto,
                 }
@@ -817,23 +956,36 @@ def fetch_nowcasting_1h_2h(dist_geoms: dict[str, dict[str, Any]]) -> dict[str, d
             fb_map = fallback_by_key.get(h_key, {})
             print(f"  Nowcasting {h_key} respaldo JSON ({vig_txt}): {len(fb_map)} distritos afectados en Lambayeque")
             for ubigeo in dist_geoms:
-                max_lvl = fb_map.get(ubigeo, 0)
-                if max_lvl > 0:
+                fb_info = fb_map.get(ubigeo)
+                max_lvl = fb_info["nivel"] if fb_info else 0
+                if max_lvl > 0 and fb_info:
+                    top_st = (fb_info.get("by_lvl") or {}).get(max_lvl) or {}
+                    if top_st.get("unbounded"):
+                        pp_min_mm = top_st.get("pp_min")
+                        pp_max_mm = None
+                    else:
+                        pp_min_mm = fb_info.get("pp_min")
+                        pp_max_mm = fb_info.get("pp_max")
                     cov = [{
                         "nivel": max_lvl,
                         "categoria": NOWCAST_META[max_lvl]["label"],
                         "badge": NOWCAST_META[max_lvl]["badge"],
                         "porcentaje": 100.0,
+                        "pp_min_mm": pp_min_mm,
+                        "pp_max_mm": pp_max_mm,
                     }]
                     texto = NOWCAST_META[max_lvl]["label"]
                     cov_tot = 100.0
                 else:
                     cov = []
+                    pp_min_mm = None
+                    pp_max_mm = None
                     texto = "Sin lluvias intensas previstas en el distrito"
                     cov_tot = 0.0
 
                 results[ubigeo][h_key] = {
                     "aviso_numero": f"Corrida {run_short}" if run_short else "Corrida GOES-19",
+                    "fuente": NOWCAST_SOURCE_LABEL,
                     "corrida_peru": emission_label,
                     "validez_peru": val_disp,
                     "vigencia_texto": vig_txt,
@@ -841,6 +993,8 @@ def fetch_nowcasting_1h_2h(dist_geoms: dict[str, dict[str, Any]]) -> dict[str, d
                     "categoria": NOWCAST_META[max_lvl]["label"],
                     "badge": NOWCAST_META[max_lvl]["badge"],
                     "porcentaje_territorio": cov_tot,
+                    "pp_min_mm": pp_min_mm,
+                    "pp_max_mm": pp_max_mm,
                     "cobertura_territorio": cov,
                     "texto_resumen": texto,
                 }
@@ -1233,7 +1387,7 @@ def main() -> int:
         payload = copy.deepcopy(base_payload)
         distritos = payload.get("distritos", [])
 
-    migrate_mochumi_to_auto_106148(distritos)
+    apply_station_migrations(distritos)
     payload["total_estaciones_referencia"] = len(
         {str((d.get("estacion_referencia") or {}).get("stationId", "")).strip() for d in distritos} - {""}
     )

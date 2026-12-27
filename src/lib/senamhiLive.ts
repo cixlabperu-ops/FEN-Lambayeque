@@ -6,12 +6,17 @@ const IDESEP_BASE = "https://idesep.senamhi.gob.pe/geoserver";
 const INTEROP_BASE = "https://interoperabilidad.senamhi.gob.pe/api";
 
 const NOWCAST_MIN_INTERVAL_SEC = 300; // 5 min (0 cuota API, directo desde IDESEP WFS)
-const STATIONS_MIN_INTERVAL_SEC = 1200; // 20 min (<= 72 * 6 = 432 req/día << 1,000)
+const STATIONS_MIN_INTERVAL_SEC = 1200; // 20 min (<= 72 * 7 = 504 req/día << 1,000)
 const NOWCAST_LEASE_SEC = 45;
 const STATIONS_LEASE_SEC = 60;
 const FETCH_TIMEOUT_MS = 12000;
 const REAL_24H_MS = 24 * 60 * 60 * 1000;
 const CLOCK_SKEW_TOLERANCE_MS = 15 * 60 * 1000;
+const NOWCAST_SOURCE_LABEL = "Satélite GOES-19 (SENAMHI)";
+const NOWCAST_MIN_AREA_PCT = 0.5;
+const DISTRICT_SAMPLE_GRID_BASE = 52;
+const DISTRICT_SAMPLE_MIN_INSIDE = 250;
+const DISTRICT_SAMPLE_GRID_MAX = 84;
 
 // Proyección compartida con lambayeque-map-paths.js (viewBox 0 0 320 320)
 const MAP_VIEW_W = 320.0;
@@ -25,9 +30,10 @@ export const LAMBAYEQUE_AUTO_STATION_IDS = [
   "105138", // LA ESTANCIA (Olmos)
   "106137", // CHICLAYO
   "106140", // VISTA FLORIDA
-  "106142", // EL CHOLOCAL (Motupe)
-  "106148", // LAMBAYEQUE (EMA + Mochumí)
-  "47201542", // TONGORRAPE (Chóchope / Salas)
+  "106142", // MOTUPE (EAMA · Motupe / Salas)
+  "106147", // REQUE (EMA · Reque / Etén / Etén Puerto / Monsefú / Santa Rosa)
+  "106148", // LAMBAYEQUE (EMA · Lambayeque / Mochumí / Mórrope / San José)
+  "47201542", // TONGORRAPE (EMA · Chóchope)
 ] as const;
 
 const NOWCAST_META: Record<
@@ -62,8 +68,18 @@ export interface SenamhiPayloadLike {
   [key: string]: unknown;
 }
 
-interface NowcastEntry {
+export interface NowcastCoverageItem {
+  nivel: number;
+  categoria: string;
+  badge: string;
+  porcentaje: number;
+  pp_min_mm?: number | null;
+  pp_max_mm?: number | null;
+}
+
+export interface NowcastEntry {
   aviso_numero: string;
+  fuente: string;
   corrida_peru: string;
   validez_peru: string;
   vigencia_texto: string;
@@ -71,12 +87,9 @@ interface NowcastEntry {
   categoria: string;
   badge: string;
   porcentaje_territorio: number;
-  cobertura_territorio: Array<{
-    nivel: number;
-    categoria: string;
-    badge: string;
-    porcentaje: number;
-  }>;
+  pp_min_mm: number | null;
+  pp_max_mm: number | null;
+  cobertura_territorio: NowcastCoverageItem[];
   texto_resumen: string;
 }
 
@@ -94,10 +107,19 @@ interface Ring2D {
   bbox: BBox2D;
 }
 
+interface PolyWithHoles2D {
+  exterior: Ring2D;
+  holes: Ring2D[];
+  ppMin: number | null;
+  ppMax: number | null;
+  isUnboundedMax: boolean;
+}
+
 interface DistrictPoly2D {
   ubigeo: string;
   rings: Ring2D[];
   bbox: BBox2D;
+  samples: Pt2D[];
 }
 
 function projectLonLat(lon: number, lat: number): Pt2D {
@@ -139,42 +161,58 @@ function pointInRing(px: number, py: number, ring: Pt2D[]): boolean {
   return inside;
 }
 
-function ccw(ax: number, ay: number, bx: number, by: number, cx: number, cy: number): boolean {
-  return (cy - ay) * (bx - ax) > (by - ay) * (cx - ax);
+function pointInBBox(px: number, py: number, bbox: BBox2D): boolean {
+  return px >= bbox[0] && px <= bbox[2] && py >= bbox[1] && py <= bbox[3];
 }
 
-function segmentsIntersect(a: Pt2D, b: Pt2D, c: Pt2D, d: Pt2D): boolean {
-  return (
-    ccw(a[0], a[1], c[0], c[1], d[0], d[1]) !==
-      ccw(b[0], b[1], c[0], c[1], d[0], d[1]) &&
-    ccw(a[0], a[1], b[0], b[1], c[0], c[1]) !==
-      ccw(a[0], a[1], b[0], b[1], d[0], d[1])
-  );
-}
-
-function ringsOverlap(a: Ring2D, b: Ring2D): boolean {
-  if (!bboxesOverlap(a.bbox, b.bbox)) return false;
-  // 1. Vértice de A dentro de B
-  for (const [x, y] of a.pts) {
-    if (pointInRing(x, y, b.pts)) return true;
-  }
-  // 2. Vértice de B dentro de A
-  for (const [x, y] of b.pts) {
-    if (pointInRing(x, y, a.pts)) return true;
-  }
-  // 3. Intersección de aristas
-  const na = a.pts.length;
-  const nb = b.pts.length;
-  for (let i = 0; i < na; i++) {
-    const a1 = a.pts[i];
-    const a2 = a.pts[(i + 1) % na];
-    for (let j = 0; j < nb; j++) {
-      const b1 = b.pts[j];
-      const b2 = b.pts[(j + 1) % nb];
-      if (segmentsIntersect(a1, a2, b1, b2)) return true;
+function pointInPolyWithHoles(
+  px: number,
+  py: number,
+  poly: PolyWithHoles2D
+): boolean {
+  if (!pointInBBox(px, py, poly.exterior.bbox)) return false;
+  if (!pointInRing(px, py, poly.exterior.pts)) return false;
+  for (const hole of poly.holes) {
+    if (pointInBBox(px, py, hole.bbox) && pointInRing(px, py, hole.pts)) {
+      return false;
     }
   }
-  return false;
+  return true;
+}
+
+function buildDistrictSamples(rings: Ring2D[], bbox: BBox2D): Pt2D[] {
+  const [minX, minY, maxX, maxY] = bbox;
+  const spanX = maxX - minX;
+  const spanY = maxY - minY;
+  if (spanX <= 0 || spanY <= 0) {
+    return rings[0]?.pts.slice(0, 1) || [];
+  }
+
+  let samples: Pt2D[] = [];
+  for (
+    let gridN = DISTRICT_SAMPLE_GRID_BASE;
+    gridN <= DISTRICT_SAMPLE_GRID_MAX;
+    gridN += 16
+  ) {
+    const pts: Pt2D[] = [];
+    for (let ix = 0; ix < gridN; ix++) {
+      const px = minX + ((ix + 0.5) / gridN) * spanX;
+      for (let iy = 0; iy < gridN; iy++) {
+        const py = minY + ((iy + 0.5) / gridN) * spanY;
+        const inDistrict = rings.some(
+          (r) => pointInBBox(px, py, r.bbox) && pointInRing(px, py, r.pts)
+        );
+        if (inDistrict) pts.push([px, py]);
+      }
+    }
+    samples = pts;
+    if (samples.length >= DISTRICT_SAMPLE_MIN_INSIDE) break;
+  }
+
+  if (samples.length === 0) {
+    return [[(minX + maxX) / 2, (minY + maxY) / 2]];
+  }
+  return samples;
 }
 
 let cachedDistrictPolys: Map<string, DistrictPoly2D> | null = null;
@@ -200,7 +238,9 @@ function getDistrictPolys(): Map<string, DistrictPoly2D> {
     }
     if (rings.length > 0) {
       const allPts = rings.flatMap((r) => r.pts);
-      map.set(ubigeo, { ubigeo, rings, bbox: computeBBox(allPts) });
+      const bbox = computeBBox(allPts);
+      const samples = buildDistrictSamples(rings, bbox);
+      map.set(ubigeo, { ubigeo, rings, bbox, samples });
     }
   }
   cachedDistrictPolys = map;
@@ -375,12 +415,40 @@ function fmtDdMmYyyyHhmmPeru(ms: number): { full: string; ddmm: string; hhmm: st
   return { full: `${dd}/${mo}/${y} ${hhmm}`, ddmm: `${dd}/${mo}`, hhmm };
 }
 
-interface WfsGeoJsonFeature {
-  properties?: { nivel?: unknown; [k: string]: unknown };
+export interface WfsGeoJsonFeature {
+  properties?: {
+    nivel?: unknown;
+    ppmin?: unknown;
+    ppmax?: unknown;
+    [k: string]: unknown;
+  };
   geometry?: { type?: string; coordinates?: unknown };
 }
 
-function extractProjectedRings(geom: WfsGeoJsonFeature["geometry"]): Ring2D[] {
+function parsePrecipBound(
+  raw: unknown,
+  isMax: boolean
+): { value: number | null; isUnbounded: boolean } {
+  if (raw === null || raw === undefined || raw === "") {
+    return { value: null, isUnbounded: false };
+  }
+  const num = Number(raw);
+  if (!Number.isFinite(num) || num < 0) {
+    return { value: null, isUnbounded: false };
+  }
+  // SENAMHI utiliza 999 en ppmax para umbrales abiertos (ej. > 30 mm en Nivel 3)
+  if (isMax && num >= 900) {
+    return { value: null, isUnbounded: true };
+  }
+  return { value: Math.round(num * 10) / 10, isUnbounded: false };
+}
+
+function extractProjectedPolysWithHoles(
+  geom: WfsGeoJsonFeature["geometry"],
+  ppMin: number | null,
+  ppMax: number | null,
+  isUnboundedMax: boolean
+): PolyWithHoles2D[] {
   if (!geom || !geom.coordinates) return [];
   const rawPolys: number[][][][] =
     geom.type === "Polygon"
@@ -388,19 +456,202 @@ function extractProjectedRings(geom: WfsGeoJsonFeature["geometry"]): Ring2D[] {
       : geom.type === "MultiPolygon"
         ? (geom.coordinates as number[][][][])
         : [];
-  const rings: Ring2D[] = [];
+  const polys: PolyWithHoles2D[] = [];
   for (const poly of rawPolys) {
     const ext = poly[0];
     if (!Array.isArray(ext) || ext.length < 3) continue;
-    const pts: Pt2D[] = ext.map(([lon, lat]) => projectLonLat(lon, lat));
-    rings.push({ pts, bbox: computeBBox(pts) });
+    const extPts: Pt2D[] = ext.map(([lon, lat]) => projectLonLat(lon, lat));
+    const holes: Ring2D[] = [];
+    for (let h = 1; h < poly.length; h++) {
+      const rawHole = poly[h];
+      if (!Array.isArray(rawHole) || rawHole.length < 3) continue;
+      const holePts: Pt2D[] = rawHole.map(([lon, lat]) =>
+        projectLonLat(lon, lat)
+      );
+      holes.push({ pts: holePts, bbox: computeBBox(holePts) });
+    }
+    polys.push({
+      exterior: { pts: extPts, bbox: computeBBox(extPts) },
+      holes,
+      ppMin,
+      ppMax,
+      isUnboundedMax,
+    });
   }
-  return rings;
+  return polys;
 }
 
 function parseLevelInt(raw: unknown): number {
   const m = String(raw ?? "").match(/\d/);
   return m ? Number(m[0]) : 0;
+}
+
+/**
+ * Evalúa la intersección real (respetando huecos interiores y umbral mínimo >= 0.5% del área)
+ * de los polígonos WFS GOES-19 contra los distritos solicitados, extrayendo además el rango
+ * estimado de precipitación (ppmin / ppmax en mm) reportado por SENAMHI.
+ */
+export function evaluateNowcastHorizon(
+  feats: WfsGeoJsonFeature[],
+  ubigeos: string[],
+  metaTime: {
+    runShort: string;
+    emFull: string;
+    emHhmm: string;
+    endHhmm: string;
+  }
+): Map<string, NowcastEntry> {
+  const polysByLvl = new Map<number, PolyWithHoles2D[]>();
+  for (const f of feats) {
+    const lvl = Math.min(3, Math.max(0, parseLevelInt(f.properties?.nivel)));
+    if (lvl < 1) continue;
+    const minBound = parsePrecipBound(f.properties?.ppmin, false);
+    const maxBound = parsePrecipBound(f.properties?.ppmax, true);
+    const polys = extractProjectedPolysWithHoles(
+      f.geometry,
+      minBound.value,
+      maxBound.value,
+      maxBound.isUnbounded
+    );
+    if (polys.length === 0) continue;
+    const list = polysByLvl.get(lvl) || [];
+    list.push(...polys);
+    polysByLvl.set(lvl, list);
+  }
+
+  const distPolys = getDistrictPolys();
+  const vigTxt = `Vigente: ${metaTime.emHhmm} → ${metaTime.endHhmm} h`;
+  const resMap = new Map<string, NowcastEntry>();
+
+  for (const ub of ubigeos) {
+    const dPoly = distPolys.get(ub);
+    const cov: NowcastCoverageItem[] = [];
+    const ppStatsByLvl = new Map<
+      number,
+      { min: number | null; max: number | null; unbounded: boolean }
+    >();
+
+    if (dPoly && dPoly.samples.length > 0) {
+      // Filtrar por bbox qué polígonos pueden tocar este distrito
+      const candidateLvls: Array<{ lvl: number; polys: PolyWithHoles2D[] }> = [];
+      for (const lvl of [3, 2, 1]) {
+        const list = polysByLvl.get(lvl);
+        if (!list) continue;
+        const overlapping = list.filter((p) =>
+          bboxesOverlap(dPoly.bbox, p.exterior.bbox)
+        );
+        if (overlapping.length > 0) {
+          candidateLvls.push({ lvl, polys: overlapping });
+        }
+      }
+
+      if (candidateLvls.length > 0) {
+        const countsByLvl = new Map<number, number>();
+
+        for (const [px, py] of dPoly.samples) {
+          for (const { lvl, polys } of candidateLvls) {
+            let hitLevel = false;
+            for (const p of polys) {
+              if (pointInPolyWithHoles(px, py, p)) {
+                hitLevel = true;
+                let st = ppStatsByLvl.get(lvl);
+                if (!st) {
+                  st = { min: null, max: null, unbounded: false };
+                  ppStatsByLvl.set(lvl, st);
+                }
+                if (p.ppMin !== null) {
+                  st.min = st.min === null ? p.ppMin : Math.min(st.min, p.ppMin);
+                }
+                if (p.isUnboundedMax) {
+                  st.unbounded = true;
+                } else if (p.ppMax !== null) {
+                  st.max = st.max === null ? p.ppMax : Math.max(st.max, p.ppMax);
+                }
+              }
+            }
+            if (hitLevel) {
+              countsByLvl.set(lvl, (countsByLvl.get(lvl) || 0) + 1);
+              // Prioridad exclusiva 3 > 2 > 1 (equivalente a remaining.difference en Shapely)
+              break;
+            }
+          }
+        }
+
+        const totalSamples = dPoly.samples.length;
+        for (const lvl of [3, 2, 1]) {
+          const hits = countsByLvl.get(lvl) || 0;
+          if (hits === 0) continue;
+          const pct = (hits / totalSamples) * 100.0;
+          if (pct >= NOWCAST_MIN_AREA_PCT) {
+            const st = ppStatsByLvl.get(lvl);
+            cov.push({
+              nivel: lvl,
+              categoria: NOWCAST_META[lvl].label,
+              badge: NOWCAST_META[lvl].badge,
+              porcentaje: Math.round(pct * 10) / 10,
+              pp_min_mm: st?.min ?? null,
+              pp_max_mm: st?.unbounded ? null : (st?.max ?? null),
+            });
+          }
+        }
+      }
+    }
+
+    let maxLvl = 0;
+    let covTot = 0.0;
+    let ppMinMm: number | null = null;
+    let ppMaxMm: number | null = null;
+    let textoResumen = "Sin lluvias intensas previstas en el distrito";
+
+    if (cov.length > 0) {
+      maxLvl = Math.max(...cov.map((c) => c.nivel));
+      covTot =
+        Math.round(
+          Math.min(
+            100.0,
+            cov.reduce((acc, c) => acc + c.porcentaje, 0)
+          ) * 10
+        ) / 10;
+
+      const topStats = ppStatsByLvl.get(maxLvl);
+      if (topStats?.unbounded) {
+        ppMinMm = topStats.min;
+        ppMaxMm = null;
+      } else {
+        const mins = cov
+          .map((c) => c.pp_min_mm)
+          .filter((v): v is number => typeof v === "number");
+        const maxs = cov
+          .map((c) => c.pp_max_mm)
+          .filter((v): v is number => typeof v === "number");
+        ppMinMm = mins.length > 0 ? Math.min(...mins) : null;
+        ppMaxMm = maxs.length > 0 ? Math.max(...maxs) : null;
+      }
+
+      textoResumen = cov
+        .map((c) => `${c.categoria} (${Math.round(c.porcentaje)}% del territorio)`)
+        .join(" · ");
+    }
+
+    const meta = NOWCAST_META[maxLvl] || NOWCAST_META[0];
+    resMap.set(ub, {
+      aviso_numero: `Corrida ${metaTime.runShort}`,
+      fuente: NOWCAST_SOURCE_LABEL,
+      corrida_peru: metaTime.emFull,
+      validez_peru: metaTime.endHhmm,
+      vigencia_texto: vigTxt,
+      nivel_maximo: maxLvl,
+      categoria: meta.label,
+      badge: meta.badge,
+      porcentaje_territorio: covTot,
+      pp_min_mm: ppMinMm,
+      pp_max_mm: ppMaxMm,
+      cobertura_territorio: cov,
+      texto_resumen: textoResumen,
+    });
+  }
+
+  return resMap;
 }
 
 /**
@@ -483,77 +734,23 @@ async function fetchLiveNowcastingFromIdesep(
     ]);
     if (feats1h === null || feats2h === null) return null;
 
-    const distPolys = getDistrictPolys();
     const emFmt = fmtDdMmYyyyHhmmPeru(winner.emMs);
     const end1 = fmtHhmmPeru(winner.v1Ms);
     const end2 = fmtHhmmPeru(winner.v2Ms);
     const runShort = `${emFmt.ddmm} · ${emFmt.hhmm} h`;
 
-    const buildForHorizon = (
-      feats: WfsGeoJsonFeature[],
-      endHhmm: string
-    ): Map<string, NowcastEntry> => {
-      const ringsByLvl = new Map<number, Ring2D[]>();
-      for (const f of feats) {
-        const lvl = Math.min(3, Math.max(0, parseLevelInt(f.properties?.nivel)));
-        if (lvl < 1) continue;
-        const rings = extractProjectedRings(f.geometry);
-        if (rings.length === 0) continue;
-        const list = ringsByLvl.get(lvl) || [];
-        list.push(...rings);
-        ringsByLvl.set(lvl, list);
-      }
-
-      const vigTxt = `Vigente: ${emFmt.hhmm} → ${endHhmm} h`;
-      const resMap = new Map<string, NowcastEntry>();
-
-      for (const ub of ubigeos) {
-        const dPoly = distPolys.get(ub);
-        const matchedLvls: number[] = [];
-
-        if (dPoly) {
-          for (const lvl of [3, 2, 1]) {
-            const lvlRings = ringsByLvl.get(lvl);
-            if (!lvlRings) continue;
-            const hits = lvlRings.some(
-              (nr) =>
-                bboxesOverlap(dPoly.bbox, nr.bbox) &&
-                dPoly.rings.some((dr) => ringsOverlap(dr, nr))
-            );
-            if (hits) matchedLvls.push(lvl);
-          }
-        }
-
-        const maxLvl = matchedLvls.length > 0 ? Math.max(...matchedLvls) : 0;
-        const meta = NOWCAST_META[maxLvl] || NOWCAST_META[0];
-        const cov = matchedLvls.map((lvl) => ({
-          nivel: lvl,
-          categoria: NOWCAST_META[lvl].label,
-          badge: NOWCAST_META[lvl].badge,
-          porcentaje: Math.round((100 / matchedLvls.length) * 10) / 10,
-        }));
-
-        resMap.set(ub, {
-          aviso_numero: `Corrida ${runShort}`,
-          corrida_peru: emFmt.full,
-          validez_peru: endHhmm,
-          vigencia_texto: vigTxt,
-          nivel_maximo: maxLvl,
-          categoria: meta.label,
-          badge: meta.badge,
-          porcentaje_territorio: maxLvl > 0 ? 100.0 : 0.0,
-          cobertura_territorio: cov,
-          texto_resumen:
-            maxLvl > 0
-              ? matchedLvls.map((l) => NOWCAST_META[l].label).join(" · ")
-              : "Sin lluvias intensas previstas en el distrito",
-        });
-      }
-      return resMap;
-    };
-
-    const map1h = buildForHorizon(feats1h, end1);
-    const map2h = buildForHorizon(feats2h, end2);
+    const map1h = evaluateNowcastHorizon(feats1h, ubigeos, {
+      runShort,
+      emFull: emFmt.full,
+      emHhmm: emFmt.hhmm,
+      endHhmm: end1,
+    });
+    const map2h = evaluateNowcastHorizon(feats2h, ubigeos, {
+      runShort,
+      emFull: emFmt.full,
+      emHhmm: emFmt.hhmm,
+      endHhmm: end2,
+    });
 
     const out: Record<string, { "1h": NowcastEntry; "2h": NowcastEntry }> = {};
     for (const ub of ubigeos) {

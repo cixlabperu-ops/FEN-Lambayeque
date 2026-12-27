@@ -333,12 +333,34 @@
   color: #ffffff;
 }
 
+.senamhi-aviso-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
 .senamhi-aviso-heading {
   font-size: 15px;
   font-weight: 800;
   margin: 0;
   letter-spacing: -0.015em;
   color: inherit;
+}
+
+.senamhi-aviso-source {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  margin: 0;
+  opacity: 0.78;
+  color: inherit;
+  line-height: 1.25;
+}
+
+.senamhi-aviso-source svg {
+  flex-shrink: 0;
 }
 
 /* Categoría grande centrada (MODERADA, FUERTE, EXTREMA, SIN AVISO) */
@@ -431,13 +453,22 @@
   background: #ef4444;
 }
 
-/* Fila central de Pronóstico corto plazo: selector 1h/2h + categoría */
+/* Fila central de Pronóstico corto plazo: selector 1h/2h + categoría + rango mm */
 .senamhi-nowcast-mid {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   margin: 2px 0;
+}
+
+.senamhi-nowcast-status {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
 }
 
 .senamhi-nowcast-cat {
@@ -447,7 +478,16 @@
   text-align: right;
   line-height: 1.2;
   color: inherit;
-  flex: 1;
+}
+
+.senamhi-nowcast-mm {
+  font-size: 12px;
+  font-weight: 700;
+  text-align: right;
+  line-height: 1.2;
+  opacity: 0.88;
+  color: inherit;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Pie con ícono de reloj + vigencia exacta + N° de aviso */
