@@ -12,7 +12,10 @@ const NOWCAST_LEASE_SEC = 45;
 const ADVISORIES_LEASE_SEC = 45;
 const STATIONS_LEASE_SEC = 60;
 const FETCH_TIMEOUT_MS = 12000;
-const ADVISORIES_FETCH_TIMEOUT_MS = 16000;
+const IDESEP_PROBE_TIMEOUT_MS = 6500;
+const IDESEP_DATA_TIMEOUT_MS = 9500;
+const IDESEP_RETRY_DELAY_MS = 350;
+const NOWCAST_IMAGE_STALE_SEC = 25 * 60; // 25 min (corrida cada 10 min + desfase normal 10-15 min)
 const REAL_24H_MS = 24 * 60 * 60 * 1000;
 const PERU_OFFSET_MS = 5 * 60 * 60 * 1000;
 const NOWCAST_SOURCE_LABEL = "Satélite GOES-19 (SENAMHI)";
@@ -1397,9 +1400,95 @@ export function evaluateQuebradas(
   return byUbigeo;
 }
 
+async function sleepMs(ms: number): Promise<void> {
+  await new Promise((resolve) => setTimeout(resolve, ms));
+}
+
 /**
- * Descarga en paralelo Aviso 24h (`g_prono_pp_24h:view_aviso24h`) y Activación de Quebradas
- * (`g_acti_quebrada:view_av_activ_qdra`) directamente desde IDESEP WFS (0 cuota API).
+ * GET JSON hacia IDESEP WFS con reintento único breve ante pérdidas transitorias de SYN/timeout
+ * o HTTP 5xx (no reintenta 4xx). Mantiene cada intento acotado dentro del presupuesto de `after()`.
+ */
+async function fetchIdesepJsonWithRetry<T>(
+  url: string,
+  timeoutMs: number,
+  maxAttempts: number = 2
+): Promise<T> {
+  let lastErr: unknown;
+  for (let attempt = 1; attempt <= Math.max(1, maxAttempts); attempt++) {
+    try {
+      const res = await fetch(url, {
+        headers: {
+          Accept: "application/json",
+          "User-Agent": "FEN-Lambayeque-Live/2.6",
+        },
+        cache: "no-store",
+        signal: AbortSignal.timeout(timeoutMs),
+      });
+      if (!res.ok) {
+        const err = new Error(`HTTP ${res.status}`);
+        if (res.status >= 400 && res.status < 500) {
+          throw err;
+        }
+        lastErr = err;
+      } else {
+        return (await res.json()) as T;
+      }
+    } catch (err) {
+      lastErr = err;
+      if (err instanceof Error && /^HTTP 4\d\d$/.test(err.message)) {
+        throw err;
+      }
+    }
+    if (attempt < maxAttempts) {
+      await sleepMs(IDESEP_RETRY_DELAY_MS);
+    }
+  }
+  throw lastErr;
+}
+
+/**
+ * Determina si el snapshot servido por `/api/senamhi` está vencido y disparará un refresco
+ * en segundo plano (`after()`), usando únicamente columnas públicas (`updated_at` y `payload`).
+ */
+export function isSenamhiSnapshotStale(
+  updatedAtIso: string | null | undefined,
+  payload: SenamhiPayloadLike | null | undefined,
+  nowMs: number = Date.now()
+): boolean {
+  if (!process.env.SUPABASE_SERVICE_ROLE_KEY?.trim()) {
+    return false;
+  }
+
+  // 1) Si han pasado >= 5 min desde la última escritura del snapshot
+  if (updatedAtIso) {
+    const updatedMs = Date.parse(updatedAtIso);
+    if (Number.isFinite(updatedMs) && nowMs - updatedMs >= NOWCAST_MIN_INTERVAL_SEC * 1000) {
+      return true;
+    }
+  } else {
+    return true;
+  }
+
+  // 2) O si la imagen satelital GOES-19 actual falta o tiene > 25 min de antigüedad
+  const mapaActual = payload?.mapa_lluvia_actual as
+    | { fecha_hora_peru?: string }
+    | undefined;
+  const imgDtStr = String(mapaActual?.fecha_hora_peru || "").trim();
+  if (!imgDtStr) return true;
+  const parts = imgDtStr.split(/\s+/);
+  if (parts.length >= 2) {
+    const imgMs = parsePeruReadingEpochMs(parts[0], parts[1]);
+    if (imgMs !== null && nowMs - imgMs >= NOWCAST_IMAGE_STALE_SEC * 1000) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+/**
+ * Descarga en paralelo (máx. 2 conexiones) Aviso 24h (`g_prono_pp_24h:view_aviso24h`) y
+ * Activación de Quebradas (`g_acti_quebrada:view_av_activ_qdra`) desde IDESEP WFS (0 cuota API).
  */
 async function fetchLiveAdvisoriesFromIdesep(
   ubigeos: string[],
@@ -1420,16 +1509,11 @@ async function fetchLiveAdvisoriesFromIdesep(
     `&CQL_FILTER=${encodeURIComponent("nombdep='LAMBAYEQUE'")}`;
 
   const fetchWfs = async (url: string): Promise<WfsGeoJsonFeature[]> => {
-    const res = await fetch(url, {
-      headers: {
-        Accept: "application/json",
-        "User-Agent": "FEN-Lambayeque-Live/2.4",
-      },
-      cache: "no-store",
-      signal: AbortSignal.timeout(ADVISORIES_FETCH_TIMEOUT_MS),
-    });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const gj = (await res.json()) as { features?: WfsGeoJsonFeature[] };
+    const gj = await fetchIdesepJsonWithRetry<{ features?: WfsGeoJsonFeature[] }>(
+      url,
+      IDESEP_DATA_TIMEOUT_MS,
+      2
+    );
     return Array.isArray(gj.features) ? gj.features : [];
   };
 
@@ -1755,8 +1839,8 @@ export function buildMapaLluviaActual(
 
 /**
  * Obtiene Tiempo actual (`analysis`) + Nowcasting 1h y 2h directamente desde `idesep.senamhi.gob.pe`
- * (accesible desde Vercel `iad1`, 0 consumo de cuota) probando en paralelo los bloques recientes
- * de 10 minutos e intersectando los polígonos reales con los 38 distritos de Lambayeque.
+ * (accesible desde Vercel, 0 consumo de cuota) usando olas controladas de 2 sondas
+ * (`-10 min / -20 min` primero) para no saturar el límite de conexiones por IP de GeoServer.
  */
 async function fetchLiveNowcastingFromIdesep(ubigeos: string[]): Promise<{
   nowcastByUbigeo: Record<string, { "1h": NowcastEntry; "2h": NowcastEntry }>;
@@ -1767,13 +1851,13 @@ async function fetchLiveNowcastingFromIdesep(ubigeos: string[]): Promise<{
     const tenMinMs = 10 * 60 * 1000;
     const floorMs = Math.floor(nowMs / tenMinMs) * tenMinMs;
 
-    // Probar en paralelo los últimos 6 bloques de 10 min (última hora)
     const candidates = [0, 1, 2, 3, 4, 5].map((step) => {
       const emMs = floorMs - step * tenMinMs;
       const v1Ms = emMs + 60 * 60 * 1000;
       const v2Ms = emMs + 2 * 60 * 60 * 1000;
       const emCode = fmtCodePeru(emMs);
       return {
+        step,
         emMs,
         v1Ms,
         v2Ms,
@@ -1783,28 +1867,67 @@ async function fetchLiveNowcastingFromIdesep(ubigeos: string[]): Promise<{
       };
     });
 
-    const probeResults = await Promise.allSettled(
-      candidates.map(async (c) => {
-        const probeUrl =
-          `${IDESEP_BASE}/g_nowcasting/ows?service=WFS&version=1.0.0&request=GetFeature` +
-          `&typeName=g_nowcasting:view_nowcasting&outputFormat=application/json` +
-          `&propertyName=fichero&maxFeatures=1&viewparams=fichero:${encodeURIComponent(c.fich1h)}`;
-        const res = await fetch(probeUrl, {
-          headers: { Accept: "application/json", "User-Agent": "FEN-Lambayeque-Live/2.5" },
-          cache: "no-store",
-          signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
-        });
-        if (!res.ok) return null;
-        const gj = (await res.json()) as { features?: unknown[] };
-        return Array.isArray(gj.features) && gj.features.length > 0 ? c : null;
-      })
-    );
+    type Candidate = (typeof candidates)[number];
 
-    let winner: (typeof candidates)[number] | null = null;
-    for (const r of probeResults) {
-      if (r.status === "fulfilled" && r.value) {
-        winner = r.value;
-        break; // candidates está ordenado del más reciente al más antiguo
+    const probeCandidate = async (
+      c: Candidate
+    ): Promise<{ candidate: Candidate; hit: boolean; netErr: boolean }> => {
+      const probeUrl =
+        `${IDESEP_BASE}/g_nowcasting/ows?service=WFS&version=1.0.0&request=GetFeature` +
+        `&typeName=g_nowcasting:view_nowcasting&outputFormat=application/json` +
+        `&propertyName=fichero&maxFeatures=1&viewparams=fichero:${encodeURIComponent(c.fich1h)}`;
+      try {
+        const gj = await fetchIdesepJsonWithRetry<{ features?: unknown[] }>(
+          probeUrl,
+          IDESEP_PROBE_TIMEOUT_MS,
+          1
+        );
+        return {
+          candidate: c,
+          hit: Array.isArray(gj.features) && gj.features.length > 0,
+          netErr: false,
+        };
+      } catch {
+        return { candidate: c, hit: false, netErr: true };
+      }
+    };
+
+    let winner: Candidate | null = null;
+
+    // Ola 1 (máx. 2 conexiones): -10 min y -20 min (acierta ~95% de las corridas GOES-19)
+    let wave1 = await Promise.all([
+      probeCandidate(candidates[1]),
+      probeCandidate(candidates[2]),
+    ]);
+    // Si ambos sufrieron corte transitorio de SYN/red, reintentar 1 vez tras pausa breve
+    if (wave1[0].netErr && wave1[1].netErr) {
+      await sleepMs(IDESEP_RETRY_DELAY_MS);
+      wave1 = await Promise.all([
+        probeCandidate(candidates[1]),
+        probeCandidate(candidates[2]),
+      ]);
+    }
+
+    if (wave1[0].hit) {
+      winner = candidates[1];
+      // Comprobar si ya salió el bloque más reciente (0 min) con 1 sola sonda liviana
+      const w0 = await probeCandidate(candidates[0]);
+      if (w0.hit) winner = candidates[0];
+    } else if (wave1[1].hit) {
+      winner = candidates[2];
+    } else {
+      // Olas de respaldo de a 2 (si GOES-19 tuvo retraso > 20 min)
+      const fallbackWaves: Candidate[][] = [
+        [candidates[3], candidates[4]],
+        [candidates[5], candidates[0]],
+      ];
+      for (const fw of fallbackWaves) {
+        const res = await Promise.all(fw.map((c) => probeCandidate(c)));
+        const found = res.find((r) => r.hit);
+        if (found) {
+          winner = found.candidate;
+          break;
+        }
       }
     }
 
@@ -1813,20 +1936,22 @@ async function fetchLiveNowcastingFromIdesep(ubigeos: string[]): Promise<{
       return null;
     }
 
-    // Descargar en paralelo Tiempo actual (`analysis`) + pronósticos 1h y 2h en viewport Lambayeque
+    // Descargar en paralelo (máx. 3 conexiones) Tiempo actual (`analysis`) + pronósticos 1h y 2h
     const fetchHorizon = async (fich: string): Promise<WfsGeoJsonFeature[] | null> => {
       const url =
         `${IDESEP_BASE}/g_nowcasting/ows?service=WFS&version=1.0.0&request=GetFeature` +
         `&typeName=g_nowcasting:view_nowcasting&outputFormat=application/json&srsName=EPSG:4326` +
         `&bbox=-80.85,-7.30,-78.90,-5.35,EPSG:4326&viewparams=fichero:${encodeURIComponent(fich)}`;
-      const res = await fetch(url, {
-        headers: { Accept: "application/json", "User-Agent": "FEN-Lambayeque-Live/2.5" },
-        cache: "no-store",
-        signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
-      });
-      if (!res.ok) return null;
-      const gj = (await res.json()) as { features?: WfsGeoJsonFeature[] };
-      return Array.isArray(gj.features) ? gj.features : [];
+      try {
+        const gj = await fetchIdesepJsonWithRetry<{ features?: WfsGeoJsonFeature[] }>(
+          url,
+          IDESEP_DATA_TIMEOUT_MS,
+          2
+        );
+        return Array.isArray(gj.features) ? gj.features : [];
+      } catch {
+        return null;
+      }
     };
 
     const [featsActual, feats1h, feats2h] = await Promise.all([
@@ -1979,21 +2104,30 @@ export async function maybeRefreshSenamhiLive(
       | Record<string, unknown>
       | undefined) ?? null;
 
-  const [nowcastPatch, advisoriesPatch, stationsPatch] = await Promise.all([
-    gotNowcastLock
-      ? fetchLiveNowcastingFromIdesep(ubigeos)
-      : Promise.resolve(null),
-    gotAdvisoriesLock
-      ? fetchLiveAdvisoriesFromIdesep(
+  // Ejecutar en 2 pistas independientes por host para evitar ráfagas > 3 conexiones contra IDESEP:
+  // - Pista A (`idesep.senamhi.gob.pe`): Nowcasting (máx. 3) seguido de Aviso 24h + Quebradas (máx. 2)
+  // - Pista B (`interoperabilidad.senamhi.gob.pe`): 7 estaciones automáticas en paralelo
+  const idesepTrack = async () => {
+    const nowcastRes = gotNowcastLock
+      ? await fetchLiveNowcastingFromIdesep(ubigeos)
+      : null;
+    const advisoriesRes = gotAdvisoriesLock
+      ? await fetchLiveAdvisoriesFromIdesep(
           ubigeos,
           prevAviso24hSample,
           prevQuebradasSample
         )
-      : Promise.resolve(null),
-    gotStationsLock
-      ? fetchLiveAutoStations(senamhiApiKey)
-      : Promise.resolve(null),
-  ]);
+      : null;
+    return { nowcastRes, advisoriesRes };
+  };
+
+  const [{ nowcastRes: nowcastPatch, advisoriesRes: advisoriesPatch }, stationsPatch] =
+    await Promise.all([
+      idesepTrack(),
+      gotStationsLock
+        ? fetchLiveAutoStations(senamhiApiKey)
+        : Promise.resolve(null),
+    ]);
 
   const releaseCalls: PromiseLike<unknown>[] = [];
   if (gotNowcastLock && !nowcastPatch) {

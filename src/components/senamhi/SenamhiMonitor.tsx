@@ -15,6 +15,7 @@ interface SenamhiMonitorProps {
 
 const REFRESH_INTERVAL_MS = 5 * 60 * 1000;
 const VISIBILITY_REFRESH_MIN_GAP_MS = 4 * 60 * 1000;
+const REFRESH_FOLLOWUP_DELAY_MS = 16 * 1000;
 
 const DISTRICT_ALIASES: Record<string, string> = {
   "PUERTO ETEN": "ETEN PUERTO",
@@ -48,9 +49,19 @@ export default function SenamhiMonitor({
   useEffect(() => {
     let active = true;
     let lastFetchAt = 0;
+    let followUpTimer: ReturnType<typeof setTimeout> | null = null;
+    let didFollowUp = false;
     const controller = new AbortController();
 
-    async function loadSenamhiData() {
+    function clearFollowUp() {
+      if (followUpTimer !== null) {
+        clearTimeout(followUpTimer);
+        followUpTimer = null;
+      }
+    }
+
+    async function loadSenamhiData(isFollowUp = false) {
+      clearFollowUp();
       lastFetchAt = Date.now();
       if (active && !payload) {
         setIsLoading(true);
@@ -58,7 +69,10 @@ export default function SenamhiMonitor({
       try {
         const apiUrl = "/api/senamhi";
         let res = await fetch(apiUrl, { signal: controller.signal });
-        if (!res.ok) {
+        let serverRefreshing = false;
+        if (res.ok) {
+          serverRefreshing = res.headers.get("X-Senamhi-Refreshing") === "1";
+        } else {
           console.error(
             `[SenamhiMonitor] /api/senamhi respondió ${res.status}; usando respaldo local.`
           );
@@ -73,6 +87,19 @@ export default function SenamhiMonitor({
         if (active && json?.distritos) {
           setPayload(json);
           setLoadError(false);
+
+          // Si el servidor indicó que disparó refresco en segundo plano (`after()`),
+          // realiza como máximo 1 reconsulta silenciosa tras expirar el caché corto (15s).
+          if (serverRefreshing && !isFollowUp && !didFollowUp) {
+            didFollowUp = true;
+            followUpTimer = setTimeout(() => {
+              if (active) {
+                loadSenamhiData(true);
+              }
+            }, REFRESH_FOLLOWUP_DELAY_MS);
+          } else if (!serverRefreshing) {
+            didFollowUp = false;
+          }
         }
       } catch (err) {
         if (controller.signal.aborted) return;
@@ -111,20 +138,21 @@ export default function SenamhiMonitor({
     }
 
     loadSenamhiData();
-    const timer = setInterval(loadSenamhiData, REFRESH_INTERVAL_MS);
+    const timer = setInterval(() => loadSenamhiData(false), REFRESH_INTERVAL_MS);
 
     const onVisibilityChange = () => {
       if (
         document.visibilityState === "visible" &&
         Date.now() - lastFetchAt >= VISIBILITY_REFRESH_MIN_GAP_MS
       ) {
-        loadSenamhiData();
+        loadSenamhiData(false);
       }
     };
     document.addEventListener("visibilitychange", onVisibilityChange);
 
     return () => {
       active = false;
+      clearFollowUp();
       controller.abort();
       clearInterval(timer);
       document.removeEventListener("visibilitychange", onVisibilityChange);
