@@ -15,7 +15,8 @@ const FETCH_TIMEOUT_MS = 12000;
 const IDESEP_PROBE_TIMEOUT_MS = 6500;
 const IDESEP_DATA_TIMEOUT_MS = 9500;
 const IDESEP_RETRY_DELAY_MS = 350;
-const NOWCAST_IMAGE_STALE_SEC = 25 * 60; // 25 min (corrida cada 10 min + desfase normal 10-15 min)
+const NOWCAST_IMAGE_STALE_SEC = 40 * 60; // 40 min (cubre lag normal 15-28 min de GOES-19 sin falsos positivos)
+const MIN_FRESH_GRACE_SEC = 60; // Gracia de 60s tras cualquier escritura reciente en Supabase
 const REAL_24H_MS = 24 * 60 * 60 * 1000;
 const PERU_OFFSET_MS = 5 * 60 * 60 * 1000;
 const NOWCAST_SOURCE_LABEL = "Satélite GOES-19 (SENAMHI)";
@@ -1459,17 +1460,25 @@ export function isSenamhiSnapshotStale(
     return false;
   }
 
-  // 1) Si han pasado >= 5 min desde la última escritura del snapshot
+  let ageMs = Infinity;
   if (updatedAtIso) {
     const updatedMs = Date.parse(updatedAtIso);
-    if (Number.isFinite(updatedMs) && nowMs - updatedMs >= NOWCAST_MIN_INTERVAL_SEC * 1000) {
-      return true;
+    if (Number.isFinite(updatedMs)) {
+      ageMs = Math.max(0, nowMs - updatedMs);
     }
-  } else {
+  }
+
+  // Si se acaba de escribir en Supabase (< 60s), el candado de 5 min impedirá otro refresco: mantener caché normal
+  if (ageMs < MIN_FRESH_GRACE_SEC * 1000) {
+    return false;
+  }
+
+  // 1) Si han pasado >= 5 min desde la última escritura del snapshot (candado nowcast libre)
+  if (ageMs >= NOWCAST_MIN_INTERVAL_SEC * 1000) {
     return true;
   }
 
-  // 2) O si la imagen satelital GOES-19 actual falta o tiene > 25 min de antigüedad
+  // 2) O si estaciones actualizaron recientemente pero la imagen satelital GOES-19 quedó rezagada (> 40 min)
   const mapaActual = payload?.mapa_lluvia_actual as
     | { fecha_hora_peru?: string }
     | undefined;
