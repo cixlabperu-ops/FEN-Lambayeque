@@ -16,6 +16,13 @@ export const LAMBAYEQUE_REF_CITIES = [
     "y": 101.8
   },
   {
+    "name": "Motupe",
+    "lon": -79.71164,
+    "lat": -6.1506,
+    "x": 187.7,
+    "y": 129.5
+  },
+  {
     "name": "Ferreñafe",
     "lon": -79.78838,
     "lat": -6.63897,
@@ -23,11 +30,25 @@ export const LAMBAYEQUE_REF_CITIES = [
     "y": 212.6
   },
   {
+    "name": "Chongoyape",
+    "lon": -79.38467,
+    "lat": -6.64378,
+    "x": 243.0,
+    "y": 213.4
+  },
+  {
     "name": "Chiclayo",
     "lon": -79.83825,
     "lat": -6.77133,
     "x": 166.2,
     "y": 235.1
+  },
+  {
+    "name": "Cayaltí",
+    "lon": -79.55829,
+    "lat": -6.88863,
+    "x": 213.6,
+    "y": 255.1
   }
 ];
 

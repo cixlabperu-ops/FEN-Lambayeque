@@ -249,17 +249,17 @@ function buildAviso24hIntensityMapSVG(mapaAviso24h, allDistritos, idPrefix = "se
   const citiesSvg = LAMBAYEQUE_REF_CITIES.map(
     (c) => `
       <g class="senamhi-map-city">
-        <text x="${c.x.toFixed(1)}" y="${(c.y - 6.2).toFixed(1)}"
+        <text x="${c.x.toFixed(1)}" y="${(c.y - 5.4).toFixed(1)}"
               text-anchor="middle"
-              font-size="11"
+              font-size="9.8"
               font-weight="700"
               fill="#0f172a"
               stroke="#ffffff"
-              stroke-width="3.2"
+              stroke-width="2.8"
               stroke-linejoin="round"
               paint-order="stroke">${escapeHtml(c.name)}</text>
-        <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="3.1"
-                fill="#0f172a" stroke="#ffffff" stroke-width="1.4" />
+        <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="2.7"
+                fill="#0f172a" stroke="#ffffff" stroke-width="1.3" />
       </g>
     `
   ).join("");
@@ -346,17 +346,17 @@ function buildCurrentRainMapSVG(mapaLluviaActual, idPrefix = "senamhi-now") {
   const citiesSvg = LAMBAYEQUE_REF_CITIES.map(
     (c) => `
       <g class="senamhi-map-city">
-        <text x="${c.x.toFixed(1)}" y="${(c.y - 6.2).toFixed(1)}"
+        <text x="${c.x.toFixed(1)}" y="${(c.y - 5.4).toFixed(1)}"
               text-anchor="middle"
-              font-size="11"
+              font-size="9.8"
               font-weight="700"
               fill="#0f172a"
               stroke="#ffffff"
-              stroke-width="3.2"
+              stroke-width="2.8"
               stroke-linejoin="round"
               paint-order="stroke">${escapeHtml(c.name)}</text>
-        <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="3.1"
-                fill="#0f172a" stroke="#ffffff" stroke-width="1.4" />
+        <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="2.7"
+                fill="#0f172a" stroke="#ffffff" stroke-width="1.3" />
       </g>
     `
   ).join("");
