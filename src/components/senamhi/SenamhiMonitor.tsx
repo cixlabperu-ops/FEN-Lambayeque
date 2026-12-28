@@ -151,7 +151,8 @@ export default function SenamhiMonitor({
         match,
         payload.actualizado_en,
         payload.mapa_aviso_24h,
-        payload.distritos
+        payload.distritos,
+        payload.mapa_lluvia_actual
       );
     } else {
       slotEl.innerHTML = "";

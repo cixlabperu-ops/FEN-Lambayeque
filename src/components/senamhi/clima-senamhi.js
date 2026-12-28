@@ -304,6 +304,120 @@ function buildAviso24hIntensityMapSVG(mapaAviso24h, allDistritos, idPrefix = "se
 }
 
 /**
+ * Construye el Mapa estático SVG de Lluvia en Tiempo Actual (Satélite GOES-19 `analysis`, SENAMHI).
+ * Colorea únicamente las zonas que registran señal activa de lluvia (1=Moderada, 2=Fuerte, 3=Extrema)
+ * con prefijo de clipPath independiente (`senamhi-now`) para evitar colisiones en Safari iOS.
+ */
+function buildCurrentRainMapSVG(mapaLluviaActual, idPrefix = "senamhi-now") {
+  const { width, height } = LAMBAYEQUE_MAP_VIEWBOX;
+  const landClipId = `${idPrefix}-land-clip`;
+  const deptClipId = `${idPrefix}-dept-clip`;
+  const zonas =
+    (mapaLluviaActual && typeof mapaLluviaActual === "object" && mapaLluviaActual.zonas) || null;
+
+  const COLOR_BY_LVL = {
+    1: "#fceb1e", // Moderada (amarillo)
+    2: "#f59e0b", // Fuerte (naranja)
+    3: "#ef4444", // Extrema (rojo)
+  };
+
+  let outsideZonesSvg = "";
+  let insideZonesSvg = "";
+
+  if (zonas) {
+    const activePaths = ["1", "2", "3"]
+      .filter((k) => typeof zonas[k] === "string" && zonas[k].trim())
+      .map(
+        (k) =>
+          `<path d="${escapeHtml(zonas[k])}" fill="${COLOR_BY_LVL[Number(k)]}" fill-rule="evenodd" />`
+      )
+      .join("");
+
+    if (activePaths) {
+      outsideZonesSvg = `<g clip-path="url(#${landClipId})" opacity="0.22">${activePaths}</g>`;
+      insideZonesSvg = activePaths;
+    }
+  }
+
+  const districtMeshSvg = Object.values(LAMBAYEQUE_DISTRICT_PATHS)
+    .map((p) => `<path d="${p}" />`)
+    .join("");
+
+  const citiesSvg = LAMBAYEQUE_REF_CITIES.map(
+    (c) => `
+      <g class="senamhi-map-city">
+        <text x="${c.x.toFixed(1)}" y="${(c.y - 6.2).toFixed(1)}"
+              text-anchor="middle"
+              font-size="11"
+              font-weight="700"
+              fill="#0f172a"
+              stroke="#ffffff"
+              stroke-width="3.2"
+              stroke-linejoin="round"
+              paint-order="stroke">${escapeHtml(c.name)}</text>
+        <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="3.1"
+                fill="#0f172a" stroke="#ffffff" stroke-width="1.4" />
+      </g>
+    `
+  ).join("");
+
+  return `
+    <svg class="senamhi-intensity-svg" viewBox="0 0 ${width} ${height}" role="img"
+         aria-label="Mapa estático de señal satelital de lluvia en tiempo actual en el departamento de Lambayeque">
+      <defs>
+        <clipPath id="${landClipId}">
+          <path d="${LAMBAYEQUE_LAND_PATH}" />
+        </clipPath>
+        <clipPath id="${deptClipId}">
+          <path d="${LAMBAYEQUE_DEPT_PATH}" />
+        </clipPath>
+      </defs>
+
+      <!-- Océano Pacífico -->
+      <rect x="0" y="0" width="${width}" height="${height}" fill="#e6f1f7" />
+
+      <!-- Masa continental vecina (Piura, Cajamarca, La Libertad) -->
+      <path d="${LAMBAYEQUE_LAND_PATH}" fill="#f4f1ea" stroke="#cbd5e1" stroke-width="0.9" />
+
+      <!-- Contexto tenue de señal satelital fuera de Lambayeque -->
+      ${outsideZonesSvg}
+
+      <!-- Interior del Departamento de Lambayeque (solo zonas con señal activa coloreadas) -->
+      <g clip-path="url(#${deptClipId})">
+        <path d="${LAMBAYEQUE_DEPT_PATH}" fill="#f8fafc" />
+        ${insideZonesSvg}
+        <g fill="none" stroke="rgba(15, 23, 42, 0.13)" stroke-width="0.65">
+          ${districtMeshSvg}
+        </g>
+      </g>
+
+      <!-- Contorno oficial del Departamento de Lambayeque -->
+      <path d="${LAMBAYEQUE_DEPT_PATH}" fill="none" stroke="#0f172a" stroke-width="1.7" stroke-linejoin="round" />
+
+      <!-- Puntos de referencia: Olmos, Ferreñafe y Chiclayo -->
+      ${citiesSvg}
+    </svg>
+  `;
+}
+
+function formatCurrentRainImageTime(mapaLluviaActual) {
+  if (!mapaLluviaActual || typeof mapaLluviaActual !== "object") {
+    return "Sin captura reciente";
+  }
+  const ddmm = String(mapaLluviaActual.fecha_ddmm || "").trim();
+  const hhmm = String(mapaLluviaActual.hora_peru || "").trim();
+  if (ddmm && hhmm) {
+    return `Imagen ${ddmm} · ${formatTimeAmPm(hhmm)}`;
+  }
+  const full = String(mapaLluviaActual.fecha_hora_peru || "").trim();
+  const m = full.match(/(\d{2}\/\d{2})\/\d{4}\s+(\d{1,2}:\d{2})/);
+  if (m) {
+    return `Imagen ${m[1]} · ${formatTimeAmPm(m[2])}`;
+  }
+  return full ? `Imagen ${convertTimesToAmPmInText(full)}` : "Sin captura reciente";
+}
+
+/**
  * Formatea el rango estimado de precipitación (pp_min_mm / pp_max_mm) del Nowcasting GOES-19.
  * Ej.: (0.8, 2) -> "0.8–2 mm", (2, 5) -> "2–5 mm", (30, null/999) -> "> 30 mm".
  */
@@ -556,7 +670,8 @@ export function renderSenamhiClima(
   distritoData,
   actualizadoEn = "",
   mapaAviso24h = null,
-  allDistritos = null
+  allDistritos = null,
+  mapaLluviaActual = null
 ) {
   if (!container || !distritoData) return;
 
@@ -644,8 +759,8 @@ function formatDdMmFromUtcDate(utcDate) {
 }
 
 /**
- * Extrae el intervalo pluviométrico oficial SENAMHI (7:00 am – 7:00 am) y los días
- * de referencia (ej. "26/12 → 27/12") tanto para estaciones automáticas como convencionales.
+ * Extrae el intervalo pluviométrico oficial SENAMHI en curso (7:00 am – 7:00 am) y los días
+ * de referencia (ej. "27/12 → 28/12") tanto para estaciones automáticas como convencionales.
  */
 function formatRain24hWindow(est) {
   const hoursLabel = "7:00 am – 7:00 am";
@@ -653,7 +768,7 @@ function formatRain24hWindow(est) {
   const ultAct = String(est?.ultima_actualizacion || "").trim();
   const subTypeId = String(est?.subTypeId || "").trim().toUpperCase();
 
-  // 1) Rango explícito ya calculado en detalle_24h (ej. "(26/12 → 27/12 · 24/24 lecturas)")
+  // 1) Rango explícito ya calculado en detalle_24h (ej. "(27/12 → 28/12 · 15/24 lecturas)")
   const mRange = detalle.match(/\((\d{2}\/\d{2})\s*(?:→|->|–|-)\s*(\d{2}\/\d{2})/);
   if (mRange) {
     return {
@@ -662,25 +777,36 @@ function formatRain24hWindow(est) {
     };
   }
 
-  // 2) Timestamp DD/MM/YYYY [HH:MM] (cierre del ciclo a las 7:00 am de esa fecha)
-  const mDmy = ultAct.match(/(\d{2})\/(\d{2})\/(\d{4})/);
+  // 2) Timestamp DD/MM/YYYY [HH:MM]:
+  //    - Lecturas de 08:00 a 23:59 pertenecen al día pluviométrico en curso (ese día → día siguiente).
+  //    - Lecturas de 00:00 a 07:59 (incluye cierre 07:00) pertenecen al ciclo iniciado ayer (ayer → ese día).
+  const mDmy = ultAct.match(/(\d{2})\/(\d{2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2}))?/);
   if (mDmy) {
-    const endUtc = new Date(Date.UTC(Number(mDmy[3]), Number(mDmy[2]) - 1, Number(mDmy[1])));
-    const startUtc = new Date(endUtc.getTime() - 86400000);
+    const baseUtc = new Date(Date.UTC(Number(mDmy[3]), Number(mDmy[2]) - 1, Number(mDmy[1])));
+    const hour = mDmy[4] !== undefined ? Number(mDmy[4]) : null;
+    if (hour !== null && hour > 7) {
+      const nextUtc = new Date(baseUtc.getTime() + 86400000);
+      return {
+        hoursLabel,
+        daysLabel: `${formatDdMmFromUtcDate(baseUtc)} → ${formatDdMmFromUtcDate(nextUtc)}`,
+      };
+    }
+    const startUtc = new Date(baseUtc.getTime() - 86400000);
     return {
       hoursLabel,
-      daysLabel: `${formatDdMmFromUtcDate(startUtc)} → ${formatDdMmFromUtcDate(endUtc)}`,
+      daysLabel: `${formatDdMmFromUtcDate(startUtc)} → ${formatDdMmFromUtcDate(baseUtc)}`,
     };
   }
 
-  // 3) Fecha ISO YYYY-MM-DD:
+  // 3) Fecha ISO YYYY-MM-DD [HH:MM]:
   //    - En convencionales (subTypeId === "C") o fechas sin hora, la fecha registrada representa el
-  //      inicio del día pluviométrico 7:00 am -> 7:00 am del día siguiente (ej. 2026-12-26 => 26/12 → 27/12).
-  //    - En automáticas con fecha ISO + hora, representa el cierre del ciclo (día anterior -> fecha).
-  const mYmd = ultAct.match(/(\d{4})-(\d{2})-(\d{2})/);
+  //      inicio del día pluviométrico 7:00 am -> 7:00 am del día siguiente (ej. 2026-12-27 => 27/12 → 28/12).
+  //    - En automáticas con hora > 07:00 corresponde a (fecha → día siguiente); <= 07:00 a (día anterior → fecha).
+  const mYmd = ultAct.match(/(\d{4})-(\d{2})-(\d{2})(?:\s+(\d{1,2}):(\d{2}))?/);
   if (mYmd) {
     const baseUtc = new Date(Date.UTC(Number(mYmd[1]), Number(mYmd[2]) - 1, Number(mYmd[3])));
-    if (subTypeId === "C" || !/\d{1,2}:\d{2}/.test(ultAct)) {
+    const hour = mYmd[4] !== undefined ? Number(mYmd[4]) : null;
+    if (subTypeId === "C" || hour === null || hour > 7) {
       const nextUtc = new Date(baseUtc.getTime() + 86400000);
       return {
         hoursLabel,
@@ -792,6 +918,95 @@ function renderResumenBody() {
             <span class="senamhi-rain-pill-meta-sub">Acumulado del mes</span>
           </div>
         </div>
+      </div>
+
+      ${renderCurrentRainMapCard()}
+    `;
+  }
+
+  function renderCurrentRainMapCard() {
+    const hasCapture = Boolean(mapaLluviaActual && typeof mapaLluviaActual === "object");
+    const sourceLabel = String(
+      mapaLluviaActual?.fuente || "Satélite GOES-19 (SENAMHI)"
+    ).trim();
+    const imageTimeLabel = formatCurrentRainImageTime(mapaLluviaActual);
+    const liveRainSvg = buildCurrentRainMapSVG(mapaLluviaActual, "senamhi-now");
+
+    const maxRegionLvl = Number(mapaLluviaActual?.nivel_maximo_region || 0);
+    const hasRegionRain = Boolean(mapaLluviaActual?.tiene_lluvia_region) || maxRegionLvl >= 1;
+
+    let statusCls = "clear";
+    let statusText = "Sin señal de lluvia activa en Lambayeque";
+    if (!hasCapture) {
+      statusCls = "pending";
+      statusText = "Actualizando imagen satelital en tiempo real...";
+    } else if (hasRegionRain) {
+      if (maxRegionLvl >= 3) {
+        statusCls = "ext";
+        statusText = "Señal de lluvia extrema detectada en Lambayeque";
+      } else if (maxRegionLvl === 2) {
+        statusCls = "fue";
+        statusText = "Señal de lluvia fuerte detectada en Lambayeque";
+      } else {
+        statusCls = "mod";
+        statusText = "Señal de lluvia moderada detectada en Lambayeque";
+      }
+    }
+
+    const clockSvg = `
+      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="9.5" />
+        <path d="M12 7v5l3 2" />
+      </svg>
+    `;
+
+    const satSvg = `
+      <svg width="11.5" height="11.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M13 7 9 3 5 7l4 4" />
+        <path d="m17 11 4 4-4 4-4-4" />
+        <path d="m8 12 4 4 6-6-4-4Z" />
+        <path d="M4 15a5 5 0 0 0 5 5" />
+      </svg>
+    `;
+
+    return `
+      <div class="senamhi-live-map-card" aria-label="Mapa satelital de lluvia en tiempo actual en Lambayeque">
+        <div class="senamhi-live-map-header">
+          <h4 class="senamhi-live-map-title">Lluvia en tiempo actual · Lambayeque</h4>
+          <div class="senamhi-live-map-meta-row">
+            <span class="senamhi-live-map-source">${satSvg}<span>${escapeHtml(sourceLabel)}</span></span>
+            <span class="senamhi-live-map-time" title="Fecha y hora exacta de la imagen satelital SENAMHI">${clockSvg}<span>${escapeHtml(imageTimeLabel)}</span></span>
+          </div>
+        </div>
+
+        <div class="senamhi-map-frame senamhi-live-map-frame">
+          <div class="senamhi-map-canvas">
+            ${liveRainSvg}
+          </div>
+          <div class="senamhi-map-legend" aria-label="Leyenda de señal satelital de lluvia">
+            <span class="senamhi-map-legend-item">
+              <span class="senamhi-map-swatch senamhi-map-swatch--mod" aria-hidden="true"></span>
+              Moderada
+            </span>
+            <span class="senamhi-map-legend-item">
+              <span class="senamhi-map-swatch senamhi-map-swatch--fue" aria-hidden="true"></span>
+              Fuerte
+            </span>
+            <span class="senamhi-map-legend-item">
+              <span class="senamhi-map-swatch senamhi-map-swatch--ext" aria-hidden="true"></span>
+              Extrema
+            </span>
+          </div>
+        </div>
+
+        <div class="senamhi-live-map-status senamhi-live-map-status--${statusCls}">
+          <span class="senamhi-live-map-status-dot" aria-hidden="true"></span>
+          <span>${escapeHtml(statusText)}</span>
+        </div>
+
+        <p class="senamhi-live-map-note">
+          <strong>Límites de la imagen:</strong> Estimación satelital GOES-19 actualizada aprox. cada 10 min (desfase habitual de 5–15 min). Identifica principalmente lluvias moderadas a extremas; lloviznas o garúas débiles bajo nubes bajas pueden no detectarse y no reemplaza la medición en estación.
+        </p>
       </div>
     `;
   }

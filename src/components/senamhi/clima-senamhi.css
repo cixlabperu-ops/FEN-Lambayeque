@@ -1069,3 +1069,155 @@
   align-items: center;
   gap: 8px;
 }
+
+/* ==========================================================================
+   Mapa estático de Lluvia en Tiempo Actual (Satélite GOES-19) en Resumen
+   ========================================================================== */
+
+.senamhi-live-map-card {
+  margin-top: 14px;
+  padding: 13px 13px 12px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.senamhi-live-map-header {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.senamhi-live-map-title {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #0f172a;
+  margin: 0;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+
+.senamhi-live-map-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+}
+
+.senamhi-live-map-source {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #475569;
+  line-height: 1.2;
+}
+
+.senamhi-live-map-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10.4px;
+  font-weight: 700;
+  color: #1d4ed8;
+  background: rgba(37, 99, 235, 0.1);
+  border: 1px solid rgba(37, 99, 235, 0.18);
+  padding: 3px 8px;
+  border-radius: 999px;
+  line-height: 1.2;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.senamhi-live-map-frame {
+  max-width: 268px;
+}
+
+.senamhi-live-map-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.25;
+  padding: 4px 10px;
+  border-radius: 999px;
+  text-align: center;
+}
+
+.senamhi-live-map-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.senamhi-live-map-status--clear {
+  background: rgba(15, 23, 42, 0.06);
+  color: #334155;
+}
+
+.senamhi-live-map-status--clear .senamhi-live-map-status-dot {
+  background: #10b981;
+}
+
+.senamhi-live-map-status--pending {
+  background: rgba(15, 23, 42, 0.06);
+  color: #475569;
+}
+
+.senamhi-live-map-status--pending .senamhi-live-map-status-dot {
+  background: #64748b;
+}
+
+.senamhi-live-map-status--mod {
+  background: #fef9c3;
+  color: #854d0e;
+  border: 1px solid rgba(234, 179, 8, 0.35);
+}
+
+.senamhi-live-map-status--mod .senamhi-live-map-status-dot {
+  background: #eab308;
+}
+
+.senamhi-live-map-status--fue {
+  background: #ffedd5;
+  color: #9a3412;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+}
+
+.senamhi-live-map-status--fue .senamhi-live-map-status-dot {
+  background: #f59e0b;
+}
+
+.senamhi-live-map-status--ext {
+  background: #fee2e2;
+  color: #991b1b;
+  border: 1px solid rgba(239, 68, 68, 0.32);
+}
+
+.senamhi-live-map-status--ext .senamhi-live-map-status-dot {
+  background: #ef4444;
+}
+
+.senamhi-live-map-note {
+  font-size: 10.6px;
+  line-height: 1.42;
+  color: #475569;
+  margin: 0;
+  padding-top: 8px;
+  border-top: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.senamhi-live-map-note strong {
+  color: #0f172a;
+  font-weight: 700;
+}

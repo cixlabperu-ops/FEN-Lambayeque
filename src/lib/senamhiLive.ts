@@ -190,6 +190,18 @@ export interface MapaAviso24h {
   zonas: Record<string, string>;
 }
 
+export interface MapaLluviaActual {
+  viewBox: string;
+  fuente: string;
+  fichero: string;
+  fecha_hora_peru: string;
+  fecha_ddmm: string;
+  hora_peru: string;
+  tiene_lluvia_region: boolean;
+  nivel_maximo_region: number;
+  zonas: Record<string, string>;
+}
+
 export interface QuebradaCoverageItem {
   nivel: number;
   categoria: string;
@@ -677,12 +689,13 @@ interface RawTimeSeriesReading {
 }
 
 /**
- * Calcula la ventana meteorológica oficial SENAMHI/OMM de 24 horas (7:00 am → 7:00 am hora Perú, UTC-5)
- * más reciente ya cerrada respecto a `nowMs`.
- * - Si son >= 07:00 am hoy: (ayer 07:00, hoy 07:00]  -> lecturas horarias 08:00 (ayer) .. 07:00 (hoy).
- * - Si son < 07:00 am hoy:  (anteayer 07:00, ayer 07:00] -> ciclo completo anterior.
+ * Calcula la ventana pluviométrica oficial SENAMHI/OMM de 24 horas en curso
+ * (7:00 am → 7:00 am del día siguiente, hora Perú UTC-5) respecto a `nowMs`.
+ * Permite capturar lluvia en tiempo real conforme ocurren las lecturas horarias del día actual:
+ * - Si son >= 07:00 am hoy (ej. 27/12 22:30): (hoy 07:00, mañana 07:00] -> 27/12 → 28/12 (lecturas 08:00 hoy .. 07:00 mañana).
+ * - Si son < 07:00 am hoy (ej. 28/12 02:30):  (ayer 07:00, hoy 07:00]   -> 27/12 → 28/12 (sigue acumulando madrugada hasta las 7:00 am).
  */
-export function getLatest7amWindowPeru(nowMs: number = Date.now()): {
+export function getActive7amWindowPeru(nowMs: number = Date.now()): {
   windowStartMs: number;
   windowEndMs: number;
   startDdMm: string;
@@ -696,9 +709,9 @@ export function getLatest7amWindowPeru(nowMs: number = Date.now()): {
   const h = peruNow.getUTCHours();
 
   // 07:00 hora Perú (UTC-5) equivale a 12:00 UTC
-  const endDay = h >= 7 ? d : d - 1;
-  const windowEndMs = Date.UTC(y, mo, endDay, 12, 0, 0, 0);
-  const windowStartMs = windowEndMs - REAL_24H_MS;
+  const startDay = h >= 7 ? d : d - 1;
+  const windowStartMs = Date.UTC(y, mo, startDay, 12, 0, 0, 0);
+  const windowEndMs = windowStartMs + REAL_24H_MS;
 
   const startPe = new Date(windowStartMs - PERU_OFFSET_MS);
   const endPe = new Date(windowEndMs - PERU_OFFSET_MS);
@@ -711,9 +724,12 @@ export function getLatest7amWindowPeru(nowMs: number = Date.now()): {
   return { windowStartMs, windowEndMs, startDdMm, endDdMm, endDateTimeLabel };
 }
 
+/** Alias retrocompatible para la ventana activa 7:00 am → 7:00 am. */
+export const getLatest7amWindowPeru = getActive7amWindowPeru;
+
 /**
- * Calcula lluvia acumulada estrictamente en el día pluviométrico oficial SENAMHI
- * de 7:00 am a 7:00 am del día siguiente (24 lecturas horarias: 08:00 → 07:00 hora Perú).
+ * Calcula lluvia acumulada en vivo dentro del día pluviométrico oficial SENAMHI en curso
+ * de 7:00 am a 7:00 am del día siguiente (lecturas horarias 08:00 → 07:00 hora Perú).
  */
 export function computeStrict24hAutoPatch(
   readings: RawTimeSeriesReading[],
@@ -741,7 +757,7 @@ export function computeStrict24hAutoPatch(
   validPts.sort((a, b) => a.epochMs - b.epochMs);
 
   const { windowStartMs, windowEndMs, startDdMm, endDdMm } =
-    getLatest7amWindowPeru(nowMs);
+    getActive7amWindowPeru(nowMs);
   const in24h = validPts.filter(
     (p) => p.epochMs > windowStartMs && p.epochMs <= windowEndMs
   );
@@ -762,7 +778,7 @@ export function computeStrict24hAutoPatch(
   return {
     precipitacion_24h_mm: 0.0,
     ultima_actualizacion: lastTs,
-    detalle_24h: `Sin lecturas en ventana 7:00 am – 7:00 am (${startDdMm} → ${endDdMm}; último corte ${lastTs})`,
+    detalle_24h: `Sin lecturas aún en ventana 7:00 am – 7:00 am (${startDdMm} → ${endDdMm}; último corte ${lastTs})`,
   };
 }
 
@@ -1632,13 +1648,120 @@ export function evaluateNowcastHorizon(
 }
 
 /**
- * Obtiene Nowcasting 1h y 2h directamente desde `idesep.senamhi.gob.pe` (accesible
- * desde Vercel `iad1`, 0 consumo de cuota) probando en paralelo los bloques recientes
+ * Construye el mapa estático SVG de lluvia satelital en tiempo actual (GOES-19 `analysis`)
+ * recortado al viewport 320×320 de Lambayeque, conservando únicamente niveles activos (1=Moderada,
+ * 2=Fuerte, 3=Extrema) y evaluando si existe señal de lluvia dentro del departamento.
+ */
+export function buildMapaLluviaActual(
+  feats: WfsGeoJsonFeature[],
+  ubigeos: string[],
+  meta: {
+    fichero: string;
+    emFull: string;
+    emDdMm: string;
+    emHhmm: string;
+  }
+): MapaLluviaActual {
+  const polysByLvl = new Map<number, PolyWithHoles2D[]>();
+  const viewportClip: [number, number, number, number] = [
+    -2,
+    -2,
+    MAP_VIEW_W + 2,
+    MAP_VIEW_H + 2,
+  ];
+
+  for (const f of feats) {
+    const lvl = parseLevelInt(f.properties?.nivel);
+    if (lvl < 1 || lvl > 3 || !f.geometry) continue;
+    const clippedPolys = extractClippedPolysWithHoles(
+      f.geometry,
+      viewportClip,
+      true
+    );
+    if (clippedPolys.length === 0) continue;
+    const list = polysByLvl.get(lvl) || [];
+    list.push(...clippedPolys);
+    polysByLvl.set(lvl, list);
+  }
+
+  const zonasSvg: Record<string, string> = {};
+  for (const lvl of [1, 2, 3]) {
+    const polys = polysByLvl.get(lvl);
+    if (!polys || polys.length === 0) continue;
+    const pathParts: string[] = [];
+    for (const p of polys) {
+      if (shoelaceArea(p.exterior.pts) < 0.15) continue;
+      const extSimp = simplifyClosedRing(p.exterior.pts, 0.55);
+      const extD = ringPtsToSvgPath(extSimp);
+      if (!extD) continue;
+      pathParts.push(extD);
+      for (const h of p.holes) {
+        if (shoelaceArea(h.pts) < 0.35) continue;
+        const holeSimp = simplifyClosedRing(h.pts, 0.55);
+        const holeD = ringPtsToSvgPath(holeSimp);
+        if (holeD) pathParts.push(holeD);
+      }
+    }
+    if (pathParts.length > 0) {
+      zonasSvg[String(lvl)] = pathParts.join(" ");
+    }
+  }
+
+  // Verificar si alguna zona con señal activa (niveles 3, 2, 1) cae dentro de Lambayeque
+  const distPolys = getDistrictPolys();
+  let nivelMaximoRegion = 0;
+
+  outerLvl: for (const lvl of [3, 2, 1]) {
+    const polys = polysByLvl.get(lvl);
+    if (!polys || polys.length === 0) continue;
+
+    for (const ub of ubigeos) {
+      const dPoly = distPolys.get(ub);
+      if (!dPoly) continue;
+      const overlapping = polys.filter((p) =>
+        bboxesOverlap(dPoly.bbox, p.exterior.bbox)
+      );
+      if (overlapping.length === 0) continue;
+
+      for (const [px, py] of dPoly.samples) {
+        for (const p of overlapping) {
+          if (pointInPolyWithHoles(px, py, p)) {
+            nivelMaximoRegion = lvl;
+            break outerLvl;
+          }
+        }
+      }
+      for (const p of overlapping) {
+        if (p.centroid && pointInDistrict(p.centroid[0], p.centroid[1], dPoly)) {
+          nivelMaximoRegion = lvl;
+          break outerLvl;
+        }
+      }
+    }
+  }
+
+  return {
+    viewBox: `0 0 ${Math.round(MAP_VIEW_W)} ${Math.round(MAP_VIEW_H)}`,
+    fuente: NOWCAST_SOURCE_LABEL,
+    fichero: meta.fichero,
+    fecha_hora_peru: meta.emFull,
+    fecha_ddmm: meta.emDdMm,
+    hora_peru: meta.emHhmm,
+    tiene_lluvia_region: nivelMaximoRegion >= 1,
+    nivel_maximo_region: nivelMaximoRegion,
+    zonas: zonasSvg,
+  };
+}
+
+/**
+ * Obtiene Tiempo actual (`analysis`) + Nowcasting 1h y 2h directamente desde `idesep.senamhi.gob.pe`
+ * (accesible desde Vercel `iad1`, 0 consumo de cuota) probando en paralelo los bloques recientes
  * de 10 minutos e intersectando los polígonos reales con los 38 distritos de Lambayeque.
  */
-async function fetchLiveNowcastingFromIdesep(
-  ubigeos: string[]
-): Promise<Record<string, { "1h": NowcastEntry; "2h": NowcastEntry }> | null> {
+async function fetchLiveNowcastingFromIdesep(ubigeos: string[]): Promise<{
+  nowcastByUbigeo: Record<string, { "1h": NowcastEntry; "2h": NowcastEntry }>;
+  mapaLluviaActual: MapaLluviaActual | null;
+} | null> {
   try {
     const nowMs = Date.now();
     const tenMinMs = 10 * 60 * 1000;
@@ -1654,6 +1777,7 @@ async function fetchLiveNowcastingFromIdesep(
         emMs,
         v1Ms,
         v2Ms,
+        fichActual: `nowcasting_${emCode}_analysis_${emCode}_web`,
         fich1h: `nowcasting_${emCode}_forecast_${fmtCodePeru(v1Ms)}_web`,
         fich2h: `nowcasting_${emCode}_forecast_${fmtCodePeru(v2Ms)}_web`,
       };
@@ -1666,7 +1790,7 @@ async function fetchLiveNowcastingFromIdesep(
           `&typeName=g_nowcasting:view_nowcasting&outputFormat=application/json` +
           `&propertyName=fichero&maxFeatures=1&viewparams=fichero:${encodeURIComponent(c.fich1h)}`;
         const res = await fetch(probeUrl, {
-          headers: { Accept: "application/json", "User-Agent": "FEN-Lambayeque-Live/2.3" },
+          headers: { Accept: "application/json", "User-Agent": "FEN-Lambayeque-Live/2.5" },
           cache: "no-store",
           signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
         });
@@ -1689,14 +1813,14 @@ async function fetchLiveNowcastingFromIdesep(
       return null;
     }
 
-    // Descargar en paralelo los polígonos reales de 1h y 2h en bbox Lambayeque
+    // Descargar en paralelo Tiempo actual (`analysis`) + pronósticos 1h y 2h en viewport Lambayeque
     const fetchHorizon = async (fich: string): Promise<WfsGeoJsonFeature[] | null> => {
       const url =
         `${IDESEP_BASE}/g_nowcasting/ows?service=WFS&version=1.0.0&request=GetFeature` +
         `&typeName=g_nowcasting:view_nowcasting&outputFormat=application/json&srsName=EPSG:4326` +
-        `&bbox=-80.7,-7.3,-79.0,-5.4,EPSG:4326&viewparams=fichero:${encodeURIComponent(fich)}`;
+        `&bbox=-80.85,-7.30,-78.90,-5.35,EPSG:4326&viewparams=fichero:${encodeURIComponent(fich)}`;
       const res = await fetch(url, {
-        headers: { Accept: "application/json", "User-Agent": "FEN-Lambayeque-Live/2.3" },
+        headers: { Accept: "application/json", "User-Agent": "FEN-Lambayeque-Live/2.5" },
         cache: "no-store",
         signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
       });
@@ -1705,7 +1829,8 @@ async function fetchLiveNowcastingFromIdesep(
       return Array.isArray(gj.features) ? gj.features : [];
     };
 
-    const [feats1h, feats2h] = await Promise.all([
+    const [featsActual, feats1h, feats2h] = await Promise.all([
+      fetchHorizon(winner.fichActual),
       fetchHorizon(winner.fich1h),
       fetchHorizon(winner.fich2h),
     ]);
@@ -1733,7 +1858,18 @@ async function fetchLiveNowcastingFromIdesep(
     for (const ub of ubigeos) {
       out[ub] = { "1h": map1h.get(ub)!, "2h": map2h.get(ub)! };
     }
-    return out;
+
+    const mapaLluviaActual =
+      featsActual !== null
+        ? buildMapaLluviaActual(featsActual, ubigeos, {
+            fichero: winner.fichActual,
+            emFull: emFmt.full,
+            emDdMm: emFmt.ddmm,
+            emHhmm: emFmt.hhmm,
+          })
+        : null;
+
+    return { nowcastByUbigeo: out, mapaLluviaActual };
   } catch (err) {
     console.error("[senamhiLive] Error consultando Nowcasting IDESEP:", err);
     return null;
@@ -1895,12 +2031,13 @@ export async function maybeRefreshSenamhiLive(
   const { data: mergedPayload, error: patchError } = await admin.rpc(
     "apply_senamhi_live_patch",
     {
-      p_nowcast_by_ubigeo: nowcastPatch,
+      p_nowcast_by_ubigeo: nowcastPatch?.nowcastByUbigeo ?? null,
       p_stations_by_id: stationsPatch,
       p_actualizado_en: formatPeruNow(),
       p_aviso_24h_by_ubigeo: advisoriesPatch?.aviso24hByUbigeo ?? null,
       p_mapa_aviso_24h: advisoriesPatch?.mapaAviso24h ?? null,
       p_quebradas_by_ubigeo: advisoriesPatch?.quebradasByUbigeo ?? null,
+      p_mapa_lluvia_actual: nowcastPatch?.mapaLluviaActual ?? null,
     }
   );
 
@@ -1915,7 +2052,8 @@ export async function maybeRefreshSenamhiLive(
   }
 
   const refreshed: string[] = [];
-  if (nowcastPatch) refreshed.push("nowcast");
+  if (nowcastPatch?.nowcastByUbigeo) refreshed.push("nowcast");
+  if (nowcastPatch?.mapaLluviaActual) refreshed.push("nowcast_map");
   if (advisoriesPatch?.aviso24hByUbigeo) refreshed.push("aviso24h");
   if (advisoriesPatch?.quebradasByUbigeo) refreshed.push("quebradas");
   if (stationsPatch) refreshed.push("stations");

@@ -743,6 +743,7 @@ def discover_latest_nowcast_from_idesep() -> tuple[dict[str, str], str, str, dic
         v1_dt = em_dt + dt.timedelta(hours=1)
         v2_dt = em_dt + dt.timedelta(hours=2)
         em_code = em_dt.strftime("%Y%m%d-%H%M")
+        fich_actual = f"nowcasting_{em_code}_analysis_{em_code}_web"
         fich_1h = f"nowcasting_{em_code}_forecast_{v1_dt.strftime('%Y%m%d-%H%M')}_web"
         fich_2h = f"nowcasting_{em_code}_forecast_{v2_dt.strftime('%Y%m%d-%H%M')}_web"
         probe_u = (
@@ -763,16 +764,18 @@ def discover_latest_nowcast_from_idesep() -> tuple[dict[str, str], str, str, dic
                     "1h": {"end_hhmm": end1, "vigencia_texto": f"Vigente: {start_hhmm} → {end1} h"},
                     "2h": {"end_hhmm": end2, "vigencia_texto": f"Vigente: {start_hhmm} → {end2} h"},
                 }
-                print(f"  -> Descubrimiento directo IDESEP OK: corrida {emission_label} | 1h={fich_1h}")
-                return {"1h": fich_1h, "2h": fich_2h}, emission_label, run_short, valid_labels
+                print(f"  -> Descubrimiento directo IDESEP OK: corrida {emission_label} | actual={fich_actual} | 1h={fich_1h}")
+                return {"actual": fich_actual, "1h": fich_1h, "2h": fich_2h}, emission_label, run_short, valid_labels
         except Exception:
             continue
     return None
 
 
-def fetch_nowcasting_1h_2h(dist_geoms: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]] | None:
-    """[2/4] Nowcasting corto plazo 1h y 2h (servicios.senamhi.gob.pe o descubrimiento directo IDESEP + WFS)."""
-    print("[2/4] Consultando Nowcasting 1h y 2h (IDESEP WFS / servicios)...")
+def fetch_nowcasting_1h_2h(
+    dist_geoms: dict[str, dict[str, Any]],
+) -> tuple[dict[str, dict[str, Any]], dict[str, Any] | None] | None:
+    """[2/4] Tiempo actual (`analysis`) + Nowcasting 1h y 2h (IDESEP WFS / servicios)."""
+    print("[2/4] Consultando Tiempo actual + Nowcasting 1h y 2h (IDESEP WFS / servicios)...")
     files_by_key: dict[str, str] = {}
     fallback_by_key: dict[str, dict[str, dict[str, Any]]] = {}
     emission_label = ""
@@ -789,6 +792,10 @@ def fetch_nowcasting_1h_2h(dist_geoms: dict[str, dict[str, Any]]) -> dict[str, d
         else:
             start_hhmm = ""
 
+        cur_cond = rep.get("currentConditions") or {}
+        if cur_cond.get("file"):
+            files_by_key["actual"] = str(cur_cond["file"])
+
         for h_key, field in (("1h", "oneHourForecast"), ("2h", "twoHourForecast")):
             obj = rep.get(field) or {}
             if obj.get("file"):
@@ -804,7 +811,15 @@ def fetch_nowcasting_1h_2h(dist_geoms: dict[str, dict[str, Any]]) -> dict[str, d
                     else f"Válido hasta {end_hhmm} h"
                 ),
             }
-        print(f"  -> Corrida {emission_label} | 1h={files_by_key.get('1h')} | 2h={files_by_key.get('2h')}")
+        if not files_by_key.get("actual") and files_by_key.get("1h"):
+            parts = files_by_key["1h"].split("_forecast_")
+            if len(parts) == 2 and parts[0].startswith("nowcasting_"):
+                em_code_fb = parts[0].replace("nowcasting_", "", 1)
+                files_by_key["actual"] = f"nowcasting_{em_code_fb}_analysis_{em_code_fb}_web"
+        print(
+            f"  -> Corrida {emission_label} | actual={files_by_key.get('actual')} "
+            f"| 1h={files_by_key.get('1h')} | 2h={files_by_key.get('2h')}"
+        )
     except Exception as exc:
         print(f"  [WARN] servicios.senamhi.gob.pe no respondió ({exc}); descubriendo corrida directa en IDESEP...", file=sys.stderr)
         discovered = discover_latest_nowcast_from_idesep()
@@ -832,7 +847,7 @@ def fetch_nowcasting_1h_2h(dist_geoms: dict[str, dict[str, Any]]) -> dict[str, d
                     "cobertura_territorio": [],
                     "texto_resumen": "Sin lluvias intensas previstas en el distrito",
                 }
-        return results
+        return results, None
 
     for h_key in ("1h", "2h"):
         fich = files_by_key.get(h_key, "")
@@ -1004,7 +1019,67 @@ def fetch_nowcasting_1h_2h(dist_geoms: dict[str, dict[str, Any]]) -> dict[str, d
                     "texto_resumen": texto,
                 }
 
-    return results
+    # Mapa estático SVG de lluvia satelital en tiempo actual (`analysis`)
+    mapa_lluvia_actual: dict[str, Any] | None = None
+    fich_actual = files_by_key.get("actual", "")
+    if fich_actual:
+        u_act = (
+            f"{IDESEP_BASE}/g_nowcasting/ows?"
+            "service=WFS&version=1.0.0&request=GetFeature&typeName=g_nowcasting:view_nowcasting"
+            "&outputFormat=application/json&srsName=EPSG:4326&bbox=-80.85,-7.30,-78.90,-5.35,EPSG:4326"
+            f"&viewparams=fichero:{urllib.parse.quote(fich_actual)}"
+        )
+        try:
+            gj_act = http_get_json(u_act, timeout=30)
+            feats_act = gj_act.get("features", [])
+            act_by_lvl_wgs84: dict[int, list[Any]] = {}
+            for f in feats_act:
+                props = f.get("properties") or {}
+                lvl = parse_nivel_int(props.get("nivel"))
+                if lvl < 1 or lvl > 3 or not f.get("geometry"):
+                    continue
+                try:
+                    act_by_lvl_wgs84.setdefault(lvl, []).append(shape(f["geometry"]).buffer(0))
+                except Exception:
+                    continue
+
+            zonas_actual: dict[str, str] = {}
+            dept_union_utm = unary_union([info["geom"] for info in dist_geoms.values()]).buffer(0)
+            nivel_max_region = 0
+
+            for lvl in (1, 2, 3):
+                if lvl not in act_by_lvl_wgs84:
+                    continue
+                u_wgs84 = unary_union(act_by_lvl_wgs84[lvl]).buffer(0)
+                path_d = geom_to_svg_path(u_wgs84, simplify_tol=0.003)
+                if path_d:
+                    zonas_actual[str(lvl)] = path_d
+                u_utm = to_utm17s(u_wgs84)
+                inter = dept_union_utm.intersection(u_utm)
+                if not inter.is_empty and inter.area >= 1e4:
+                    nivel_max_region = max(nivel_max_region, lvl)
+
+            fecha_ddmm = emission_label[0:5] if len(emission_label) >= 5 else ""
+            hora_peru = emission_label[11:16] if len(emission_label) >= 16 else ""
+            mapa_lluvia_actual = {
+                "viewBox": f"0 0 {int(MAP_VIEW_W)} {int(MAP_VIEW_H)}",
+                "fuente": NOWCAST_SOURCE_LABEL,
+                "fichero": fich_actual,
+                "fecha_hora_peru": emission_label,
+                "fecha_ddmm": fecha_ddmm,
+                "hora_peru": hora_peru,
+                "tiene_lluvia_region": nivel_max_region >= 1,
+                "nivel_maximo_region": nivel_max_region,
+                "zonas": zonas_actual,
+            }
+            print(
+                f"  -> Mapa SVG Lluvia actual GOES-19 ({emission_label}): "
+                f"niveles viewport={sorted(zonas_actual.keys())} | nivel_max_region={nivel_max_region}"
+            )
+        except Exception as exc:
+            print(f"  [WARN] Falló WFS Tiempo actual GOES-19 ({exc})", file=sys.stderr)
+
+    return results, mapa_lluvia_actual
 
 
 def fetch_quebradas(dist_geoms: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]] | None:
@@ -1184,10 +1259,12 @@ def refresh_active_stations(
             continue
 
         if sub == "A":
-            # Ventana pluviométrica oficial SENAMHI/OMM: 7:00 am a 7:00 am del próximo día (24 lecturas horarias: 08:00 -> 07:00)
+            # Ventana pluviométrica oficial SENAMHI/OMM en curso: 7:00 am a 7:00 am del día siguiente
+            # - Desde 07:00 am hoy: hoy 07:00 -> mañana 07:00 (captura lluvia en tiempo real durante el día)
+            # - Antes de 07:00 am (madrugada): ayer 07:00 -> hoy 07:00 (sigue acumulando hasta las 7:00 am)
             today_7am = now_pe.replace(hour=7, minute=0, second=0, microsecond=0)
-            window_end = today_7am if now_pe >= today_7am else (today_7am - dt.timedelta(days=1))
-            window_start = window_end - dt.timedelta(hours=24)
+            window_start = today_7am if now_pe >= today_7am else (today_7am - dt.timedelta(days=1))
+            window_end = window_start + dt.timedelta(hours=24)
             start_ddmm = window_start.strftime("%d/%m")
             end_ddmm = window_end.strftime("%d/%m")
             dated_pts = [x for x in valid_pts if x["dt"] is not None]
@@ -1201,7 +1278,7 @@ def refresh_active_stations(
                 latest_pt = dated_pts[-1] if dated_pts else valid_pts[-1]
                 pp_24h = 0.0
                 last_ts = f"{latest_pt['date']} {latest_pt['time']}".strip()
-                detalle_24h = f"Sin lecturas en ventana 7:00 am – 7:00 am ({start_ddmm} → {end_ddmm}; último corte {last_ts})"
+                detalle_24h = f"Sin lecturas aún en ventana 7:00 am – 7:00 am ({start_ddmm} → {end_ddmm}; último corte {last_ts})"
         else:
             last_pt = valid_pts[-1]
             pp_24h = round(last_pt["val"], 1)
@@ -1419,7 +1496,9 @@ def main() -> int:
     aviso_24h = aviso_24h_res[0] if aviso_24h_res else None
     mapa_aviso_24h = aviso_24h_res[1] if aviso_24h_res else None
 
-    nowcasting = fetch_nowcasting_1h_2h(dist_geoms)
+    nowcast_res = fetch_nowcasting_1h_2h(dist_geoms)
+    nowcasting = nowcast_res[0] if nowcast_res else None
+    mapa_lluvia_actual = nowcast_res[1] if nowcast_res else None
     quebradas = fetch_quebradas(dist_geoms)
 
     warnings_updated = 0
@@ -1436,6 +1515,8 @@ def main() -> int:
 
     if mapa_aviso_24h:
         payload["mapa_aviso_24h"] = mapa_aviso_24h
+    if mapa_lluvia_actual:
+        payload["mapa_lluvia_actual"] = mapa_lluvia_actual
 
     # 4: Estaciones activas en vivo (API Interoperabilidad con presupuesto estricto)
     stations_updated = refresh_active_stations(distritos, senamhi_api_key, refresh_monthly=refresh_monthly)
