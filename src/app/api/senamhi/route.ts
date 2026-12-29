@@ -93,13 +93,13 @@ export async function GET() {
           }
         });
 
-        // Cuando el snapshot está vencido y se dispara `after()`, acortamos el caché Edge a 15s
-        // (protegiendo contra picos de tráfico sin cache-busting) para que la reconsulta única
-        // del navegador a los 16s reciba el snapshot recién actualizado.
+        // Cuando el snapshot está vencido y se dispara `after()`, acortamos el caché Edge a 10s
+        // sin `stale-while-revalidate` (colapsa tráfico concurrente sin cache-busting y garantiza
+        // que la reconsulta única del navegador a los 16s reciba directo el snapshot ya actualizado).
         return NextResponse.json(currentPayload, {
           headers: {
             "Cache-Control": isRefreshing
-              ? "public, max-age=0, s-maxage=15, stale-while-revalidate=30"
+              ? "public, max-age=0, s-maxage=10"
               : "public, max-age=0, s-maxage=120, stale-while-revalidate=600",
             "X-Senamhi-Source": "supabase-snapshot",
             "X-Senamhi-Refreshing": isRefreshing ? "1" : "0",
