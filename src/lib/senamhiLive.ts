@@ -12,12 +12,16 @@ const NOWCAST_LEASE_SEC = 45;
 const ADVISORIES_LEASE_SEC = 45;
 const STATIONS_LEASE_SEC = 60;
 const FETCH_TIMEOUT_MS = 12000;
-const IDESEP_TOTAL_BUDGET_MS = 20000; // Presupuesto estricto total para toda la pista IDESEP (deja margen amplio antes de maxDuration)
+const IDESEP_TOTAL_BUDGET_MS = 32000; // Presupuesto estricto total para toda la pista IDESEP (dentro de lease 45s y maxDuration 60s)
 const IDESEP_MIN_REMAINING_MS = 2000; // No iniciar otra petición IDESEP si queda menos de 2 s de presupuesto
-const IDESEP_PROBE_TIMEOUT_MS = 4500;
-const IDESEP_DATA_TIMEOUT_MS = 6500;
-const IDESEP_RETRY_DELAY_MS = 350;
-const IDESEP_MAX_CONSECUTIVE_NET_ERRORS = 2; // Cortocircuito por invocación ante caída/tarpit de IDESEP
+// Arranque en frío contra 190.119.131.56 (~40-55% de descarte de TCP SYN en puertos efímeros):
+// 5 intentos secuenciales rotando socket nuevo (último de 7.5s cubre reintento SYN #3 de RFC 6298 a ~7.2s).
+// Una vez abierto el socket keep-alive, el resto de peticiones demora ~100-400 ms c/u.
+const IDESEP_COLD_PROBE_TIMEOUTS_MS = [3800, 3800, 3800, 4200, 7500] as const;
+const IDESEP_COLD_DATA_TIMEOUTS_MS = [4500, 4500, 4500, 5500, 7500] as const;
+const IDESEP_WARM_PROBE_TIMEOUTS_MS = [3800, 4200, 6500] as const;
+const IDESEP_WARM_DATA_TIMEOUTS_MS = [5500, 6000, 7500] as const;
+const IDESEP_RETRY_DELAY_MS = 250;
 const NOWCAST_IMAGE_STALE_SEC = 40 * 60; // 40 min (cubre lag normal 15-28 min de GOES-19 sin falsos positivos)
 const MIN_FRESH_GRACE_SEC = 60; // Gracia de 60s tras cualquier escritura reciente en Supabase
 const REAL_24H_MS = 24 * 60 * 60 * 1000;
@@ -1411,6 +1415,7 @@ async function sleepMs(ms: number): Promise<void> {
 interface IdesepTrackBudget {
   deadlineMs: number;
   unreachable: boolean;
+  connectedOnce: boolean;
   consecutiveNetErrors: number;
   timedOutBudget: boolean;
 }
@@ -1422,6 +1427,7 @@ function createIdesepBudget(
   return {
     deadlineMs: nowMs + totalBudgetMs,
     unreachable: false,
+    connectedOnce: false,
     consecutiveNetErrors: 0,
     timedOutBudget: false,
   };
@@ -1442,31 +1448,46 @@ function canStartIdesepRequest(budget: IdesepTrackBudget): boolean {
 
 /**
  * GET JSON secuencial hacia IDESEP WFS reutilizando el socket HTTP keep-alive de Node/undici,
- * con presupuesto global estricto (`budget.deadlineMs`) y cortocircuito ante errores de red/timeout
- * o HTTP 5xx consecutivos (nunca reintenta 4xx).
+ * con presupuesto global estricto (`budget.deadlineMs`), timeouts graduados para rotar sockets
+ * con TCP SYN descartado en frío y cortocircuito ante caída real (nunca reintenta HTTP 4xx).
  */
 async function fetchIdesepJsonWithRetry<T>(
   url: string,
-  timeoutMs: number,
-  maxAttempts: number = 2,
-  budget?: IdesepTrackBudget
+  kind: "probe" | "data",
+  budget?: IdesepTrackBudget,
+  maxAttemptsOverride?: number
 ): Promise<T> {
   const effectiveBudget = budget ?? createIdesepBudget();
+  const schedule = effectiveBudget.connectedOnce
+    ? kind === "probe"
+      ? IDESEP_WARM_PROBE_TIMEOUTS_MS
+      : IDESEP_WARM_DATA_TIMEOUTS_MS
+    : kind === "probe"
+      ? IDESEP_COLD_PROBE_TIMEOUTS_MS
+      : IDESEP_COLD_DATA_TIMEOUTS_MS;
+  const maxAttempts = Math.max(
+    1,
+    Math.min(schedule.length, maxAttemptsOverride ?? schedule.length)
+  );
+  const circuitThreshold = effectiveBudget.connectedOnce
+    ? 3
+    : IDESEP_COLD_PROBE_TIMEOUTS_MS.length;
   let lastErr: unknown;
 
-  for (let attempt = 1; attempt <= Math.max(1, maxAttempts); attempt++) {
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     if (!canStartIdesepRequest(effectiveBudget)) {
       throw lastErr ?? new Error("IDESEP_BUDGET_OR_CIRCUIT_OPEN");
     }
 
     const remMs = remainingIdesepBudgetMs(effectiveBudget);
-    const attemptTimeoutMs = Math.max(1000, Math.min(timeoutMs, remMs - 150));
+    const plannedTimeoutMs = schedule[attempt - 1] ?? schedule[schedule.length - 1];
+    const attemptTimeoutMs = Math.max(1000, Math.min(plannedTimeoutMs, remMs - 150));
 
     try {
       const res = await fetch(url, {
         headers: {
           Accept: "application/json",
-          "User-Agent": "FEN-Lambayeque-Live/2.7",
+          "User-Agent": "FEN-Lambayeque-Live/2.8",
         },
         cache: "no-store",
         signal: AbortSignal.timeout(attemptTimeoutMs),
@@ -1476,16 +1497,18 @@ async function fetchIdesepJsonWithRetry<T>(
         await res.body?.cancel().catch(() => {});
         const err = new Error(`HTTP ${res.status}`);
         if (res.status >= 400 && res.status < 500) {
+          effectiveBudget.connectedOnce = true;
           effectiveBudget.consecutiveNetErrors = 0;
           throw err;
         }
         effectiveBudget.consecutiveNetErrors += 1;
-        if (effectiveBudget.consecutiveNetErrors >= IDESEP_MAX_CONSECUTIVE_NET_ERRORS) {
+        if (effectiveBudget.consecutiveNetErrors >= circuitThreshold) {
           effectiveBudget.unreachable = true;
         }
         lastErr = err;
       } else {
         const json = (await res.json()) as T;
+        effectiveBudget.connectedOnce = true;
         effectiveBudget.consecutiveNetErrors = 0;
         return json;
       }
@@ -1495,7 +1518,7 @@ async function fetchIdesepJsonWithRetry<T>(
         throw err;
       }
       effectiveBudget.consecutiveNetErrors += 1;
-      if (effectiveBudget.consecutiveNetErrors >= IDESEP_MAX_CONSECUTIVE_NET_ERRORS) {
+      if (effectiveBudget.consecutiveNetErrors >= circuitThreshold) {
         effectiveBudget.unreachable = true;
         break;
       }
@@ -1598,8 +1621,7 @@ async function fetchLiveAdvisoriesFromIdesep(
   const fetchWfs = async (url: string): Promise<WfsGeoJsonFeature[]> => {
     const gj = await fetchIdesepJsonWithRetry<{ features?: WfsGeoJsonFeature[] }>(
       url,
-      IDESEP_DATA_TIMEOUT_MS,
-      2,
+      "data",
       effectiveBudget
     );
     return Array.isArray(gj.features) ? gj.features : [];
@@ -1962,7 +1984,7 @@ async function fetchLiveNowcastingFromIdesep(
 
     const probeCandidate = async (
       c: Candidate,
-      maxAttempts: number = 2
+      maxAttemptsOverride?: number
     ): Promise<{ candidate: Candidate; hit: boolean; netErr: boolean }> => {
       if (!canStartIdesepRequest(effectiveBudget)) {
         return { candidate: c, hit: false, netErr: true };
@@ -1974,9 +1996,9 @@ async function fetchLiveNowcastingFromIdesep(
       try {
         const gj = await fetchIdesepJsonWithRetry<{ features?: unknown[] }>(
           probeUrl,
-          IDESEP_PROBE_TIMEOUT_MS,
-          maxAttempts,
-          effectiveBudget
+          "probe",
+          effectiveBudget,
+          maxAttemptsOverride
         );
         return {
           candidate: c,
@@ -1990,9 +2012,9 @@ async function fetchLiveNowcastingFromIdesep(
 
     let winner: Candidate | null = null;
 
-    // 1. Sonda primaria (-10 min): acierta en la mayoría de corridas; si IDESEP está caído
-    //    falla 2 intentos (<= 9.4 s) y abre el cortocircuito sin desperdiciar tiempo en más sondas.
-    const probe10 = await probeCandidate(candidates[1], 2);
+    // 1. Sonda primaria (-10 min): usa hasta 5 intentos graduados en frío para sortear descartes
+    //    de TCP SYN en 190.119.131.56; si falla todos, abre el cortocircuito sin probar el resto.
+    const probe10 = await probeCandidate(candidates[1]);
     if (probe10.hit) {
       winner = candidates[1];
       // Reutilizar el socket keep-alive ya abierto para comprobar si ya salió el bloque 0 min
@@ -2011,7 +2033,7 @@ async function fetchLiveNowcastingFromIdesep(
       ];
       for (const c of fallbackOrder) {
         if (!canStartIdesepRequest(effectiveBudget)) break;
-        const res = await probeCandidate(c, 2);
+        const res = await probeCandidate(c);
         if (res.hit) {
           winner = res.candidate;
           break;
@@ -2047,8 +2069,7 @@ async function fetchLiveNowcastingFromIdesep(
       try {
         const gj = await fetchIdesepJsonWithRetry<{ features?: WfsGeoJsonFeature[] }>(
           url,
-          IDESEP_DATA_TIMEOUT_MS,
-          2,
+          "data",
           effectiveBudget
         );
         return Array.isArray(gj.features) ? gj.features : [];

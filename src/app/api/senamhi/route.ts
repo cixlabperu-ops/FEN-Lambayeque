@@ -10,7 +10,7 @@ import {
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-// 60 s en Vercel (Fluid Compute / Hobby soporta hasta 300 s) con presupuesto interno estricto de 20 s en IDESEP
+// 60 s en Vercel (Fluid Compute / Hobby soporta hasta 300 s) con presupuesto interno estricto de 32 s en IDESEP
 export const maxDuration = 60;
 
 type SenamhiPayload = SenamhiPayloadLike;
