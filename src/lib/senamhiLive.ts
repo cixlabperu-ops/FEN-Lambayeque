@@ -12,9 +12,12 @@ const NOWCAST_LEASE_SEC = 45;
 const ADVISORIES_LEASE_SEC = 45;
 const STATIONS_LEASE_SEC = 60;
 const FETCH_TIMEOUT_MS = 12000;
-const IDESEP_PROBE_TIMEOUT_MS = 6500;
-const IDESEP_DATA_TIMEOUT_MS = 9500;
+const IDESEP_TOTAL_BUDGET_MS = 20000; // Presupuesto estricto total para toda la pista IDESEP (deja margen amplio antes de maxDuration)
+const IDESEP_MIN_REMAINING_MS = 2000; // No iniciar otra petición IDESEP si queda menos de 2 s de presupuesto
+const IDESEP_PROBE_TIMEOUT_MS = 4500;
+const IDESEP_DATA_TIMEOUT_MS = 6500;
 const IDESEP_RETRY_DELAY_MS = 350;
+const IDESEP_MAX_CONSECUTIVE_NET_ERRORS = 2; // Cortocircuito por invocación ante caída/tarpit de IDESEP
 const NOWCAST_IMAGE_STALE_SEC = 40 * 60; // 40 min (cubre lag normal 15-28 min de GOES-19 sin falsos positivos)
 const MIN_FRESH_GRACE_SEC = 60; // Gracia de 60s tras cualquier escritura reciente en Supabase
 const REAL_24H_MS = 24 * 60 * 60 * 1000;
@@ -1405,46 +1408,114 @@ async function sleepMs(ms: number): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+interface IdesepTrackBudget {
+  deadlineMs: number;
+  unreachable: boolean;
+  consecutiveNetErrors: number;
+  timedOutBudget: boolean;
+}
+
+function createIdesepBudget(
+  totalBudgetMs: number = IDESEP_TOTAL_BUDGET_MS,
+  nowMs: number = Date.now()
+): IdesepTrackBudget {
+  return {
+    deadlineMs: nowMs + totalBudgetMs,
+    unreachable: false,
+    consecutiveNetErrors: 0,
+    timedOutBudget: false,
+  };
+}
+
+function remainingIdesepBudgetMs(budget: IdesepTrackBudget): number {
+  return Math.max(0, budget.deadlineMs - Date.now());
+}
+
+function canStartIdesepRequest(budget: IdesepTrackBudget): boolean {
+  if (budget.unreachable) return false;
+  if (remainingIdesepBudgetMs(budget) < IDESEP_MIN_REMAINING_MS) {
+    budget.timedOutBudget = true;
+    return false;
+  }
+  return true;
+}
+
 /**
- * GET JSON hacia IDESEP WFS con reintento único breve ante pérdidas transitorias de SYN/timeout
- * o HTTP 5xx (no reintenta 4xx). Mantiene cada intento acotado dentro del presupuesto de `after()`.
+ * GET JSON secuencial hacia IDESEP WFS reutilizando el socket HTTP keep-alive de Node/undici,
+ * con presupuesto global estricto (`budget.deadlineMs`) y cortocircuito ante errores de red/timeout
+ * o HTTP 5xx consecutivos (nunca reintenta 4xx).
  */
 async function fetchIdesepJsonWithRetry<T>(
   url: string,
   timeoutMs: number,
-  maxAttempts: number = 2
+  maxAttempts: number = 2,
+  budget?: IdesepTrackBudget
 ): Promise<T> {
+  const effectiveBudget = budget ?? createIdesepBudget();
   let lastErr: unknown;
+
   for (let attempt = 1; attempt <= Math.max(1, maxAttempts); attempt++) {
+    if (!canStartIdesepRequest(effectiveBudget)) {
+      throw lastErr ?? new Error("IDESEP_BUDGET_OR_CIRCUIT_OPEN");
+    }
+
+    const remMs = remainingIdesepBudgetMs(effectiveBudget);
+    const attemptTimeoutMs = Math.max(1000, Math.min(timeoutMs, remMs - 150));
+
     try {
       const res = await fetch(url, {
         headers: {
           Accept: "application/json",
-          "User-Agent": "FEN-Lambayeque-Live/2.6",
+          "User-Agent": "FEN-Lambayeque-Live/2.7",
         },
         cache: "no-store",
-        signal: AbortSignal.timeout(timeoutMs),
+        signal: AbortSignal.timeout(attemptTimeoutMs),
       });
       if (!res.ok) {
+        // Drenar/cancelar cuerpo de error para evitar fugas de socket en keep-alive
+        await res.body?.cancel().catch(() => {});
         const err = new Error(`HTTP ${res.status}`);
         if (res.status >= 400 && res.status < 500) {
+          effectiveBudget.consecutiveNetErrors = 0;
           throw err;
+        }
+        effectiveBudget.consecutiveNetErrors += 1;
+        if (effectiveBudget.consecutiveNetErrors >= IDESEP_MAX_CONSECUTIVE_NET_ERRORS) {
+          effectiveBudget.unreachable = true;
         }
         lastErr = err;
       } else {
-        return (await res.json()) as T;
+        const json = (await res.json()) as T;
+        effectiveBudget.consecutiveNetErrors = 0;
+        return json;
       }
     } catch (err) {
       lastErr = err;
       if (err instanceof Error && /^HTTP 4\d\d$/.test(err.message)) {
         throw err;
       }
+      effectiveBudget.consecutiveNetErrors += 1;
+      if (effectiveBudget.consecutiveNetErrors >= IDESEP_MAX_CONSECUTIVE_NET_ERRORS) {
+        effectiveBudget.unreachable = true;
+        break;
+      }
     }
+
     if (attempt < maxAttempts) {
+      if (
+        effectiveBudget.unreachable ||
+        remainingIdesepBudgetMs(effectiveBudget) <
+          IDESEP_MIN_REMAINING_MS + IDESEP_RETRY_DELAY_MS
+      ) {
+        if (!effectiveBudget.unreachable) {
+          effectiveBudget.timedOutBudget = true;
+        }
+        break;
+      }
       await sleepMs(IDESEP_RETRY_DELAY_MS);
     }
   }
-  throw lastErr;
+  throw lastErr ?? new Error("IDESEP_REQUEST_FAILED");
 }
 
 /**
@@ -1496,18 +1567,25 @@ export function isSenamhiSnapshotStale(
 }
 
 /**
- * Descarga en paralelo (máx. 2 conexiones) Aviso 24h (`g_prono_pp_24h:view_aviso24h`) y
- * Activación de Quebradas (`g_acti_quebrada:view_av_activ_qdra`) desde IDESEP WFS (0 cuota API).
+ * Descarga de forma secuencial (1 solo socket HTTP keep-alive) Aviso 24h (`g_prono_pp_24h:view_aviso24h`)
+ * y Activación de Quebradas (`g_acti_quebrada:view_av_activ_qdra`) desde IDESEP WFS (0 cuota API),
+ * respetando el presupuesto de tiempo y el cortocircuito de la invocación.
  */
 async function fetchLiveAdvisoriesFromIdesep(
   ubigeos: string[],
   prevAviso24hSample?: Record<string, unknown> | null,
-  prevQuebradasSample?: Record<string, unknown> | null
+  prevQuebradasSample?: Record<string, unknown> | null,
+  budget?: IdesepTrackBudget
 ): Promise<{
   aviso24hByUbigeo: Record<string, Aviso24hEntry> | null;
   mapaAviso24h: MapaAviso24h | null;
   quebradasByUbigeo: Record<string, QuebradaEntry> | null;
 } | null> {
+  const effectiveBudget = budget ?? createIdesepBudget();
+  if (!canStartIdesepRequest(effectiveBudget)) {
+    return null;
+  }
+
   const aviso24hUrl =
     `${IDESEP_BASE}/g_prono_pp_24h/ows?service=WFS&version=1.0.0&request=GetFeature` +
     `&typeName=g_prono_pp_24h:view_aviso24h&outputFormat=application/json&srsName=EPSG:4326` +
@@ -1521,23 +1599,20 @@ async function fetchLiveAdvisoriesFromIdesep(
     const gj = await fetchIdesepJsonWithRetry<{ features?: WfsGeoJsonFeature[] }>(
       url,
       IDESEP_DATA_TIMEOUT_MS,
-      2
+      2,
+      effectiveBudget
     );
     return Array.isArray(gj.features) ? gj.features : [];
   };
-
-  const [res24h, resQbr] = await Promise.allSettled([
-    fetchWfs(aviso24hUrl),
-    fetchWfs(quebradasUrl),
-  ]);
 
   let aviso24hByUbigeo: Record<string, Aviso24hEntry> | null = null;
   let mapaAviso24h: MapaAviso24h | null = null;
   let quebradasByUbigeo: Record<string, QuebradaEntry> | null = null;
 
-  if (res24h.status === "fulfilled") {
+  try {
+    const feats24h = await fetchWfs(aviso24hUrl);
     const evaluated = evaluateAviso24h(
-      res24h.value,
+      feats24h,
       ubigeos,
       prevAviso24hSample
     );
@@ -1545,24 +1620,22 @@ async function fetchLiveAdvisoriesFromIdesep(
       aviso24hByUbigeo = evaluated.byUbigeo;
       mapaAviso24h = evaluated.mapa;
     }
-  } else {
-    console.error(
-      "[senamhiLive] Error consultando Aviso 24h IDESEP:",
-      res24h.reason
-    );
+  } catch (err) {
+    console.error("[senamhiLive] Error consultando Aviso 24h IDESEP:", err);
   }
 
-  if (resQbr.status === "fulfilled") {
-    quebradasByUbigeo = evaluateQuebradas(
-      resQbr.value,
-      ubigeos,
-      prevQuebradasSample
-    );
-  } else {
-    console.error(
-      "[senamhiLive] Error consultando Quebradas IDESEP:",
-      resQbr.reason
-    );
+  // Solo consultar Quebradas si el cortocircuito sigue cerrado y queda presupuesto
+  if (canStartIdesepRequest(effectiveBudget)) {
+    try {
+      const featsQbr = await fetchWfs(quebradasUrl);
+      quebradasByUbigeo = evaluateQuebradas(
+        featsQbr,
+        ubigeos,
+        prevQuebradasSample
+      );
+    } catch (err) {
+      console.error("[senamhiLive] Error consultando Quebradas IDESEP:", err);
+    }
   }
 
   if (!aviso24hByUbigeo && !quebradasByUbigeo) {
@@ -1848,13 +1921,22 @@ export function buildMapaLluviaActual(
 
 /**
  * Obtiene Tiempo actual (`analysis`) + Nowcasting 1h y 2h directamente desde `idesep.senamhi.gob.pe`
- * (accesible desde Vercel, 0 consumo de cuota) usando olas controladas de 2 sondas
- * (`-10 min / -20 min` primero) para no saturar el límite de conexiones por IP de GeoServer.
+ * (accesible desde Vercel, 0 consumo de cuota) de forma estrictamente secuencial sobre 1 solo socket
+ * HTTP keep-alive para evitar el tarpit/rate-limit de conexiones TCP paralelas de GeoServer,
+ * protegido por presupuesto de tiempo y cortocircuito ante caída de red.
  */
-async function fetchLiveNowcastingFromIdesep(ubigeos: string[]): Promise<{
+async function fetchLiveNowcastingFromIdesep(
+  ubigeos: string[],
+  budget?: IdesepTrackBudget
+): Promise<{
   nowcastByUbigeo: Record<string, { "1h": NowcastEntry; "2h": NowcastEntry }>;
   mapaLluviaActual: MapaLluviaActual | null;
 } | null> {
+  const effectiveBudget = budget ?? createIdesepBudget();
+  if (!canStartIdesepRequest(effectiveBudget)) {
+    return null;
+  }
+
   try {
     const nowMs = Date.now();
     const tenMinMs = 10 * 60 * 1000;
@@ -1879,8 +1961,12 @@ async function fetchLiveNowcastingFromIdesep(ubigeos: string[]): Promise<{
     type Candidate = (typeof candidates)[number];
 
     const probeCandidate = async (
-      c: Candidate
+      c: Candidate,
+      maxAttempts: number = 2
     ): Promise<{ candidate: Candidate; hit: boolean; netErr: boolean }> => {
+      if (!canStartIdesepRequest(effectiveBudget)) {
+        return { candidate: c, hit: false, netErr: true };
+      }
       const probeUrl =
         `${IDESEP_BASE}/g_nowcasting/ows?service=WFS&version=1.0.0&request=GetFeature` +
         `&typeName=g_nowcasting:view_nowcasting&outputFormat=application/json` +
@@ -1889,7 +1975,8 @@ async function fetchLiveNowcastingFromIdesep(ubigeos: string[]): Promise<{
         const gj = await fetchIdesepJsonWithRetry<{ features?: unknown[] }>(
           probeUrl,
           IDESEP_PROBE_TIMEOUT_MS,
-          1
+          maxAttempts,
+          effectiveBudget
         );
         return {
           candidate: c,
@@ -1903,50 +1990,56 @@ async function fetchLiveNowcastingFromIdesep(ubigeos: string[]): Promise<{
 
     let winner: Candidate | null = null;
 
-    // Ola 1 (máx. 2 conexiones): -10 min y -20 min (acierta ~95% de las corridas GOES-19)
-    let wave1 = await Promise.all([
-      probeCandidate(candidates[1]),
-      probeCandidate(candidates[2]),
-    ]);
-    // Si ambos sufrieron corte transitorio de SYN/red, reintentar 1 vez tras pausa breve
-    if (wave1[0].netErr && wave1[1].netErr) {
-      await sleepMs(IDESEP_RETRY_DELAY_MS);
-      wave1 = await Promise.all([
-        probeCandidate(candidates[1]),
-        probeCandidate(candidates[2]),
-      ]);
-    }
-
-    if (wave1[0].hit) {
+    // 1. Sonda primaria (-10 min): acierta en la mayoría de corridas; si IDESEP está caído
+    //    falla 2 intentos (<= 9.4 s) y abre el cortocircuito sin desperdiciar tiempo en más sondas.
+    const probe10 = await probeCandidate(candidates[1], 2);
+    if (probe10.hit) {
       winner = candidates[1];
-      // Comprobar si ya salió el bloque más reciente (0 min) con 1 sola sonda liviana
-      const w0 = await probeCandidate(candidates[0]);
-      if (w0.hit) winner = candidates[0];
-    } else if (wave1[1].hit) {
-      winner = candidates[2];
-    } else {
-      // Olas de respaldo de a 2 (si GOES-19 tuvo retraso > 20 min)
-      const fallbackWaves: Candidate[][] = [
-        [candidates[3], candidates[4]],
-        [candidates[5], candidates[0]],
+      // Reutilizar el socket keep-alive ya abierto para comprobar si ya salió el bloque 0 min
+      if (canStartIdesepRequest(effectiveBudget)) {
+        const probe0 = await probeCandidate(candidates[0], 1);
+        if (probe0.hit) winner = candidates[0];
+      }
+    } else if (!effectiveBudget.unreachable && canStartIdesepRequest(effectiveBudget)) {
+      // 2. Respaldo secuencial en el mismo socket (-20, -30, -40, -50 min y 0 min)
+      const fallbackOrder: Candidate[] = [
+        candidates[2],
+        candidates[3],
+        candidates[4],
+        candidates[5],
+        candidates[0],
       ];
-      for (const fw of fallbackWaves) {
-        const res = await Promise.all(fw.map((c) => probeCandidate(c)));
-        const found = res.find((r) => r.hit);
-        if (found) {
-          winner = found.candidate;
+      for (const c of fallbackOrder) {
+        if (!canStartIdesepRequest(effectiveBudget)) break;
+        const res = await probeCandidate(c, 2);
+        if (res.hit) {
+          winner = res.candidate;
           break;
         }
+        if (effectiveBudget.unreachable) break;
       }
     }
 
     if (!winner) {
-      console.warn("[senamhiLive] No se encontró corrida GOES-19 en los últimos 60 min en IDESEP.");
+      if (effectiveBudget.unreachable) {
+        console.warn(
+          "[senamhiLive] Cortocircuito IDESEP activo: se aborta sondeo GOES-19 sin agotar presupuesto."
+        );
+      } else if (effectiveBudget.timedOutBudget) {
+        console.warn(
+          "[senamhiLive] Presupuesto de tiempo IDESEP agotado durante sondeo GOES-19."
+        );
+      } else {
+        console.warn(
+          "[senamhiLive] No se encontró corrida GOES-19 en los últimos 60 min en IDESEP."
+        );
+      }
       return null;
     }
 
-    // Descargar en paralelo (máx. 3 conexiones) Tiempo actual (`analysis`) + pronósticos 1h y 2h
+    // Descargar secuencialmente sobre el mismo socket keep-alive: 1h -> 2h -> Tiempo actual (`analysis`)
     const fetchHorizon = async (fich: string): Promise<WfsGeoJsonFeature[] | null> => {
+      if (!canStartIdesepRequest(effectiveBudget)) return null;
       const url =
         `${IDESEP_BASE}/g_nowcasting/ows?service=WFS&version=1.0.0&request=GetFeature` +
         `&typeName=g_nowcasting:view_nowcasting&outputFormat=application/json&srsName=EPSG:4326` +
@@ -1955,7 +2048,8 @@ async function fetchLiveNowcastingFromIdesep(ubigeos: string[]): Promise<{
         const gj = await fetchIdesepJsonWithRetry<{ features?: WfsGeoJsonFeature[] }>(
           url,
           IDESEP_DATA_TIMEOUT_MS,
-          2
+          2,
+          effectiveBudget
         );
         return Array.isArray(gj.features) ? gj.features : [];
       } catch {
@@ -1963,12 +2057,15 @@ async function fetchLiveNowcastingFromIdesep(ubigeos: string[]): Promise<{
       }
     };
 
-    const [featsActual, feats1h, feats2h] = await Promise.all([
-      fetchHorizon(winner.fichActual),
-      fetchHorizon(winner.fich1h),
-      fetchHorizon(winner.fich2h),
-    ]);
-    if (feats1h === null || feats2h === null) return null;
+    const feats1h = await fetchHorizon(winner.fich1h);
+    if (feats1h === null) return null;
+
+    const feats2h = await fetchHorizon(winner.fich2h);
+    if (feats2h === null) return null;
+
+    const featsActual = canStartIdesepRequest(effectiveBudget)
+      ? await fetchHorizon(winner.fichActual)
+      : null;
 
     const emFmt = fmtDdMmYyyyHhmmPeru(winner.emMs);
     const end1 = fmtHhmmPeru(winner.v1Ms);
@@ -2098,6 +2195,7 @@ export async function maybeRefreshSenamhiLive(
     return { payload: currentPayload, refreshed: [] };
   }
 
+  const startedAtMs = Date.now();
   const ubigeos = currentPayload.distritos
     .map((d) => String(d.ubigeo || "").trim())
     .filter(Boolean);
@@ -2113,100 +2211,166 @@ export async function maybeRefreshSenamhiLive(
       | Record<string, unknown>
       | undefined) ?? null;
 
-  // Ejecutar en 2 pistas independientes por host para evitar ráfagas > 3 conexiones contra IDESEP:
-  // - Pista A (`idesep.senamhi.gob.pe`): Nowcasting (máx. 3) seguido de Aviso 24h + Quebradas (máx. 2)
-  // - Pista B (`interoperabilidad.senamhi.gob.pe`): 7 estaciones automáticas en paralelo
-  const idesepTrack = async () => {
-    const nowcastRes = gotNowcastLock
-      ? await fetchLiveNowcastingFromIdesep(ubigeos)
-      : null;
-    const advisoriesRes = gotAdvisoriesLock
-      ? await fetchLiveAdvisoriesFromIdesep(
-          ubigeos,
-          prevAviso24hSample,
-          prevQuebradasSample
-        )
-      : null;
-    return { nowcastRes, advisoriesRes };
+  const applyAtomicPatch = async (params: {
+    nowcastByUbigeo?: Record<string, { "1h": NowcastEntry; "2h": NowcastEntry }> | null;
+    stationsById?: Record<string, StationLivePatch> | null;
+    aviso24hByUbigeo?: Record<string, Aviso24hEntry> | null;
+    mapaAviso24h?: MapaAviso24h | null;
+    quebradasByUbigeo?: Record<string, QuebradaEntry> | null;
+    mapaLluviaActual?: MapaLluviaActual | null;
+  }): Promise<SenamhiPayloadLike | null> => {
+    const { data: mergedPayload, error: patchError } = await admin.rpc(
+      "apply_senamhi_live_patch",
+      {
+        p_nowcast_by_ubigeo: params.nowcastByUbigeo ?? null,
+        p_stations_by_id: params.stationsById ?? null,
+        p_actualizado_en: formatPeruNow(),
+        p_aviso_24h_by_ubigeo: params.aviso24hByUbigeo ?? null,
+        p_mapa_aviso_24h: params.mapaAviso24h ?? null,
+        p_quebradas_by_ubigeo: params.quebradasByUbigeo ?? null,
+        p_mapa_lluvia_actual: params.mapaLluviaActual ?? null,
+      }
+    );
+
+    if (
+      patchError ||
+      !mergedPayload ||
+      typeof mergedPayload !== "object" ||
+      !Array.isArray((mergedPayload as SenamhiPayloadLike).distritos)
+    ) {
+      console.error("[senamhiLive] Error aplicando parche atómico:", patchError);
+      return null;
+    }
+
+    return mergedPayload as SenamhiPayloadLike;
   };
 
-  const [{ nowcastRes: nowcastPatch, advisoriesRes: advisoriesPatch }, stationsPatch] =
-    await Promise.all([
-      idesepTrack(),
-      gotStationsLock
-        ? fetchLiveAutoStations(senamhiApiKey)
-        : Promise.resolve(null),
-    ]);
-
-  const releaseCalls: PromiseLike<unknown>[] = [];
-  if (gotNowcastLock && !nowcastPatch) {
-    releaseCalls.push(
-      admin.rpc("release_senamhi_refresh_lock", {
-        p_kind: "nowcast",
-        p_cooldown_seconds: 60,
-      })
-    );
-  }
-  if (gotAdvisoriesLock && !advisoriesPatch) {
-    releaseCalls.push(
-      admin.rpc("release_senamhi_refresh_lock", {
-        p_kind: "advisories",
-        p_cooldown_seconds: 60,
-      })
-    );
-  }
-  if (gotStationsLock && !stationsPatch) {
-    releaseCalls.push(
-      admin.rpc("release_senamhi_refresh_lock", {
-        p_kind: "stations",
-        p_cooldown_seconds: 60,
-      })
-    );
-  }
-  if (releaseCalls.length > 0) {
-    await Promise.allSettled(releaseCalls);
-  }
-
-  if (!nowcastPatch && !advisoriesPatch && !stationsPatch) {
-    return { payload: currentPayload, refreshed: [] };
-  }
-
-  const { data: mergedPayload, error: patchError } = await admin.rpc(
-    "apply_senamhi_live_patch",
-    {
-      p_nowcast_by_ubigeo: nowcastPatch?.nowcastByUbigeo ?? null,
-      p_stations_by_id: stationsPatch,
-      p_actualizado_en: formatPeruNow(),
-      p_aviso_24h_by_ubigeo: advisoriesPatch?.aviso24hByUbigeo ?? null,
-      p_mapa_aviso_24h: advisoriesPatch?.mapaAviso24h ?? null,
-      p_quebradas_by_ubigeo: advisoriesPatch?.quebradasByUbigeo ?? null,
-      p_mapa_lluvia_actual: nowcastPatch?.mapaLluviaActual ?? null,
+  // Ejecutar 2 pistas desacopladas por host (cada pista persiste su propio parche atómico
+  // o libera su candado de inmediato, evitando que una caída de IDESEP descarte las 7 estaciones):
+  // - Pista A (`idesep.senamhi.gob.pe`): 1 solo socket secuencial keep-alive con deadline 20 s y cortocircuito
+  // - Pista B (`interoperabilidad.senamhi.gob.pe`): 7 estaciones automáticas en paralelo (persistencia inmediata)
+  const runIdesepTrack = async (): Promise<{
+    payload: SenamhiPayloadLike | null;
+    refreshed: string[];
+    committedAtMs: number;
+  }> => {
+    if (!gotNowcastLock && !gotAdvisoriesLock) {
+      return { payload: null, refreshed: [], committedAtMs: 0 };
     }
-  );
 
-  if (
-    patchError ||
-    !mergedPayload ||
-    typeof mergedPayload !== "object" ||
-    !Array.isArray((mergedPayload as SenamhiPayloadLike).distritos)
-  ) {
-    console.error("[senamhiLive] Error aplicando parche atómico:", patchError);
-    return { payload: currentPayload, refreshed: [] };
+    const budget = createIdesepBudget(IDESEP_TOTAL_BUDGET_MS);
+
+    const nowcastPatch = gotNowcastLock
+      ? await fetchLiveNowcastingFromIdesep(ubigeos, budget)
+      : null;
+
+    // Si IDESEP abrió cortocircuito o agotó presupuesto en Nowcasting, saltar Advisories de inmediato
+    const advisoriesPatch =
+      gotAdvisoriesLock && canStartIdesepRequest(budget)
+        ? await fetchLiveAdvisoriesFromIdesep(
+            ubigeos,
+            prevAviso24hSample,
+            prevQuebradasSample,
+            budget
+          )
+        : null;
+
+    const releaseCalls: PromiseLike<unknown>[] = [];
+    if (gotNowcastLock && !nowcastPatch) {
+      releaseCalls.push(
+        admin.rpc("release_senamhi_refresh_lock", {
+          p_kind: "nowcast",
+          p_cooldown_seconds: 60,
+        })
+      );
+    }
+    if (gotAdvisoriesLock && !advisoriesPatch) {
+      releaseCalls.push(
+        admin.rpc("release_senamhi_refresh_lock", {
+          p_kind: "advisories",
+          p_cooldown_seconds: 60,
+        })
+      );
+    }
+    if (releaseCalls.length > 0) {
+      await Promise.allSettled(releaseCalls);
+    }
+
+    if (!nowcastPatch && !advisoriesPatch) {
+      return { payload: null, refreshed: [], committedAtMs: 0 };
+    }
+
+    const merged = await applyAtomicPatch({
+      nowcastByUbigeo: nowcastPatch?.nowcastByUbigeo ?? null,
+      aviso24hByUbigeo: advisoriesPatch?.aviso24hByUbigeo ?? null,
+      mapaAviso24h: advisoriesPatch?.mapaAviso24h ?? null,
+      quebradasByUbigeo: advisoriesPatch?.quebradasByUbigeo ?? null,
+      mapaLluviaActual: nowcastPatch?.mapaLluviaActual ?? null,
+    });
+
+    if (!merged) {
+      return { payload: null, refreshed: [], committedAtMs: 0 };
+    }
+
+    const refreshed: string[] = [];
+    if (nowcastPatch?.nowcastByUbigeo) refreshed.push("nowcast");
+    if (nowcastPatch?.mapaLluviaActual) refreshed.push("nowcast_map");
+    if (advisoriesPatch?.aviso24hByUbigeo) refreshed.push("aviso24h");
+    if (advisoriesPatch?.quebradasByUbigeo) refreshed.push("quebradas");
+    return { payload: merged, refreshed, committedAtMs: Date.now() };
+  };
+
+  const runStationsTrack = async (): Promise<{
+    payload: SenamhiPayloadLike | null;
+    refreshed: string[];
+    committedAtMs: number;
+  }> => {
+    if (!gotStationsLock) {
+      return { payload: null, refreshed: [], committedAtMs: 0 };
+    }
+
+    const stationsPatch = await fetchLiveAutoStations(senamhiApiKey);
+    if (!stationsPatch) {
+      await Promise.allSettled([
+        admin.rpc("release_senamhi_refresh_lock", {
+          p_kind: "stations",
+          p_cooldown_seconds: 60,
+        }),
+      ]);
+      return { payload: null, refreshed: [], committedAtMs: 0 };
+    }
+
+    const merged = await applyAtomicPatch({ stationsById: stationsPatch });
+    if (!merged) {
+      return { payload: null, refreshed: [], committedAtMs: 0 };
+    }
+
+    return { payload: merged, refreshed: ["stations"], committedAtMs: Date.now() };
+  };
+
+  const [idesepResult, stationsResult] = await Promise.all([
+    runIdesepTrack(),
+    runStationsTrack(),
+  ]);
+
+  const refreshed = [...idesepResult.refreshed, ...stationsResult.refreshed];
+  const latestPayload =
+    idesepResult.committedAtMs >= stationsResult.committedAtMs
+      ? (idesepResult.payload ?? stationsResult.payload ?? currentPayload)
+      : (stationsResult.payload ?? idesepResult.payload ?? currentPayload);
+
+  if (refreshed.length > 0) {
+    console.info(
+      `[senamhiLive] Refresco en vivo OK (${refreshed.join("+")}) en ${Date.now() - startedAtMs} ms -> actualizado_en=${latestPayload.actualizado_en}`
+    );
+  } else {
+    console.warn(
+      `[senamhiLive] Refresco sin cambios tras ${Date.now() - startedAtMs} ms (candados liberados con cooldown 60 s).`
+    );
   }
-
-  const refreshed: string[] = [];
-  if (nowcastPatch?.nowcastByUbigeo) refreshed.push("nowcast");
-  if (nowcastPatch?.mapaLluviaActual) refreshed.push("nowcast_map");
-  if (advisoriesPatch?.aviso24hByUbigeo) refreshed.push("aviso24h");
-  if (advisoriesPatch?.quebradasByUbigeo) refreshed.push("quebradas");
-  if (stationsPatch) refreshed.push("stations");
-
-  console.info(
-    `[senamhiLive] Refresco en vivo OK (${refreshed.join("+")}) -> actualizado_en=${(mergedPayload as SenamhiPayloadLike).actualizado_en}`
-  );
 
   return {
-    payload: mergedPayload as SenamhiPayloadLike,
+    payload: latestPayload,
     refreshed,
   };
 }
